@@ -23,7 +23,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
 FC=${FC:-gfortran}
-NSC=${NSC:-57}
+NSC=${NSC:-72}
 FL=(-g -O0 -fno-range-check)
 B="$here/build"
 

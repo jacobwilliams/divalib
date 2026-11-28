@@ -211,7 +211,7 @@ program difftest
 #endif
     integer, parameter :: nf = 400, nk = 60, nt = 20, ny = 64
     real(wp) :: tspecs(nt), y(ny), f(nf), rd(3)
-    integer :: kord(nk), iopt(60), id(5), neq, i, ncall, itdim
+    integer :: kord(nk), iopt(60), id(5), neq, i, ncall, itdim, idf
     character(len=16) :: arg
     logical :: revcom
 
@@ -221,6 +221,7 @@ program difftest
     tspecs = 0; y = 0; f = 0; kord = 0; iopt = 0
     revcom = .false.
     itdim = 4
+    idf = nf   ! dimension of f given to diva
     tspecs(1:4) = [0.0_wp, 0.1_wp, 1.0_wp, 6.0_wp]
     f(nf) = 0
 
@@ -413,13 +414,60 @@ program difftest
         iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
     case (57) ! weak discontinuity, also in y (KORD(2) = 3 in DIVAO)
         iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (58) ! error: options 16 and 19 use the same space in KORD
+        iopt(1:6) = [16, 50, 300, 19, 50, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (59) ! F has room for only some of the differences (fewer kept)
+        idf = 60
+        iopt(1:4) = [16, 50, 40, 0]; kord(50) = 4; f(40) = 1.0e-9_wp
+    case (60) ! error: F too small
+        idf = 30
+        iopt(1:4) = [16, 50, 20, 0]; kord(50) = 4; f(20) = 1.0e-9_wp
+    case (61) ! error: number of equations is 0
+        neq = 0
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (62) ! error: option 5 with 0 < K5 < 5
+        iopt(1:6) = [16, 50, 300, 5, 3, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (63) ! error: option 5 block with a bad output type
+        itdim = 10
+        tspecs(5:7) = [0.5_wp, 1.5_wp, 2.5_wp]; tspecs(3) = 10.0_wp
+        kord(30:33) = [5, 7, 2, 0]
+        iopt(1:6) = [16, 50, 300, 5, -30, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (64) ! error: option 5 blocks out of order
+        itdim = 10
+        tspecs(5:8) = [0.5_wp, 1.5_wp, 2.5_wp, 3.5_wp]; tspecs(3) = 10.0_wp
+        kord(30:36) = [5, 7, 0, 6, 8, 0, 0]
+        iopt(1:6) = [16, 50, 300, 5, -30, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (65) ! error: equation order (option 17) > MAXORD
+        iopt(1:6) = [16, 50, 300, 17, 3, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (66) ! error: an equation order in KORD (option 17 < 0) > MAXORD
+        iprob = 3; neq = 3; neqp = 3; nyout = 5
+        y(1:5) = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp, 0.0_wp]
+        kord(40:42) = [2, 3, 1]
+        iopt(1:6) = [16, 50, 300, 17, -40, 0]; kord(50) = 3; f(300) = 1.0e-10_wp
+    case (67) ! error: no option 16 (error tolerances)
+        iopt(1:3) = [6, 1, 0]
+    case (68) ! error: tolerance group with no error check, but F /= -1
+        kord(50:51) = [0, 4]; f(300:301) = [1.0e-9_wp, 1.0e-9_wp]
+        iopt(1:4) = [16, 50, 300, 0]
+    case (69) ! error: relative error code < -5
+        kord(50:51) = [-6, 4]; f(300:301) = [1.0e-9_wp, 1.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]
+    case (70) ! error: option 19 groups out of order
+        kord(45:46) = [3, 2]
+        iopt(1:6) = [16, 50, 300, 19, 45, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (71) ! error: option 18 group > number of equations
+        kord(45) = 5
+        iopt(1:6) = [16, 50, 300, 18, 45, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (72) ! error: option 10 equation selection out of order
+        kord(40:41) = [3, 2]
+        iopt(1:7) = [16, 50, 300, 10, 6, 40, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
     case default
         stop 'bad scenario'
     end select
 
     kord(1) = 0
     ncall = 0
-    SCALL(diva)(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
+    SCALL(diva)(tspecs, y, f, kord, neq, derivs, output, itdim, ny, idf, nk, iopt)
     do
         ncall = ncall + 1
         if (ncall > 200000) stop 'too many calls'
@@ -444,7 +492,7 @@ program difftest
         else if (kord(1) > 1) then
             exit   ! diagnostic
         end if
-        SCALL(diva)(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
+        SCALL(diva)(tspecs, y, f, kord, neq, derivs, output, itdim, ny, idf, nk, iopt)
     end do
 
     SCALL(divaco)(id, rd)

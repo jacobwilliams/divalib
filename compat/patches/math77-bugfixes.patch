@@ -10,6 +10,15 @@ diff -ru a/diva.f b/diva.f
  c Copyright (c) 1996 California Institute of Technology, Pasadena, CA.
  c ALL RIGHTS RESERVED.
  c Based on Government Sponsored Research NAS7-03001.
+@@ -1051,7 +1054,7 @@
+      *nting.$Eequation gro','up for variational equations.$Eorder for a$
+      * differential equation.$Eequation group for diagnostic print.$Eequ
+      *ation group for integration order control.$Eequation group for err
+-     *or control.$EOption 5 argument must be .le. 0 or .gt. 4.$E'/
++     *or control.$EOption 5 argument must be <= 0 or > 4.$E'/
+       data MTXTAB/'KORD values for this option starting at KORD($M) are:
+      *$E'/
+ 
 @@ -1077,6 +1080,7 @@
  c     **** INITIALIZE VARIOUS SCALARS
        KSTEP = 0

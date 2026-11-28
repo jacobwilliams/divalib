@@ -90,7 +90,7 @@ and each has a regression test in
 | 5 | `double precision` → `real(wp)`; `1.D-3`-style literals → `1.0e-3_wp`. | done |
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
 | 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
-| 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: DIVACO, DIVABU, DIVAIN, DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO. | in progress |
+| 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: all routines except DIVAA. | in progress |
 | 9 | New object-oriented user API. | planned |
 | 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
 
@@ -174,7 +174,8 @@ The original plan for this phase:
 Progress:
 
 - **Restructured, with intents on all arguments:** DIVACO, DIVABU, DIVAIN,
-  DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO.
+  DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO, OPTCHK, DIVADB, DIVA.
+  Remaining: DIVAA.
   - Every GO TO is gone; the routines use `if`/`select case`, `do`
     loops, and internal procedures for shared code.
   - In DIVAG each labelled block became an internal procedure named for
@@ -236,6 +237,34 @@ Progress:
 - **Coverage:** `COVERAGE=1 compat/run.sh` writes line coverage of
   `diva_module` and `dzero_module`, which shows what the harness and
   tests exercise.
+- **DIVA.** The input checks are internal procedures:
+  - checking TSPECS, including the option 5 output-point blocks;
+  - checking KORD, which validates the option 18/10/19/16 vectors through
+    one shared `check_option`;
+  - checking Y and F, and reporting errors.
+
+  Errors are reported and checking continues, as before. The local
+  EQUIVALENCE `NXTCHK = INTCHK(1)` is gone. The error path for option 5
+  with `0 < K5 < 5` read `KORD(IHI)` with `IHI` never set; `IHI` now
+  starts at 0. That message prints no indices, so the output is
+  unchanged.
+- **OPTCHK** and **DIVADB** are restructured.
+  - `MACT6` in DIVADB was a second piece of hidden state that Phase 1
+    missed: MESS writes the number of digits into it, because its action
+    code `NEDDIG` is negative. It is now a per-call local.
+  - Only MESS action codes that are negative write into the action
+    array, and this was the only such use in `diva_module`. Positive
+    codes set MESS's own state, which is Phase 4.
+- **Message wording.** The text "Option 5 argument must be <= 0 or > 4."
+  uses modern operators; the earlier f90 conversion in this repository
+  had changed it from `.le.`/`.gt.`. The compat patch makes the same
+  change to the F77 copy, so the comparison stays exact.
+- **More harness scenarios (58--72):**
+  - options sharing KORD space;
+  - F too small for all the differences, and F much too small;
+  - DIVA's input errors: NTE = 0, bad option 5 settings and blocks, bad
+    equation orders (options 17 and -17), no option 16, bad tolerance
+    groups, and bad option 18/19/10 vectors.
 - **Note:** fpm 0.13 does not always rebuild the test programs when only
   a module they use changes. After changing the layout of `diva_class`,
   run `fpm clean --all` before `fpm test`.

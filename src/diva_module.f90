@@ -1327,11 +1327,11 @@
       real(wp) F(*)
       procedure(diva_func) :: DIVAF, DIVAO
 
-      integer KGO, INTCHK(0:30), NXTCHK
+      integer KGO    !! which check is being done, or which error was found
+      integer INTCHK(0:30) !! information on the storage for OPTCHK.  INTCHK(1)
+                           !! (NXTCHK) is the next free location in INTCHK.
       integer IHI, JL, J, ILOW, K, KQQ, JLIM, KFERR
       integer IOPIVA(2)
-!
-      equivalence (INTCHK(1), NXTCHK)
 
       real(wp), parameter :: CM1 = -1.0_wp
 
@@ -1424,8 +1424,14 @@
       ! message action templates (set on each call: no saved state)
       MACT = MACT_0
       MACT1 = MACT1_0
-      if (KORD(1) /= 0) go to 330
+      if (KORD(1) /= 0) then
+         ! continue an integration
+         call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
+         return
+      end if
+
 !     **** INITIALIZE VARIOUS SCALARS
+      IHI = 0
       me%kstep = 0
       me%kqmxis = 0
       me%usrret = .false.
@@ -1439,226 +1445,21 @@
       IOPIVA = [1111, 0]
       call DIVAOP(me, IOPIVA, F)
       if (IOPT(1) == 0) IOPIVA(2) = 1
-!
+
       if ((me%ne <= 0) .or. (me%ne > 1000000)) then
          me%idat(1) = me%ne
          KGO = 8
-         go to 650
+         call report_error()
+      else
+         ! Set up diagnostic print on storage allocation.
+         INTCHK(0) = 245
+         if (me%iop(10) /= 0) INTCHK(0) = 247
+         call check_tspecs()
+         call check_kord()
+         call check_y()
+         call check_f()
       end if
-!                         Set up diagnostic print on storage allocation.
-      INTCHK(0) = 245
-      if (me%iop(10) /= 0) INTCHK(0) = 247
-!
-!     **** CHECK TSPECS STORAGE ALLOCATION
-      INTCHK(2) = IDIMT
-      INTCHK(3) = 4
-      NXTCHK = 4
-      if (me%iop(5) /= 0) then
-         INTCHK(4) = 5
-         INTCHK(5) = 5
-         if (me%iop(5) > 0) then
-            INTCHK(6) = me%iop(5) - 4
-            if (me%iop(5) < 5) then
-               KGO = 12
-               go to 600
-            end if
-         else
-            IHI = -me%iop(5)
-            JL = 4
-            do 15 IHI = IHI, IDIMK-3, 3
-               J = abs(KORD(IHI))
-               if (J == 0) go to 20
-               if (abs(KORD(IHI + 2)) > 1) then
-                  me%idat(2) = -1
-                  me%idat(3) = 1
-                  KGO = 6
-                  go to 600
-               end if
-               if ((J <= JL) .or. (J > KORD(IHI+1))) then
-                  KGO = 7
-                  me%idat(2) = JL + 1
-                  me%idat(3) = KORD(IHI+1)
-                  go to 610
-               end if
-               JL = KORD(IHI+1)
-   15       continue
-            if (KORD(IHI) /= 0) IHI = IHI + 3
-   20       INTCHK(6) = JL - 4
-         end if
-         NXTCHK = 7
-      end if
-   25 call OPTCHK(INTCHK, IOPT, 'DIVA / TSPECS$E')
-      if (NXTCHK < 0) me%kord2i = -4
-!
-!     **** CHECK KORD STORAGE ALLOCATION
-      INTCHK(2) = IDIMK
-      INTCHK(3) = me%ne + 3
-      NXTCHK = 4
-      if (me%iop(5) < 0) then
-         INTCHK(4) = 5
-         INTCHK(5) = -me%iop(5)
-         INTCHK(6) = IHI + me%iop(5)
-         NXTCHK = 7
-      end if
-!
-!++  Code for VAREQ is active
-      if (me%iop(18) /= 0) then
-         me%ne = abs(KORD(me%iop(18)))
-         INTCHK(NXTCHK) = 18
-         ILOW = me%iop(18)
-         KGO = 1
-!.       **** CHECK OPTION FOR VALID INPUT
-         go to 430
-      end if
-!++  End
-   30 continue
-      if (me%nkdko /= 0) then
-!                        **** STORAGE ALLOCATED FOR ODE ORDERS
-         INTCHK(NXTCHK) = 17
-         INTCHK(NXTCHK+1) = me%nkdko
-         INTCHK(NXTCHK+2) = me%nte
-         NXTCHK = NXTCHK + 3
-      end if
-! **** SET INITIAL INTEGRATION ORDERS, TEST ODE ORDERS ****
-!
-      me%maxint = 0
-      me%maxdif = 0
-      me%ny = 0
-      do 80 K = 1, me%nte
-         if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + K - 1)
-         me%ny = me%ny + abs(me%kordi)
 
-!     **** EQUATION IS TO USE AN EXPLICIT METHOD
-   60    KQQ = 1
-         me%maxint = max(me%maxint, me%kordi)
-   70    if ((me%kordi > MAXORD) .or. (me%kordi <= 0)) then
-!                    Set up error message.  KORDI is out of range.
-            me%idat(1) = 17
-            me%idat(2) = 1
-            me%idat(3) = MAXORD
-            if (me%nkdko /= 0) then
-               KGO = 5
-               ILOW = me%nkdko
-               IHI = me%nkdko + K - 1
-               go to 640
-            else
-               KGO = 9
-               me%idat(4) = me%kordi
-               go to 650
-            end if
-         end if
-         KORD(K + 3) = KQQ
-   80 continue
-!     **** SET FLAGS WHICH DEPEND ON METHOD USED
-   90 me%method = 0
-      me%kpred = 1
-  100 continue
-!
-! ******* CHECK KORD FOR DIAGNOSTIC OUTPUT CONTROL *********
-!
-!++  Code for OUTPUT is active
-      if (me%iop(10) > 0) then
-         if (me%noutko /= 0) then
-            INTCHK(NXTCHK) = 10
-            ILOW = me%noutko
-!.    **** Check option for valid input
-            KGO = 2
-            go to 430
-         end if
-      end if
-!++  End
-  110 continue
-!
-! ********** CHECK KORD FOR INTEGRATION ORDER CONTROL ******
-!
-!++  Code for INTEGO is active
-      if (me%iop(19) /= 0) then
-!.           **** Check option for valid input
-         INTCHK(NXTCHK) = 19
-         ILOW = me%iop(19)
-         JLIM = -30
-         KGO = 3
-         go to 430
-      end if
-!++  End
-  120 continue
-!
-! ********** CHECK SET UP FOR ERROR TOLERANCES *************
-!
-      INTCHK(NXTCHK) = 16
-      ILOW = me%iop(16)
-      JLIM = -5
-      KGO = 4
-      if (me%iop(16) /= 0) go to 430
-!.                      **** IN CURRENT CODE, IOP16=0 IS AN ERROR
-      KGO = 10
-      go to 650
-  150 continue
-!     **** CHECK KORD STORAGE ALLOCATION
-      call OPTCHK(INTCHK, IOPT, 'DIVA / KORD$E')
-      if (NXTCHK < 0) me%kord2i = -4
-!
-!     ******** DONE CHECKING KORD STORAGE ALLOCATION *******
-!
-!     **** CHECK  Y  STORAGE ALLOCATION
-      INTCHK(2) = IDIMY
-      INTCHK(3) = me%ny + me%ny
-      NXTCHK = 4
-      me%nyny = me%ny + 1
-      call OPTCHK(INTCHK, IOPT, 'DIVA / Y$E')
-      if (NXTCHK < 0) me%kord2i = -4
-!
-!     **** CHECK  F  STORAGE ALLOCATION
-      INTCHK(2) = IDIMF
-      INTCHK(3) = me%nte
-      NXTCHK = 4
-      if (me%iop(16) /= 0) then
-!                                Error tolerance info.
-         INTCHK(4) = 16
-         INTCHK(5) = me%ntolf
-         INTCHK(6) = IHI - me%iop(16) + 1
-         NXTCHK = 7
-      end if
-      if (me%iop(12) > 0) then
-         INTCHK(NXTCHK) = 12
-         INTCHK(NXTCHK+1) = me%iop(12)
-         INTCHK(NXTCHK+2) = 4
-         NXTCHK = NXTCHK + 3
-      end if
-      if (me%iop(21) > 0) then
-         INTCHK(NXTCHK) = 21
-         INTCHK(NXTCHK+1) = me%iop(21)
-         INTCHK(NXTCHK+2) = 1
-         NXTCHK = NXTCHK + 3
-      end if
-      ! Set aside space for the difference tables.
-      INTCHK(NXTCHK) = 0
-      INTCHK(NXTCHK+1) = -KDIM * me%nte
-      INTCHK(NXTCHK+2) = 0
-      NXTCHK = NXTCHK + 3
-      INTCHK(NXTCHK) = -5 * me%nte
-      call OPTCHK(INTCHK, IOPT, 'DIVA / F$E')
-      if (NXTCHK < 0) then
-         me%kord2i = -4
-      else if (me%kord2i /= -4) then
-         do 290 K = NXTCHK+1, INTCHK(NXTCHK)
-            if (INTCHK(INTCHK(K)) == 0) then
-               me%ndtf = INTCHK(INTCHK(K)+1)
-               me%numdt = min(KDIM, (INTCHK(INTCHK(K)+2)-me%ndtf+1) / me%nte)
-               me%maxkqi = me%numdt - 1
-            else
-!         Take a quick return if needed space was not specified by user.
-               me%kord2i = -4
-            end if
-  290    continue
-      end if
-      if (me%iop(9) + abs(me%iop(10)) + me%iop(11) /= 0) then
-! Insure user doesn't get in trouble with F not iniitalized.
-         do 300 K = me%ndtf, me%ndtf + me%nte*me%numdt - 1
-            F(K) = 0.0_wp
-  300    continue
-      end if
-  320 continue
       if ((me%kord2i == -4) .or. (me%iop(10) /= 0)) then
          MACT1(3) = IOPIVA(2)
          call MESS(MACT1, TEXT1, IOPT)
@@ -1667,96 +1468,369 @@
       end if
       me%tmarka(1) = TSPECS(1)
       me%tmarka(2) = TSPECS(4) + TSPECS(2)
-!
+
 !     **** DONE WITH INITIALIZATION AND CHECKING INPUTS
       if (me%iop(13) + me%iop(14) + me%iop(15) /= 0) return
-  330 call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
-      return
-!
-! ************ LOOP TO CHECK OPTION SPECIFICATIONS *********
-!
-  430 JL = 0
-      do 560 IHI = ILOW, IDIMK
-         J = KORD(IHI)
-         go to (460, 480, 490, 490), KGO
-!     **** CHECK ON VARIATIONAL EQUATIONS
-  460    continue
-!++  Code for VAREQ is active
-         if (J == me%nte) go to 565
-         if (J > me%nte) go to 620
-  470    if (J == 0) go to 560
-         if (J <= JL) go to 620
-!++  End
-!     **** Check on diagnostic output option
-  480    continue
-!++  Code for OUTPUT is active
-!.    **** CHECK IF DONE
-         if (J >= me%nte) go to 565
-         if (J <= JL) go to 620
-         go to 550
-!++  End
-  490    continue
-!     **** Check integration order control (KGO=3) and
-!     **** error tolerance equation grouping (KGO=4).
-         if (J == me%nte) go to 565
-         if (J > me%nte) go to 620
-     500 if (J == 0) go to 530
-         if (J > 0) go to 540
-  510    if ((JL <= 0) .and. (IHI /= ILOW)) go to 620
-         if (J < JLIM) then
-!                         Output an error message.
-            me%idat(2) = JLIM
-            me%idat(3) = 0
-            go to 630
-         end if
-  520    JL = -JL
-         go to 560
-  530    if (KGO == 3) go to 520
-         KFERR = me%ntolf + IHI - ILOW
-         if (F(KFERR) == CM1) go to 510
-!                         Set up error message, TOL must be -1.
-            me%idat(1) = KFERR
-            KGO = 11
-            go to 650
-  540    if (abs(JL) >= abs(J)) go to 620
-  550    JL = J
-  560    continue
-  565 NXTCHK = NXTCHK + 3
-      INTCHK(NXTCHK-2) = ILOW
-      INTCHK(NXTCHK-1) = IHI - ILOW + 1
-      go to (30, 110, 120, 150), KGO
-!
-!     **** AN ERROR HAS BEEN MADE
-!                  Error in setting up TSPECS for extra output
-  600 IHI = IHI + 2
-  610 ILOW = -me%iop(5)
-      go to 630
-!                  Error in KORD indices
-  620 me%idat(2) = abs(JL) + 1
-      me%idat(3) = me%nte
-!                  Set up for print of message about KORD
-  630 me%idat(1) = INTCHK(NXTCHK)
-  640 me%idat(4) = IHI
-      me%idat(5) = KORD(IHI)
-!
-! ***************** Process Errors *************************************
-!
-  650 me%kord2i = -4
-      MACT(4) = LTXTAF
-      if (KGO >= 8) MACT(4) = -1
-      MACT(6) = MLOC(KGO)
-      CALL DMESS(MACT, MTXTAA, me%idat, me%fdat)
-      if (KGO < 8) then
-         MACT(10) = ILOW
-         MACT(13) = ILOW
-         MACT(15) = -min(IHI+2, IDIMK)
-         CALL MESS(MACT(9), MTXTAB, KORD)
-         if (KGO <= 4) go to 565
-      end if
-!              5   6   7    8    9   10   11  12
-      go to (100, 25, 25, 320, 100, 150, 660, 25), KGO - 4
-  660 KGO = 4
-      go to 565
+      call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
+
+      contains
+
+         subroutine check_tspecs()
+            !! check the TSPECS storage allocation
+            INTCHK(2) = IDIMT
+            INTCHK(3) = 4
+            INTCHK(1) = 4
+            if (me%iop(5) /= 0) then
+               INTCHK(4) = 5
+               INTCHK(5) = 5
+               ! (if there is an error, the entry for option 5 is not used)
+               if (extra_output_points()) INTCHK(1) = 7
+            end if
+            call OPTCHK(INTCHK, IOPT, 'DIVA / TSPECS$E')
+            if (INTCHK(1) < 0) me%kord2i = -4
+         end subroutine check_tspecs
+
+         logical function extra_output_points() result(ok)
+            !! option 5: extra output points in TSPECS.  Returns false if
+            !! an error was found.
+            integer :: kerr
+            logical :: at_end
+            ok = .true.
+            if (me%iop(5) > 0) then
+               INTCHK(6) = me%iop(5) - 4
+               if (me%iop(5) < 5) then
+                  KGO = 12
+                  call tspecs_error(2)
+                  ok = .false.
+               end if
+               return
+            end if
+            ! blocks of output points described in KORD
+            IHI = -me%iop(5)
+            JL = 4
+            kerr = 0
+            at_end = .false.
+            do IHI = IHI, IDIMK-3, 3
+               J = abs(KORD(IHI))
+               if (J == 0) then
+                  at_end = .true.
+                  exit
+               end if
+               if (abs(KORD(IHI + 2)) > 1) then
+                  kerr = 6
+                  exit
+               end if
+               if ((J <= JL) .or. (J > KORD(IHI+1))) then
+                  kerr = 7
+                  exit
+               end if
+               JL = KORD(IHI+1)
+            end do
+            ok = kerr == 0
+            select case (kerr)
+            case (6)
+               me%idat(2) = -1
+               me%idat(3) = 1
+               KGO = 6
+               call tspecs_error(2)
+            case (7)
+               KGO = 7
+               me%idat(2) = JL + 1
+               me%idat(3) = KORD(IHI+1)
+               call tspecs_error(0)
+            case default
+               if (.not. at_end) then
+                  if (KORD(IHI) /= 0) IHI = IHI + 3
+               end if
+               INTCHK(6) = JL - 4
+            end select
+         end function extra_output_points
+
+         subroutine tspecs_error(inc)
+            !! error in setting up TSPECS for extra output
+            integer, intent(in) :: inc
+            IHI = IHI + inc
+            ILOW = -me%iop(5)
+            call kord_error_at()
+         end subroutine tspecs_error
+
+         subroutine check_kord()
+            !! check the KORD storage allocation
+            logical :: ok
+            INTCHK(2) = IDIMK
+            INTCHK(3) = me%ne + 3
+            INTCHK(1) = 4
+            if (me%iop(5) < 0) then
+               INTCHK(4) = 5
+               INTCHK(5) = -me%iop(5)
+               INTCHK(6) = IHI + me%iop(5)
+               INTCHK(1) = 7
+            end if
+            if (me%iop(18) /= 0) then
+               ! option 18: equation groups for variational equations
+               me%ne = abs(KORD(me%iop(18)))
+               INTCHK(INTCHK(1)) = 18
+               ILOW = me%iop(18)
+               KGO = 1
+               call check_option()
+            end if
+            if (me%nkdko /= 0) then
+               ! storage allocated for ode orders
+               INTCHK(INTCHK(1)) = 17
+               INTCHK(INTCHK(1)+1) = me%nkdko
+               INTCHK(INTCHK(1)+2) = me%nte
+               INTCHK(1) = INTCHK(1) + 3
+            end if
+            ! **** set initial integration orders, test ode orders ****
+            me%maxint = 0
+            me%maxdif = 0
+            me%ny = 0
+            ok = .true.
+            do K = 1, me%nte
+               if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + K - 1)
+               me%ny = me%ny + abs(me%kordi)
+               ! equation is to use an explicit method
+               KQQ = 1
+               me%maxint = max(me%maxint, me%kordi)
+               if ((me%kordi > MAXORD) .or. (me%kordi <= 0)) then
+                  ! set up error message.  KORDI is out of range.
+                  me%idat(1) = 17
+                  me%idat(2) = 1
+                  me%idat(3) = MAXORD
+                  if (me%nkdko /= 0) then
+                     KGO = 5
+                     ILOW = me%nkdko
+                     IHI = me%nkdko + K - 1
+                     call kord_error_values()
+                  else
+                     KGO = 9
+                     me%idat(4) = me%kordi
+                     call report_error()
+                  end if
+                  ok = .false.
+                  exit
+               end if
+               KORD(K + 3) = KQQ
+            end do
+            if (ok) then
+               ! set flags which depend on method used
+               me%method = 0
+               me%kpred = 1
+            end if
+            ! check KORD for diagnostic output control
+            if (me%iop(10) > 0) then
+               if (me%noutko /= 0) then
+                  INTCHK(INTCHK(1)) = 10
+                  ILOW = me%noutko
+                  KGO = 2
+                  call check_option()
+               end if
+            end if
+            ! check KORD for integration order control
+            if (me%iop(19) /= 0) then
+               INTCHK(INTCHK(1)) = 19
+               ILOW = me%iop(19)
+               JLIM = -30
+               KGO = 3
+               call check_option()
+            end if
+            ! check set up for error tolerances
+            INTCHK(INTCHK(1)) = 16
+            ILOW = me%iop(16)
+            JLIM = -5
+            KGO = 4
+            if (me%iop(16) /= 0) then
+               call check_option()
+            else
+               ! in current code, iop16=0 is an error
+               KGO = 10
+               call report_error()
+            end if
+            call OPTCHK(INTCHK, IOPT, 'DIVA / KORD$E')
+            if (INTCHK(1) < 0) me%kord2i = -4
+         end subroutine check_kord
+
+         subroutine check_y()
+            !! check the Y storage allocation
+            INTCHK(2) = IDIMY
+            INTCHK(3) = me%ny + me%ny
+            INTCHK(1) = 4
+            me%nyny = me%ny + 1
+            call OPTCHK(INTCHK, IOPT, 'DIVA / Y$E')
+            if (INTCHK(1) < 0) me%kord2i = -4
+         end subroutine check_y
+
+         subroutine check_f()
+            !! check the F storage allocation
+            INTCHK(2) = IDIMF
+            INTCHK(3) = me%nte
+            INTCHK(1) = 4
+            if (me%iop(16) /= 0) then
+               ! error tolerance info.
+               INTCHK(4) = 16
+               INTCHK(5) = me%ntolf
+               INTCHK(6) = IHI - me%iop(16) + 1
+               INTCHK(1) = 7
+            end if
+            if (me%iop(12) > 0) then
+               INTCHK(INTCHK(1)) = 12
+               INTCHK(INTCHK(1)+1) = me%iop(12)
+               INTCHK(INTCHK(1)+2) = 4
+               INTCHK(1) = INTCHK(1) + 3
+            end if
+            if (me%iop(21) > 0) then
+               INTCHK(INTCHK(1)) = 21
+               INTCHK(INTCHK(1)+1) = me%iop(21)
+               INTCHK(INTCHK(1)+2) = 1
+               INTCHK(1) = INTCHK(1) + 3
+            end if
+            ! set aside space for the difference tables.
+            INTCHK(INTCHK(1)) = 0
+            INTCHK(INTCHK(1)+1) = -KDIM * me%nte
+            INTCHK(INTCHK(1)+2) = 0
+            INTCHK(1) = INTCHK(1) + 3
+            INTCHK(INTCHK(1)) = -5 * me%nte
+            call OPTCHK(INTCHK, IOPT, 'DIVA / F$E')
+            if (INTCHK(1) < 0) then
+               me%kord2i = -4
+            else if (me%kord2i /= -4) then
+               do K = INTCHK(1)+1, INTCHK(INTCHK(1))
+                  if (INTCHK(INTCHK(K)) == 0) then
+                     me%ndtf = INTCHK(INTCHK(K)+1)
+                     me%numdt = min(KDIM, (INTCHK(INTCHK(K)+2)-me%ndtf+1) / me%nte)
+                     me%maxkqi = me%numdt - 1
+                  else
+                     ! take a quick return if needed space was not specified by user.
+                     me%kord2i = -4
+                  end if
+               end do
+            end if
+            if (me%iop(9) + abs(me%iop(10)) + me%iop(11) /= 0) then
+               ! insure user doesn't get in trouble with F not initialized.
+               F(me%ndtf : me%ndtf + me%nte*me%numdt - 1) = 0.0_wp
+            end if
+         end subroutine check_f
+
+         subroutine check_option()
+            !! check the values in KORD for option `INTCHK(INTCHK(1))`,
+            !! starting at `KORD(ILOW)` (`KGO` = 1: option 18, 2: option 10,
+            !! 3: option 19, 4: option 16).  Errors are reported and the
+            !! checking continues.
+            JL = 0
+            do IHI = ILOW, IDIMK
+               J = KORD(IHI)
+               select case (KGO)
+               case (1)
+                  ! variational equations
+                  if (J == me%nte) exit
+                  if (J > me%nte) then
+                     call kord_error(); return
+                  end if
+                  if (J == 0) cycle
+                  if (J <= JL) then
+                     call kord_error(); return
+                  end if
+                  JL = J
+               case (2)
+                  ! diagnostic output
+                  if (J >= me%nte) exit
+                  if (J <= JL) then
+                     call kord_error(); return
+                  end if
+                  JL = J
+               case default
+                  ! integration order control (KGO=3) and
+                  ! error tolerance equation grouping (KGO=4).
+                  if (J == me%nte) exit
+                  if (J > me%nte) then
+                     call kord_error(); return
+                  end if
+                  if (J > 0) then
+                     if (abs(JL) >= abs(J)) then
+                        call kord_error(); return
+                     end if
+                     JL = J
+                     cycle
+                  end if
+                  if (J == 0) then
+                     if (KGO == 3) then
+                        JL = -JL
+                        cycle
+                     end if
+                     KFERR = me%ntolf + IHI - ILOW
+                     if (F(KFERR) /= CM1) then
+                        ! set up error message, TOL must be -1.
+                        me%idat(1) = KFERR
+                        KGO = 11
+                        call report_error()
+                        return
+                     end if
+                  end if
+                  ! J < 0, or J = 0 with F(KFERR) = -1
+                  if ((JL <= 0) .and. (IHI /= ILOW)) then
+                     call kord_error(); return
+                  end if
+                  if (J < JLIM) then
+                     ! output an error message.
+                     me%idat(2) = JLIM
+                     me%idat(3) = 0
+                     call kord_error_at()
+                     return
+                  end if
+                  JL = -JL
+               end select
+            end do
+            call record_option()
+         end subroutine check_option
+
+         subroutine record_option()
+            !! save the space used by the option
+            INTCHK(1) = INTCHK(1) + 3
+            INTCHK(INTCHK(1)-2) = ILOW
+            INTCHK(INTCHK(1)-1) = IHI - ILOW + 1
+         end subroutine record_option
+
+         subroutine kord_error()
+            !! error in KORD indices
+            me%idat(2) = abs(JL) + 1
+            me%idat(3) = me%nte
+            call kord_error_at()
+         end subroutine kord_error
+
+         subroutine kord_error_at()
+            !! set up for print of message about KORD
+            me%idat(1) = INTCHK(INTCHK(1))
+            call kord_error_values()
+         end subroutine kord_error_at
+
+         subroutine kord_error_values()
+            me%idat(4) = IHI
+            me%idat(5) = KORD(IHI)
+            call report_error()
+         end subroutine kord_error_values
+
+         subroutine report_error()
+            !! print the error message for error `KGO`, and
+            !! continue the checks as appropriate
+            me%kord2i = -4
+            MACT(4) = LTXTAF
+            if (KGO >= 8) MACT(4) = -1
+            MACT(6) = MLOC(KGO)
+            call DMESS(MACT, MTXTAA, me%idat, me%fdat)
+            if (KGO < 8) then
+               MACT(10) = ILOW
+               MACT(13) = ILOW
+               MACT(15) = -min(IHI+2, IDIMK)
+               call MESS(MACT(9), MTXTAB, KORD)
+            end if
+            ! errors in checking an option in KORD: still save its space
+            if (KGO <= 4) call record_option()
+            if (KGO == 11) then
+               KGO = 4
+               call record_option()
+            end if
+         end subroutine report_error
+
     end subroutine diva
 !*************************************************************************
 
@@ -4234,14 +4308,15 @@
 
       class(diva_class), intent(inout) :: me
 
-      integer LPRINT, KORD(*)
-      character TEXT*(*)
+      integer, intent(in) :: LPRINT !! what to print (see above)
+      integer, intent(in) :: KORD(*)
+      character(len=*), intent(in) :: TEXT !! heading for the output
       character TEXT1(1)*11, TEXT2(1)*4, TEXT3(1)*5, TEXT4(1)*4
       integer J, K, L, N1, N2
       integer ivc1(12), ivc2(65)
       real(wp) rvc2(8), dvc1(7), dvc2(7), evc(8)
-      real(wp) TSPECS(*), Y(*)
-      real(wp) F(*)
+      real(wp), intent(in) :: TSPECS(*), Y(*)
+      real(wp), intent(in) :: F(*)
 
     ! Declarations for error message processing.
       integer, parameter :: MEDDIG = 12
@@ -4382,7 +4457,8 @@
       integer, parameter :: MACT5_0(*) = [METABS, 12, METEXT, METABS, 18, METDIG, 5, METEXT, &
           METABS, 0, MERET]
 !                       9 10     11
-      data MACT6 / NEDDIG, 0, MERET /
+      ! MESS stores the number of digits in MACT6(2), so it is set on each call
+      integer, parameter :: MACT6_0(*) = [NEDDIG, 0, MERET]
 !                         2 3 4   5 6 7 8 9  10  11  12 13 14
       integer, parameter :: MACT7_0(*) = [METABL, 0, 0, 0, KPI, 0, 0, 0, 0, KPE, KPE, KPE, 0, &
           0]
@@ -4406,6 +4482,7 @@
       MACT5 = MACT5_0
       MACT7 = MACT7_0
       MACTFV = MACTFV_0
+      MACT6 = MACT6_0
       me%kqdcon = 0
       me%kqmxds = 0
       me%maxkqd = 0
@@ -4433,7 +4510,7 @@
 !
       N1 = LPRINT / 10
       N2 = LPRINT - 10 * N1
-      if (N1 <= 1) go to 80
+      if (N1 > 1) then
 ! ********
 ! PRINT ALL EXTERNAL VARIABLES EXCEPT FOR THE DIFFERENCES
 ! ********
@@ -4450,13 +4527,15 @@
       if (me%iopst > 0) call MESS(MACT2(4), MTXTAC, KORD(me%iopst))
 ! WRITE TOL
       K = me%iop(16)
-   70 if (KORD(K) < 0) K = K + 1
-      K = K + 1
-      if (KORD(K - 1) < me%nte) go to 70
+      do
+         if (KORD(K) < 0) K = K + 1
+         K = K + 1
+         if (.not. (KORD(K - 1) < me%nte)) exit
+      end do
       MACT3(3) = K - me%iop(16)
       MACT3(6) = MACT3(3)
       call DMESS(MACT3, MTXTAD, KORD(me%iop(16)), F(me%ntolf))
-      if (N1 == 2) go to 80
+      if (N1 /= 2) then
 ! ********
 ! WRITE THE DIFFERENCE TABLES
 ! ********
@@ -4466,8 +4545,10 @@
       MACT4(4) = -K
       MACT4(5) = me%nte
       call DMESS(MACT4, MTXTAE, KORD, F(me%ndtf))
+      end if
+      end if
 !
-   80 if (N2 <= 1) return
+      if (N2 <= 1) return
 ! ********
 ! WRITE SCALARS IN COMMON
 ! ********
@@ -4506,16 +4587,14 @@
       MACT7(2) = 1
       MACT7(3) = me%kqmaxs
       MACT7(4) = 8
-      do 90 K = 6, 9
-         MACT7(K) = J
-   90 continue
+      MACT7(6:9) = J
       if (N2 > 0) then
          MACT7(4) = 8 + me%maxint
          MACT7(13) = J
          L = min(me%maxint, 4)
          MACT7(14) = J + L - 2
       end if
-      do 100 K = 1, MACT7(3)
+      do K = 1, MACT7(3)
          me%fdat(1) = me%xi(K)
          me%fdat(2) = me%beta(K)
          me%fdat(3) = me%alpha(K)
@@ -4525,12 +4604,12 @@
          me%fdat(7) = me%gs(K)
          if (N2 >= 4) then
             me%fdat(8) = me%v(K)
-            do 95 J = 2, L
+            do J = 2, L
                me%fdat(7+J) = me%g(K, J)
-   95       continue
+            end do
          end if
          call DMESS(MACT7, MTXTAK, me%idat, me%fdat)
-  100 continue
+      end do
       call DMESS(MACT1, MTXTAL, me%idat, evc)
       return
     end subroutine divadb
@@ -5078,9 +5157,12 @@
 
     recursive subroutine OPTCHK(INTCHK, IOPT, ETEXT)
 
-      integer INTCHK(0:*), IOPT(*)
-      character ETEXT*(*)
+      integer, intent(inout) :: INTCHK(0:*) !! the requests for space (see above)
+      integer, intent(inout) :: IOPT(*)     !! the user's options; space found for
+                                            !! a request is stored here when asked for
+      character(len=*), intent(in) :: ETEXT !! name of the argument being checked
       integer I, ISTRT, KEX, L, LAST, LNEG, LOPT, LWANT, MI, MV, N
+      logical GOTLOC
 
       ! Declarations for error messages.
       integer, parameter :: MENTXT = 23
@@ -5143,122 +5225,132 @@
       MACT(2) = NERBAD(I+4)
       LAST = INTCHK(1)
       KEX = LAST
-   20 LNEG = 0
-      do 100 I = 5, LAST, 3
-!       Loop to sort on the low indices -- Inefficient algorithm to keep
-!       code short -- LAST should never be very big.
-         MI = I
-         MV = INTCHK(I)
-         do 50 L = I+3, LAST, 3
-!                                    Find mimimum from here down.
-            if (INTCHK(L) < MV) then
-               MI = L
-               MV = INTCHK(L)
+      outer: do
+         LNEG = 0
+         do I = 5, LAST, 3
+!          Loop to sort on the low indices -- Inefficient algorithm to keep
+!          code short -- LAST should never be very big.
+            MI = I
+            MV = INTCHK(I)
+            do L = I+3, LAST, 3
+!                                       Find mimimum from here down.
+               if (INTCHK(L) < MV) then
+                  MI = L
+                  MV = INTCHK(L)
+               end if
+            end do
+            if (MI /= I) then
+!                                      Interchange to get low at top.
+               do L = -1, 1
+                  N = INTCHK(I+L)
+                  INTCHK(I+L) = INTCHK(MI+L)
+                  INTCHK(MI+L) = N
+               end do
             end if
-   50    continue
-         if (MI /= I) then
-!                                   Interchange to get low at top.
-            do 70 L = -1, 1
-               N = INTCHK(I+L)
-               INTCHK(I+L) = INTCHK(MI+L)
-               INTCHK(MI+L) = N
-   70       continue
-         end if
-         if (MV < 0) then
-!                Save loc. of last entry that needs space to be found.
-            LNEG = I
-         else if (LNEG == 0) then
-!        Entry I and previous entries are in their correct sorted order.
-            if (INTCHK(I+1) < 0) then
-               if (INTCHK(I-1) < -1000000) then
-                  INTCHK(I-1) = INTCHK(I-1) + 2000000
-                  INTCHK(I+1) = -INTCHK(I+1)
-!                            Save INTCHK index defining allocated space.
-                  KEX = KEX + 1
-                  INTCHK(KEX) = I - 1
-               else
-!                   Error -- Got request for a negative amount of space.
-                  MACT(2) = ERRBAD
+            if (MV < 0) then
+!                   Save loc. of last entry that needs space to be found.
+               LNEG = I
+            else if (LNEG == 0) then
+!           Entry I and previous entries are in their correct sorted order.
+               if (INTCHK(I+1) < 0) then
+                  if (INTCHK(I-1) < -1000000) then
+                     INTCHK(I-1) = INTCHK(I-1) + 2000000
+                     INTCHK(I+1) = -INTCHK(I+1)
+!                               Save INTCHK index defining allocated space.
+                     KEX = KEX + 1
+                     INTCHK(KEX) = I - 1
+                  else
+!                      Error -- Got request for a negative amount of space.
+                     MACT(2) = ERRBAD
+                     INTCHK(I-1) = -abs(INTCHK(I-1))
+                  end if
+               end if
+!                   Save final location used by the option.
+               INTCHK(I+1) = INTCHK(I) + INTCHK(I+1) - 1
+               if (INTCHK(I) <= INTCHK(I-2)) then
+!                                              Error -- options overlap.
                   INTCHK(I-1) = -abs(INTCHK(I-1))
+                  MACT(2) = ERRBAD
                end if
             end if
-!                Save final location used by the option.
-            INTCHK(I+1) = INTCHK(I) + INTCHK(I+1) - 1
-            if (INTCHK(I) <= INTCHK(I-2)) then
-!                                           Error -- options overlap.
-               INTCHK(I-1) = -abs(INTCHK(I-1))
-               MACT(2) = ERRBAD
-            end if
-         end if
-  100 continue
-      if (LNEG /= 0) then
-!     Find spaces that need to be allocated, starting with the smallest.
+         end do
+         if (LNEG == 0) exit outer
+!        Find spaces that need to be allocated, starting with the smallest.
          ISTRT = LNEG
          I = LNEG
-  120    LWANT = INTCHK(LNEG)
-         LOPT = INTCHK(LNEG+1)
-         if (I == LNEG) then
-!                         Make fake entry to get started.
-            INTCHK(LNEG) = 1
-            INTCHK(LNEG+1) = INTCHK(3)
-         end if
-         do 140 ISTRT = ISTRT, LAST-3, 3
-            if(INTCHK(I)+abs(INTCHK(I+1))-LWANT < INTCHK(ISTRT+3))   &
-     &         go to 150
-            I = ISTRT + 3
-  140    continue
-  150    INTCHK(LNEG) = INTCHK(I) + abs(INTCHK(I+1))
-         if (LOPT /= 0) then
-            if (LOPT > 0) then
-               if (IOPT(LOPT) == -1) then
-                  IOPT(LOPT) = INTCHK(LNEG)
-                  go to 160
+         do
+            LWANT = INTCHK(LNEG)
+            LOPT = INTCHK(LNEG+1)
+            if (I == LNEG) then
+!                            Make fake entry to get started.
+               INTCHK(LNEG) = 1
+               INTCHK(LNEG+1) = INTCHK(3)
+            end if
+            do ISTRT = ISTRT, LAST-3, 3
+               if (INTCHK(I)+abs(INTCHK(I+1))-LWANT < INTCHK(ISTRT+3)) exit
+               I = ISTRT + 3
+            end do
+            INTCHK(LNEG) = INTCHK(I) + abs(INTCHK(I+1))
+            if (LOPT /= 0) then
+               GOTLOC = .false.
+               if (LOPT > 0) then
+                  if (IOPT(LOPT) == -1) then
+                     IOPT(LOPT) = INTCHK(LNEG)
+                     GOTLOC = .true.
+                  end if
+               end if
+               if (.not. GOTLOC) then
+!                         Error -- IOPT not expecting starting loc.
+                  INTCHK(LNEG-1) = -abs(INTCHK(LNEG-1))
+                  MACT(2) = ERRBAD
                end if
             end if
-!                     Error -- IOPT not expecting starting loc.
-            INTCHK(LNEG-1) = -abs(INTCHK(LNEG-1))
-            MACT(2) = ERRBAD
-         end if
-  160    INTCHK(LNEG+1) = LWANT
-         INTCHK(LNEG-1) = INTCHK(LNEG-1) - 2000000
-         if (LNEG < 8) go to 20
-         I = LNEG
-         LNEG = LNEG - 3
-         go to 120
-      end if
+            INTCHK(LNEG+1) = LWANT
+            INTCHK(LNEG-1) = INTCHK(LNEG-1) - 2000000
+            if (LNEG < 8) cycle outer   ! sort again
+            I = LNEG
+            LNEG = LNEG - 3
+         end do
+      end do outer
       if (INTCHK(LAST-1) > INTCHK(2)) then
-         if (INTCHK(2) < 0) go to 180
-         if (LAST /= KEX) then
+!                                    Not enough space available.
+         GOTLOC = INTCHK(2) < 0
+         if (.not. GOTLOC .and. LAST /= KEX) then
             if (INTCHK(KEX) == LAST - 3) then
                if (INTCHK(LAST) <= 0) then
                   if (INTCHK(LAST-2)-INTCHK(LAST)-1 <= INTCHK(2)) then
                      INTCHK(LAST-1) = INTCHK(2)
-                     go to 180
+                     GOTLOC = .true.
                   end if
                end if
             end if
          end if
-         INTCHK(LAST-3) = -abs(INTCHK(LAST-3))
-         MACT(2) = ERRBAD
-      end if
-  180 if (LAST /= KEX) INTCHK(LAST) = KEX
-      if (MACT(2) > 0) then
-  190    if (LAST /= KEX) then
-            do 200 I = LAST+1, abs(KEX)
-               INTCHK(INTCHK(I)+1) = -INTCHK(INTCHK(I)+1)
-  200       continue
-            if (KEX < 0) go to 210
-            KEX = -KEX
+         if (.not. GOTLOC) then
+            INTCHK(LAST-3) = -abs(INTCHK(LAST-3))
+            MACT(2) = ERRBAD
          end if
-         MACT(13) = (LAST - 4) / 3
-         MTXT = MTXTAA   ! local copy, so the DATA text is never modified
-         MTXT(2)(LTXTEE:LTXEND)=ETEXT(1:)
-         call MESS(MACT, MTXT, INTCHK(1))
-         if (MACT(2) > 10) INTCHK(1) = -LAST
-         if (LAST /= KEX) go to 190
       end if
-  210 INTCHK(2) = INTCHK(LAST-1)
-      return
+      if (LAST /= KEX) INTCHK(LAST) = KEX
+      if (MACT(2) > 0) then
+!        Print the table, with the "First Loc." of allocated space negated,
+!        then restore the signs.
+         do
+            if (LAST /= KEX) then
+               do I = LAST+1, abs(KEX)
+                  INTCHK(INTCHK(I)+1) = -INTCHK(INTCHK(I)+1)
+               end do
+               if (KEX < 0) exit
+               KEX = -KEX
+            end if
+            MACT(13) = (LAST - 4) / 3
+            MTXT = MTXTAA   ! local copy, so the DATA text is never modified
+            MTXT(2)(LTXTEE:LTXEND)=ETEXT(1:)
+            call MESS(MACT, MTXT, INTCHK(1))
+            if (MACT(2) > 10) INTCHK(1) = -LAST
+            if (LAST == KEX) exit
+         end do
+      end if
+      INTCHK(2) = INTCHK(LAST-1)
     end subroutine optchk
 !*************************************************************************
 
