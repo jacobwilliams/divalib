@@ -167,7 +167,7 @@
 !
       XARGOK = .true.
       if (LDFDEF == 0) then
-         LDFDEF = 1 - int(log10(d1mach(3)))
+         LDFDEF = 1 - int(log10(real(radix(1.0_wp),wp)**(-digits(1.0_wp))))
       end if
       KDFDEF = LDFDEF
       KDF = KDFDEF

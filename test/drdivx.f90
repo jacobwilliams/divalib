@@ -24,6 +24,8 @@
 
     implicit none
 
+    type(diva_class) :: solver !! the integrator
+
     integer, parameter :: ineq  = 2
     integer, parameter :: ifdim = 16*ineq+1
     integer, parameter :: iydim = 4*ineq
@@ -80,11 +82,11 @@
     ! Do the integration
     kord(1) = 0
     do
-        call diva(tspecs, y, f, kord, neq, divaf, divao, 4, iydim, ifdim, 6, iopt)
+        call solver%diva(tspecs, y, f, kord, neq, divaf, divao, 4, iydim, ifdim, 6, iopt)
         if (kord(1) == 1) exit
     end do
-    call divadb(45, tspecs, y, f, kord, '0Sample of DIVA Debug')
-    call divaco(id, rd)
+    call solver%divadb(45, tspecs, y, f, kord, '0Sample of DIVA Debug')
+    call solver%divaco(id, rd)
     write(*,'(A,I1,A,I4,A,I2,A,1P,E14.7)') &
         ' KEMAX=', id(1), '  KSTEP=', id(2), '  NUMDT=', id(3), '  EMAX=', rd(1)
 
@@ -97,9 +99,10 @@
 
     contains
 
-    subroutine divaf(t, y, f, kord)
+    subroutine divaf(me, t, y, f, kord)
         !! Sample derivative subroutine for use with DIVA
         !! This evaluates derivatives for a simple two body problem.
+        class(diva_class), intent(inout) :: me
         real(wp) :: t(*), y(*), f(*)
         integer  :: kord(*)
         real(wp) :: tp
@@ -109,9 +112,10 @@
         f(2) = -y(3) * tp
     end subroutine divaf
 
-    subroutine divao(tspecs, y, f, kord)
+    subroutine divao(me, tspecs, y, f, kord)
         !! Sample output subroutine for use with DIVA.
         !! This subroutine gives output for a simple two body problem.
+        class(diva_class), intent(inout) :: me
         real(wp) :: tspecs(*), y(*), f(*)
         integer  :: kord(*)
         integer  :: iflag, nstop
@@ -124,7 +128,7 @@
         if (kord(1) == 6) then
             do
                 g6(1) = y(3)
-                call divag(tspecs, y, f, kord, iflag, nstop, g6, gt6)
+                call me%divag(tspecs, y, f, kord, iflag, nstop, g6, gt6)
                 if (iflag == 1 .or. iflag == 3) return
                 if (iflag /= 4) exit
             end do

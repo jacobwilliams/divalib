@@ -84,15 +84,120 @@ and each has a regression test in
 | # | Step | Status |
 |---|---|---|
 | 1 | Builds as an fpm package with gfortran 15, debug and release profiles (`-Werror=implicit-interface`). | done |
-| 2 | Module made `private`; public API is `diva, divaa, divaco, divadb, divag, divain, divaop` plus the abstract interface `diva_func` for the user's `DIVAF`/`DIVAO`. | done |
+| 2 | Module made `private`; explicit abstract interface `diva_func` for the user's `DIVAF`/`DIVAO`. | done |
 | 3 | Tests: the three MATH77 demo drivers rewritten in modern style, checking against the exact solution; regression tests for the bugs above; compatibility harness in `compat/`. | done |
-| 4 | All 129 arithmetic IFs converted to logical IF / GO TO. | done |
+| 4 | All 131 arithmetic IFs converted to logical IF / GO TO. | done |
 | 5 | `double precision` → `real(wp)`; `1.D-3`-style literals → `1.0e-3_wp`. | done |
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
-| 7 | Replace the COMMON blocks (`divamc`, `divasc`, `divaev`) with a derived-type state. This allows thread safety and several integrations at once. `DIVADB` must be rewritten, because it depends on storage association. | planned |
-| 8 | Restructure GO TO and computed GO TO code into structured loops / `select case`, one routine at a time. | planned |
-| 9 | Modern front end: a solver type with named options instead of `IOPT` codes, and allocatable work arrays. `DIVA` kept as a wrapper for existing code. | planned |
-| 10 | Simplify or replace the `MESS` message/formatting system (`messages_module`). | planned |
+| 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
+| 8 | Restructure GO TO / computed GO TO into structured code. Done so far: DIVACO, DIVABU (with intents). | in progress |
+| 9 | New object-oriented user API. | planned |
+| 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
+
+## Plan
+
+Goal: a modern, object-oriented, thread-safe library. **Backward
+compatibility with the MATH77 `DIVA` calling sequence is not required.**
+Each phase keeps `fpm test` and `pixi run compat` passing. The compatibility
+harness is the reference for numerical results, and its `-DNEWLIB` branch is
+updated to the new API as the API changes.
+
+### Phase 1 -- state in a derived type (step 7) -- done
+
+How it was done:
+
+- **State type.** The COMMON variables are components of `diva_class`.
+  They are default-initialized to zero, matching the zero-filled COMMON
+  storage they replace.
+- **EQUIVALENCE aliases.** Each alias now has a single storage location:
+  - `HH` is `g(1,1)`;
+  - `TMARK`, `TMARKX` are `tmarka(1:2)`;
+  - `IOP3`…`IOP22`, `IOP21S`, `KEXIT` and `NGSTOP(1:2)` are `iop(3:23)`,
+    with `KEXIT` = `iop(17)` and `NGSTOP(k)` = `iop(5+k)`;
+  - `IZFLAG` is `iy` and `IGFLGS` is `itolep`. These two pairs really did
+    share storage, so they still do.
+- **Saved locals.**
+  - `IOPIVA` (DIVA) is only needed during the initialization call, so it
+    became a local.
+  - `EIMINO` and `EXR` (DIVAA) were never changed, so they became
+    parameters.
+  - The others became components: DIVAA `sigmas, aa_tp…, disadj, ldis`;
+    DIVACR `koutko, lkqmax`; DIVAHC `hc_gg, hc_w`; DIVAOP `iopts, liopt`;
+    DIVAG `gold, told, tsave`.
+  - The saved variables of DZERO are in a private `dzero_state` type,
+    held in `diva_class`.
+- **Modified DATA arrays.** The `MACT*` message-action arrays are now
+  plain locals, set from a parameter on each call. OPTCHK writes into a
+  local copy of its message text.
+- **Calls.** All routines take the solver as their first argument. The
+  public ones are type-bound: `diva, divaa, divaco, divadb, divag, divain,
+  divaop`.
+- **Callbacks.** `diva_func` is now `(me, tspecs, y, f, kord)`, where `me`
+  is the calling solver.
+- **`recursive`.** Every routine is `recursive`, so a callback may run
+  another integration, and locals live on the stack, not in static
+  storage.
+- **`D1MACH`** is gone, replaced by intrinsics (`epsilon`, `huge`,
+  `radix`, `digits`).
+- **Tests.** `test/test_instances.f90` checks that two solvers give
+  bit-identical results when run alone, interleaved through reverse
+  communication, or one nested inside the other's output routine. It
+  also checks a user extension of `diva_class` carrying problem data.
+
+**Remaining global state:** `messages_module` (`MESS`/`DMESS`) still has
+COMMON blocks and SAVEd variables. It is only used when printing
+diagnostics and errors, and is handled in Phase 4.
+
+The original plan for this phase:
+
+- Replace the `divamc`, `divasc`, `divaev` COMMON blocks and their
+  EQUIVALENCEs with components of a `diva_class` type, and delete those
+  modules.
+- Move all hidden saved state into the type, so that several solvers can
+  run at the same time, nested or in different threads:
+  - `SAVE`d locals in DIVA, DIVAA, DIVACR, DIVAHC, DIVAOP, DIVAG;
+  - `DATA` variables that are modified at run time.
+  - DZERO's saved state becomes its own `dzero_state` type, held in
+    `diva_class`.
+- Make `DATA` constants that never change into `parameter`s.
+- Make machine-dependent values (`divaev`) `parameter`s computed from
+  intrinsics, replacing `D1MACH`.
+- All routines become type-bound procedures. DIVAF and DIVAO receive the
+  solver object (`class(diva_class)`), so a user can extend the type to
+  carry problem data and can call `me%divag` / `me%divain` from the
+  callbacks.
+- `DIVADB` is rewritten to print the components directly; it used
+  EQUIVALENCE to read the COMMON blocks as arrays.
+
+### Phase 2 -- structured control flow (step 8)
+
+- Replace GO TO with structured code, one routine at a time, smallest
+  first: DIVACO, DIVABU, DIVAIN, DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR,
+  DZERO, DIVAA, DIVA.
+- Turn computed GO TOs into `select case`, and labeled DO into
+  `do`/`end do`.
+- Add `intent` to all dummy arguments.
+
+### Phase 3 -- object-oriented API (step 9)
+
+- Named, typed settings replace the `IOPT` integer codes and the packing
+  of tolerances and option data into `F`/`KORD`. Examples: tolerances,
+  error-control groups, equation orders, output points, G-stops, step-size
+  limits, reverse communication.
+- The solver allocates its own work space (difference tables etc.)
+  instead of requiring the user to size `F`, `KORD` and `TSPECS`.
+- Clear entry points, such as initialize / integrate to `tout` / step /
+  interpolate / G-stop handling, and status reporting through named
+  constants or an enum instead of `KORD(1)`/`KORD(2)` codes.
+- Callbacks are deferred type-bound procedures of an abstract solver type,
+  or procedure arguments; both receive the solver object.
+
+### Phase 4 -- error reporting (step 10)
+
+- `MESS`/`DMESS` hold global state and print directly.
+- Replace them with per-solver status and message information, plus an
+  optional user-controlled output unit, so error reporting is thread safe
+  too.
 
 Remaining compiler warnings are style warnings only: COMMON, EQUIVALENCE,
 labeled DO, computed GO TO, and unused parameters. There are also

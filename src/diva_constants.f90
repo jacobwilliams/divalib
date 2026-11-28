@@ -21,12 +21,15 @@
     integer, parameter :: maxord = 2
     integer, parameter :: maxstf = 1
 
-    real(wp),dimension(5),parameter :: d1mach = &
-        [tiny(1.0_wp), &
-         huge(1.0_wp), &
-         real(radix(1.0_wp),wp)**(-digits(1.0_wp)), &
-         epsilon(1.0_wp), &
-         log10(real(radix(1.0_wp),wp))] !! machine constants
+    ! Environment dependent constants (formerly common block DIVAEV)
+    real(wp), parameter :: eeps2  = 2.0_wp * epsilon(1.0_wp)     !! 2 * (machine epsilon).
+    real(wp), parameter :: eeps16 = 16.0_wp * epsilon(1.0_wp)    !! 16 * (machine epsilon).
+    real(wp), parameter :: eeps10 = 0.625_wp * eeps16            !! 10 * (machine epsilon).
+    real(wp), parameter :: eept75 = epsilon(1.0_wp) ** 0.75_wp   !! (machine epsilon) ** (.75)
+    real(wp), parameter :: erov10 = 10.0_wp / huge(1.0_wp)       !! 10 / (largest floating point number).
+    real(wp), parameter :: eovep2 = huge(1.0_wp) * eeps2         !! EEPS2 * (largest floating point number).
+    real(wp), parameter :: ovtm75 = huge(1.0_wp) ** (-0.75_wp)   !! (largest floating point number) ** (-.75)
+    real(wp), parameter :: ovd10  = huge(1.0_wp) / 10.0_wp       !! (largest floating point number) / 10.
 
     end module diva_constants
 !*************************************************************************

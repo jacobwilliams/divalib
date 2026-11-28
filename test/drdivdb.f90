@@ -20,6 +20,8 @@
 
     implicit none
 
+    type(diva_class) :: solver !! the integrator
+
     integer, parameter :: ineq  = 2
     integer, parameter :: ifdim = 16*ineq+1
     integer, parameter :: iydim = 4*ineq
@@ -49,10 +51,10 @@
     ! Do the integration
     kord(1) = 0
     do
-        call diva(tspecs, y, f, kord, neq, divaf, divao, 4, iydim, ifdim, 6, iopt)
+        call solver%diva(tspecs, y, f, kord, neq, divaf, divao, 4, iydim, ifdim, 6, iopt)
         if (kord(1) == 1) exit
     end do
-    call divadb(44, tspecs, y, f, kord, ' Test of DIVADB')
+    call solver%divadb(44, tspecs, y, f, kord, ' Test of DIVADB')
 
     if (abs(y(1)-cos(tspecs(1))) > 1.0e-7_wp .or. abs(y(3)-sin(tspecs(1))) > 1.0e-7_wp) then
         write(error_unit,*) 'FAILED'
@@ -62,9 +64,10 @@
 
     contains
 
-    subroutine divaf(t, y, f, kord)
+    subroutine divaf(me, t, y, f, kord)
         !! Sample derivative subroutine for use with DIVA
         !! This evaluates derivatives for a simple two body problem.
+        class(diva_class), intent(inout) :: me
         real(wp) :: t(*), y(*), f(*)
         integer  :: kord(*)
         real(wp) :: tp
@@ -74,9 +77,10 @@
         f(2) = -y(3) * tp
     end subroutine divaf
 
-    subroutine divao(tspecs, y, f, kord)
+    subroutine divao(me, tspecs, y, f, kord)
         !! Sample output subroutine for use with DIVA.
         !! This subroutine gives output for a simple two body problem.
+        class(diva_class), intent(inout) :: me
         real(wp) :: tspecs(*), y(*), f(*)
         integer  :: kord(*)
         if (kord(1) == 1) then

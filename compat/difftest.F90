@@ -3,6 +3,21 @@
 ! the refactored diva_module (-DNEWLIB). Each scenario is selected by a
 ! command-line integer; output is printed at full precision so the two
 ! builds can be diffed.
+!
+! The NEWLIB build uses the object oriented API: the solver is an instance
+! of diva_class, which is passed to the user routines (ME_ / ME%).
+
+#ifdef NEWLIB
+#define ME_ me,
+#define SOLVER_ solver,
+#define MECALL(r) call me%r
+#define SCALL(r) call solver%r
+#else
+#define ME_
+#define SOLVER_
+#define MECALL(r) call r
+#define SCALL(r) call r
+#endif
 
 module prob
 #ifdef NEWLIB
@@ -27,7 +42,10 @@ module prob
 #endif
 contains
 
-    subroutine derivs(t, y, f, kord)
+    subroutine derivs(ME_ t, y, f, kord)
+#ifdef NEWLIB
+        class(diva_class), intent(inout) :: me
+#endif
         real(wp) :: t(*), y(*), f(*)
         integer :: kord(*)
         real(wp) :: r, tp, mu
@@ -40,7 +58,7 @@ contains
             do
                 g7(1) = t(1) - 2.5_wp
                 if (ngx > 1) g7(2) = y(1) + 0.3_wp
-                call divag(t, y, f, kord, iflag, nstop, g7, gt7)
+                MECALL(divag)(t, y, f, kord, iflag, nstop, g7, gt7)
                 if (iflag /= 4) exit
             end do
             if (iflag > 2) then
@@ -85,7 +103,10 @@ contains
         end select
     end subroutine derivs
 
-    subroutine output(tspecs, y, f, kord)
+    subroutine output(ME_ tspecs, y, f, kord)
+#ifdef NEWLIB
+        class(diva_class), intent(inout) :: me
+#endif
         real(wp) :: tspecs(*), y(*), f(*)
         integer :: kord(*)
         real(wp) :: g(4), gt(4), tint(2), yy(64), ff(64)
@@ -97,7 +118,7 @@ contains
         if (kord(1) == 6 .or. kord(1) == 7) then
             do
                 call gfun(tspecs, y, kord(1), g)
-                call divag(tspecs, y, f, kord, iflag, nstop, g, gt)
+                MECALL(divag)(tspecs, y, f, kord, iflag, nstop, g, gt)
                 if (iflag == 1 .or. iflag == 3 .or. iflag == 8) return
                 if (iflag /= 4) exit
             end do
@@ -115,14 +136,14 @@ contains
             tint(1) = tspecs(1) - 0.25_wp*tspecs(2)
             tint(2) = tspecs(2)
             yy(1:64) = y(1:64); ff(1:64) = f(1:64)
-            call divain(tint, yy, ff, kord)
+            MECALL(divain)(tint, yy, ff, kord)
             write (*, '(A,1P,5E25.16)') ' i', tint(1), yy(1:nyout)
         end if
         if (istop_at > 0 .and. nocall == istop_at) kord(1) = -1
         if (isc == 32 .and. nocall == 3) then
             fopt(1:4) = [1.25_wp, 0.75_wp, 0.0_wp, 0.3_wp]
             iop2(1:4) = [-1111, 12, 1, 0]
-            call divaop(iop2, fopt)
+            MECALL(divaop)(iop2, fopt)
         end if
     end subroutine output
 
@@ -150,7 +171,9 @@ end module prob
 program difftest
     use prob
     implicit none
-#ifndef NEWLIB
+#ifdef NEWLIB
+    type(diva_class) :: solver
+#else
     external diva, divaa, divaco, divadb
 #endif
     integer, parameter :: nf = 400, nk = 60, nt = 20, ny = 64
@@ -312,19 +335,19 @@ program difftest
 
     kord(1) = 0
     ncall = 0
-    call diva(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
+    SCALL(diva)(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
     do
         ncall = ncall + 1
         if (ncall > 200000) stop 'too many calls'
         if (revcom) then
             if (kord(2) == 0) then
-                call derivs(tspecs, y, f, kord)
+                call derivs(SOLVER_ tspecs, y, f, kord)
             else if (kord(2) > 0) then
-                call output(tspecs, y, f, kord)
+                call output(SOLVER_ tspecs, y, f, kord)
             else if (kord(1) == 1) then
                 exit
             end if
-            call divaa(tspecs, y, f, kord, derivs, output)
+            SCALL(divaa)(tspecs, y, f, kord, derivs, output)
             cycle
         end if
         write (*, '(A,3I6,1P,E25.16)') 'R', kord(1), kord(2), ncall, tspecs(1)
@@ -337,13 +360,13 @@ program difftest
         else if (kord(1) > 1) then
             exit   ! diagnostic
         end if
-        call diva(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
+        SCALL(diva)(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
     end do
 
-    call divaco(id, rd)
+    SCALL(divaco)(id, rd)
     write (*, '(A,3I8)') 'ID', id(1:3)
     write (*, '(A,1P,E25.16)') 'RD', rd(1)
     write (*, '(A,3I8)') 'calls', nfcall, nocall, ncall
     write (*, '(A,1P,4E25.16)') 'Yend', y(1:nyout)
-    if (isc == 27 .or. isc == 20) call divadb(45, tspecs, y, f, kord, ' Final')
+    if (isc == 27 .or. isc == 20) SCALL(divadb)(45, tspecs, y, f, kord, ' Final')
 end program difftest

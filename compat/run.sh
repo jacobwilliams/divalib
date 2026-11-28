@@ -37,12 +37,10 @@ fi
 orig_objs=(d1mach.o diva.o divadb.o divag.o dmess.o dzero.o mess.o optchk.o)
 
 # --- modern library --------------------------------------------------------
-(cd "$B/new" && for f in diva_constants divaev_module divasc_module \
-    divamc_module messages_module diva_module; do
+(cd "$B/new" && for f in diva_constants messages_module diva_module; do
     "$FC" "${FL[@]}" -c "$root/src/$f.f90" || exit 1
 done) || exit 1
-new_objs=(diva_constants.o divaev_module.o divasc_module.o divamc_module.o \
-    messages_module.o diva_module.o)
+new_objs=(diva_constants.o messages_module.o diva_module.o)
 
 # --- harness ---------------------------------------------------------------
 (cd "$B/orig" && "$FC" "${FL[@]}" -cpp "$here/difftest.F90" "${orig_objs[@]}" \

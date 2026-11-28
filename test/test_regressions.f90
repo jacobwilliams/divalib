@@ -72,12 +72,13 @@ contains
 
     subroutine run(itdim)
         integer, intent(in) :: itdim
+        type(diva_class) :: solver  ! a new integrator for each case
         integer :: ncall
         kord(1) = 0
         ncall = 0
         do
             ncall = ncall + 1
-            call diva(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
+            call solver%diva(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
             if (kord(1) == 1 .or. kord(1) > 1 .or. ncall > 100) exit
         end do
     end subroutine run
@@ -141,7 +142,8 @@ contains
         end do
     end subroutine case_extrapolating_gstops
 
-    subroutine derivs(t, y, f, kord)
+    subroutine derivs(me, t, y, f, kord)
+        class(diva_class), intent(inout) :: me
         real(wp) :: t(*), y(*), f(*)
         integer :: kord(*)
         real(wp) :: r, tp
@@ -150,7 +152,7 @@ contains
             do
                 g7(1) = t(1) - 2.5_wp
                 g7(2) = y(1) + 0.3_wp
-                call divag(t, y, f, kord, iflag, nstop, g7, gt7)
+                call me%divag(t, y, f, kord, iflag, nstop, g7, gt7)
                 if (iflag /= 4) exit
             end do
             if (iflag > 2) return
@@ -161,7 +163,8 @@ contains
         f(2) = -y(3)*tp
     end subroutine derivs
 
-    subroutine output(tspecs, y, f, kord)
+    subroutine output(me, tspecs, y, f, kord)
+        class(diva_class), intent(inout) :: me
         real(wp) :: tspecs(*), y(*), f(*)
         integer :: kord(*)
         integer :: iflag, nstop
@@ -171,7 +174,7 @@ contains
             do
                 g6(1) = y(3)
                 g6(2) = y(1) - 0.5_wp
-                call divag(tspecs, y, f, kord, iflag, nstop, g6, gt6)
+                call me%divag(tspecs, y, f, kord, iflag, nstop, g6, gt6)
                 if (iflag == 1 .or. iflag == 3 .or. iflag == 8) return
                 if (iflag /= 4) exit
             end do
