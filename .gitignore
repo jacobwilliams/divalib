@@ -38,3 +38,10 @@
 /bin
 /lib
 /doc
+
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+
+# compatibility test build output
+/compat/build

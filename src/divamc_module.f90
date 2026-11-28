@@ -175,6 +175,9 @@
                        !!
                        !! Also used as an index into MLOC in DIVAA when an error is being
                        !! processsed, see MLOC below.
+    logical  :: usrret = .false. !! Set when a return is made to the user because
+                                 !! KORD(1) was set < 0 in DIVAF or DIVAO. On the next
+                                 !! call, KORD(1) is restored so the integration continues.
     integer  :: kord2i !! Helps in defining the state of the integrator.
                        !! Frequently has the same value as KORD(2).
                        !!
@@ -372,6 +375,9 @@
     equivalence (igflgs,    itolep)
     equivalence (ivc2(1),   icf)
     equivalence (ioptc(3),  iop3)
+    equivalence (rvc2(1),   dnoise)  ! DNOISE to SNOISE (for DIVADB output)
+    equivalence (dvc1(1),   tg)      ! TG to TOUT       (for DIVADB output)
+    equivalence (dvc2(1),   hc)      ! HC to HMIN       (for DIVADB output)
 
     end module divamc_module
 !*************************************************************************

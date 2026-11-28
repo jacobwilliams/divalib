@@ -1,0 +1,104 @@
+diff -ru a/diva.f b/diva.f
+--- a/diva.f
++++ b/diva.f
+@@ -1,5 +1,8 @@
+       subroutine DIVA(TSPECS, Y, F, KORD, NEQ, DIVAF, DIVAO, IDIMT,
+      1   IDIMY, IDIMF, IDIMK, IOPT)
++      logical USRRET
++      common /DIVAUR/ USRRET
++      save /DIVAUR/
+ c Copyright (c) 1996 California Institute of Technology, Pasadena, CA.
+ c ALL RIGHTS RESERVED.
+ c Based on Government Sponsored Research NAS7-03001.
+@@ -1077,6 +1080,7 @@
+ c     **** INITIALIZE VARIOUS SCALARS
+       KSTEP = 0
+       KQMXIS = 0
++      USRRET = .false.
+       KORD2I = -5
+       KORD(2) = -1
+       NTE = NEQ
+@@ -1461,6 +1465,9 @@
+ c   End of DIVA
+ 
+       subroutine DIVAA(TSPECS, Y, F, KORD, DIVAF, DIVAO)
++      logical USRRET
++      common /DIVAUR/ USRRET
++      save /DIVAUR/
+ c>> 1989-02-24 DIVAA  Krogh   Big error with BETA(2)=1+epsilon -- looped
+ c>> 1988-07-27 DIVAA  Krogh   Fixed to allow restart on a restart.
+ c>> 1988-03-07 DIVAA  Krogh   Initial code.
+@@ -1624,6 +1631,10 @@
+ c
+ c ************** START OF EXECUTABLE CODE ******************************
+ c
++      if (USRRET) then
++         USRRET = .false.
++         if (KORD(1) .lt. 0) KORD(1) = KORD1I
++      end if
+   660 if (KORD2I) 670, 1380, 1840
+   670 if (KORD2I .eq. -1) go to 2140
+       if (KORD2I .eq. -5) go to 720
+@@ -1993,7 +2004,7 @@
+       if (IOP13 .ne. 0) return
+       call DIVAF(TSPECS(1), Y, F, KORD(1))
+ c     TEST FOR SPECIAL USER RETURN
+- 1380 if (KORD(1) .lt. 0) go to 2130
++ 1380 if (KORD(1) .lt. 0) go to 2120
+ c     TEST FOR SPECIAL CASE
+       if (KORD2I .ne. 0) go to 660
+ c ********
+@@ -2233,7 +2244,7 @@
+       KORD1I = NEPTOL
+       KORD(1) = ITOLEP
+       KORD(2) = IDAT(1)
+- 1870 if (KORD(1)) 2130, 700, 2100
++ 1870 if (KORD(1)) 2120, 700, 2100
+ c++  End
+  1880 if (KORD2I .lt. 0) go to (2140, 1810, 1350, 2110, 720, 750, 680,
+      1   710), -KORD2I
+@@ -2284,7 +2295,7 @@
+          if (LX .eq. 2) go to 2000
+          KMARK = J
+  2060    continue
+-      if (IOP5 .lt. 0) go to 1950
++      if ((IOP5 .lt. 0) .and. (J1 .ne. 4)) go to 1950
+       if (J1 .ne. 4) go to 1980
+       if (KMARK .eq. 4) KMARK = 3
+ c     **** TEST IF NEW TMARK IS ACCEPTABLE
+@@ -2310,6 +2321,8 @@
+ c ********
+  2110 KORD2I = -1
+       KORD(1) = KORD1I
++      go to 2130
++ 2120 USRRET = .true.
+  2130 KORD(2) = -1
+       return
+ c ********
+diff -ru a/divag.f b/divag.f
+--- a/divag.f
++++ b/divag.f
+@@ -265,7 +265,11 @@
+       IFLAG = IGTYPE(2 - IG)
+       NSTOP = IGSTOP(2 - IG)
+       INGS = abs(NSTOP)
+-      if (INGS .eq. 0) go to 410
++      if (IGTYPE(2 - IG) .eq. 0) INGS = 0
++      if (INGS .eq. 0) then
++         if (IG .ne. 0) IGFLG = 2
++         go to 410
++      end if
+       GT(INGS) = -GT(INGS)
+       if (IG .eq. 0) go to 430
+       IGFLG = 2
+diff -ru a/drdivx.f b/drdivx.f
+--- a/drdivx.f
++++ b/drdivx.f
+@@ -19,6 +19,7 @@
+       parameter (INEQ=2, IFDIM=16*INEQ+1, IYDIM=4*INEQ)
+       integer          NEQ, KORD(6), IOPT(12)
+       integer          ID(5)
++      external DIVAF, DIVAO
+       double precision TSPECS(4), T, H, DELT, TFINAL
+       double precision F(IFDIM), Y(IYDIM)
+       double precision RD(3)

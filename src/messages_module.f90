@@ -57,12 +57,12 @@
 
       integer          :: MACT(*)
       integer          :: IDAT(*)
-      double precision :: FDAT(*)
+      real(wp) :: FDAT(*)
       character        :: TEXT(*)*(*)
 
       character        FMTSP*29
       integer          ICOL, ID, J, K, KSMA, KBIG, KEXE, LDFDEF, NEG
-      double precision FBIG, FOUT, FSMA
+      real(wp) FBIG, FOUT, FSMA
       save LDFDEF, FMTSP
       save /CMESSI/, /CMESSC/
 
@@ -186,14 +186,14 @@
          write (BUF(J:LBUF), FMTG) FOUT
          go to 10
       end if
-      if (FOUT <= 0.D0) then
-        if (FOUT == 0.D0) then
-          FDAT(NFDAT-1) = 0.D0
-          FOUT = 0.D0
+      if (FOUT <= 0.0_wp) then
+        if (FOUT == 0.0_wp) then
+          FDAT(NFDAT-1) = 0.0_wp
+          FOUT = 0.0_wp
         else
           NEG = 1
         end if
-      else if (FOUT > 0.D0) then
+      else if (FOUT > 0.0_wp) then
         NEG = 0
       else
 !               Must be a Nan
@@ -211,27 +211,27 @@
    40 continue
       if (KDF == 0) KDF = KDFDEF
       KEXE = 0
-      if (FBIG /= 0.D0) then
-        if (FSMA == 0.D0) FSMA = 1.D0
-        FBIG = FBIG * (1.D0 + .5D0 * .1D0**abs(KDF))
+      if (FBIG /= 0.0_wp) then
+        if (FSMA == 0.0_wp) FSMA = 1.0_wp
+        FBIG = FBIG * (1.0_wp + 0.5_wp * 0.1_wp**abs(KDF))
         IWF = IWF + NEG
         if (KDF < 0) then
           KSMA = 0
         else
           KSMA = -log10(FSMA)
-          if (FSMA < 1.D0) KSMA = KSMA + 1
+          if (FSMA < 1.0_wp) KSMA = KSMA + 1
         end if
         KBIG = log10(FBIG)
-        if (FBIG < 1.D0) then
+        if (FBIG < 1.0_wp) then
           KBIG = KBIG - 1
-          if (FBIG > 1.D0 - .1D0**abs(KDF-1)) KBIG = 0
+          if (FBIG > 1.0_wp - 0.1_wp**abs(KDF-1)) KBIG = 0
         end if
 !         This is to get ininities out (at least with g77)
         if ((KBIG < -1000) .or. (KBIG > 1000)) KBIG = 8
         if ((KSMA < -1000) .or. (KSMA > 1000)) KSMA = 8
         if (max(KBIG, 0) + max(KSMA,0) >= 4) then
 !               Want to use an "E" format
-          KEXE = 3 + max(0, int(log10(dble(max(KBIG,abs(KSMA))+1.D-5))))
+          KEXE = 3 + max(0, int(log10(dble(max(KBIG,abs(KSMA))+1.0e-5_wp))))
           if (KDF < 0) then
             ID = -KDF
           else
@@ -285,9 +285,9 @@
       go to 10
 !                                     Get format for a vector or matrix
   100 ICOL = 1
-      if (FDAT(LOCBEG) < 0.D0) then
+      if (FDAT(LOCBEG) < 0.0_wp) then
         NEG = 1
-      else if (FDAT(LOCBEG) >= 0.D0) then
+      else if (FDAT(LOCBEG) >= 0.0_wp) then
         NEG = 0
       else
 !               Must be a Nan
@@ -300,17 +300,17 @@
       FBIG = abs(FDAT(LOCBEG))
       FSMA = FBIG
   110 do 120 J = LOCBEG, LASTI, INC
-        if (FDAT(J) <= 0.D0) then
-          if (FDAT(J) == 0.D0) then
-            FDAT(J) = 0.D0
+        if (FDAT(J) <= 0.0_wp) then
+          if (FDAT(J) == 0.0_wp) then
+            FDAT(J) = 0.0_wp
           else
             NEG = 1
           end if
         end if
         FBIG = max(FBIG, abs(FDAT(J)))
-        if (FSMA == 0.D0) then
+        if (FSMA == 0.0_wp) then
           FSMA = abs(FDAT(J))
-        else if (FDAT(J) /= 0.D0) then
+        else if (FDAT(J) /= 0.0_wp) then
           FSMA = min(FSMA, abs(FDAT(J)))
         end if
   120 continue

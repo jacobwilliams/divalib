@@ -13,8 +13,8 @@
 
     public
 
-    double precision :: tn       !! The value of TSPECS(1) at the conclusion of the last step.
-    double precision :: xi(kdim) !! XI(K) = TSPECS(1) - value of TSPECS(1) K steps previous.
+    real(wp) :: tn       !! The value of TSPECS(1) at the conclusion of the last step.
+    real(wp) :: xi(kdim) !! XI(K) = TSPECS(1) - value of TSPECS(1) K steps previous.
     integer          :: iopst    !! Intended for possible use in stiff equations.
     integer          :: kordi    !! Order of differential equation being integrated.  If
                                  !! all orders are the same, this set once at the beginning.
@@ -48,7 +48,7 @@
     integer          :: numdt    !! Maximum allowed number of differences available for doing an integration.
 
     integer :: ivc1(12) !! Array used for output of variables IOPST to NUMDT in common block DIVASC.
-    double precision :: tneq(1) !! Array of dimension 1 equivalenced to TN so that an
+    real(wp) :: tneq(1) !! Array of dimension 1 equivalenced to TN so that an
                                 !! array can be passed to *MESS.
 
     common / divasc / tn, xi, iopst, kordi, kqmaxd, kqmaxi, ldt, &

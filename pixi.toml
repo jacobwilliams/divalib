@@ -1,0 +1,17 @@
+[workspace]
+authors = ["Jacob Williams <jacobwilliams@users.noreply.github.com>"]
+channels = ["conda-forge"]
+name = "divalib"
+platforms = ["osx-arm64", "linux-64", "linux-aarch64", "osx-64", "win-64"]
+version = "0.1.0"
+
+[tasks]
+test = "fpm test"
+compat = "bash compat/run.sh"
+
+[dependencies]
+gfortran = "15.*"
+fpm = ">=0.13.0,<0.14"
+ford = ">=7.0.13,<8"
+lcov = ">=2.5,<3"
+python = ">=3.14.7,<3.15"

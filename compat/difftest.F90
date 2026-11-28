@@ -1,0 +1,349 @@
+! Differential test driver for DIVA.
+! Built twice: against the original MATH77 F77 objects (default) and against
+! the refactored diva_module (-DNEWLIB). Each scenario is selected by a
+! command-line integer; output is printed at full precision so the two
+! builds can be diffed.
+
+module prob
+#ifdef NEWLIB
+    use diva_module
+#endif
+    implicit none
+    integer, parameter :: wp = kind(1.0d0)
+    integer :: isc = 0      !! scenario
+    integer :: iprob = 1    !! problem
+    integer :: neqp = 4     !! number of equations
+    integer :: nyout = 4    !! number of y values to print
+    integer :: ngs = 0      !! number of interpolating g-stops
+    integer :: ngx = 0      !! number of extrapolating g-stops
+    integer :: nfcall = 0
+    integer :: nocall = 0
+    integer :: istop_at = -1 !! if >0, set kord(1)=-1 in divao at that output call
+    logical :: do_interp = .false.
+    logical :: restart_at_gstop = .false.
+    real(wp) :: sgn = 1.0_wp
+#ifndef NEWLIB
+    external divag, divain, divaop
+#endif
+contains
+
+    subroutine derivs(t, y, f, kord)
+        real(wp) :: t(*), y(*), f(*)
+        integer :: kord(*)
+        real(wp) :: r, tp, mu
+        integer :: k3, iflag, nstop
+        real(wp) :: g7(2), gt7(2)
+        save g7, gt7
+        nfcall = nfcall + 1
+        if (ngx > 0) then
+            ! extrapolating G-stop: t = 2.5
+            do
+                g7(1) = t(1) - 2.5_wp
+                if (ngx > 1) g7(2) = y(1) + 0.3_wp
+                call divag(t, y, f, kord, iflag, nstop, g7, gt7)
+                if (iflag /= 4) exit
+            end do
+            if (iflag > 2) then
+                write (*, '(A,2I4,1P,E25.16)') ' g7', iflag, nstop, t(1)
+                return
+            end if
+        end if
+        select case (iprob)
+        case (1)   ! 2-body, first order, y = [x, y, vx, vy]
+            r = y(1)**2 + y(2)**2
+            tp = 1.0_wp/(r*sqrt(r))
+            f(1) = y(3); f(2) = y(4)
+            f(3) = -y(1)*tp; f(4) = -y(2)*tp
+        case (2)   ! 2-body, second order, y = [x, x', y, y']
+            r = y(1)**2 + y(3)**2
+            tp = 1.0_wp/(r*sqrt(r))
+            f(1) = -y(1)*tp; f(2) = -y(3)*tp
+        case (3)   ! mixed order: x''=-x/r^3, y''=-y/r^3, z'=x ; y=[x,x',y,y',z]
+            r = y(1)**2 + y(3)**2
+            tp = 1.0_wp/(r*sqrt(r))
+            f(1) = -y(1)*tp; f(2) = -y(3)*tp; f(3) = y(1)
+        case (4)   ! discontinuous rhs: y1' = s*y2, y2' = -y1 + s ; s flips at gstop
+            f(1) = y(2)
+            f(2) = -y(1) + sgn
+        case (5)   ! Van der Pol, mu = 3
+            mu = 3.0_wp
+            f(1) = y(2)
+            f(2) = mu*(1.0_wp - y(1)**2)*y(2) - y(1)
+        case (6)   ! harmonic osc + variational eqs (option 18 grouping)
+            k3 = kord(3)
+            if (kord(1) == 3) then
+                ! predicted derivatives for the second group only
+                f(3) = y(4); f(4) = -(1.0_wp + 0.1_wp*y(1)**2)*y(3)
+            else
+                f(1) = y(2); f(2) = -y(1) - 0.1_wp*y(1)**3/3.0_wp
+                f(3) = y(4); f(4) = -(1.0_wp + 0.1_wp*y(1)**2)*y(3)
+            end if
+        case (7)   ! exponential growth / decay, relative error tests
+            f(1) = y(1)
+            f(2) = -10.0_wp*y(2)
+            f(3) = cos(t(1))*y(3)
+        end select
+    end subroutine derivs
+
+    subroutine output(tspecs, y, f, kord)
+        real(wp) :: tspecs(*), y(*), f(*)
+        integer :: kord(*)
+        real(wp) :: g(4), gt(4), tint(2), yy(64), ff(64)
+        integer :: iflag, nstop, iop2(4)
+        real(wp) :: fopt(4)
+        save g, gt
+        nocall = nocall + 1
+        iflag = 0; nstop = 0
+        if (kord(1) == 6 .or. kord(1) == 7) then
+            do
+                call gfun(tspecs, y, kord(1), g)
+                call divag(tspecs, y, f, kord, iflag, nstop, g, gt)
+                if (iflag == 1 .or. iflag == 3 .or. iflag == 8) return
+                if (iflag /= 4) exit
+            end do
+        end if
+        write (*, '(A,4I6,2I4,1P,2E25.16)') 'O', kord(1), kord(2), kord(3), nocall, iflag, nstop, tspecs(1), tspecs(2)
+        write (*, '(A,1P,4E25.16)') ' y', y(1:nyout)
+        write (*, '(A,1P,4E25.16)') ' f', f(1:neqp)
+        if (iflag == 5 .and. restart_at_gstop) then
+            sgn = -sgn
+            kord(1) = 0
+            return
+        end if
+        if (do_interp .and. kord(1) == 2) then
+            ! interpolate halfway back over the last step
+            tint(1) = tspecs(1) - 0.25_wp*tspecs(2)
+            tint(2) = tspecs(2)
+            yy(1:64) = y(1:64); ff(1:64) = f(1:64)
+            call divain(tint, yy, ff, kord)
+            write (*, '(A,1P,5E25.16)') ' i', tint(1), yy(1:nyout)
+        end if
+        if (istop_at > 0 .and. nocall == istop_at) kord(1) = -1
+        if (isc == 32 .and. nocall == 3) then
+            fopt(1:4) = [1.25_wp, 0.75_wp, 0.0_wp, 0.3_wp]
+            iop2(1:4) = [-1111, 12, 1, 0]
+            call divaop(iop2, fopt)
+        end if
+    end subroutine output
+
+    subroutine gfun(tspecs, y, k, g)
+        real(wp) :: tspecs(*), y(*), g(*)
+        integer :: k
+        select case (iprob)
+        case (1)
+            g(1) = y(2)                 ! y crosses 0
+            g(2) = y(3)                 ! vx crosses 0
+        case (2, 3)
+            g(1) = y(3)
+            g(2) = y(1) - 0.5_wp
+        case (4)
+            g(1) = y(1) - 0.8_wp
+        case (5)
+            g(1) = y(1)
+        case default
+            g(1) = tspecs(1) - 1.0_wp
+        end select
+    end subroutine gfun
+
+end module prob
+
+program difftest
+    use prob
+    implicit none
+#ifndef NEWLIB
+    external diva, divaa, divaco, divadb
+#endif
+    integer, parameter :: nf = 400, nk = 60, nt = 20, ny = 64
+    real(wp) :: tspecs(nt), y(ny), f(nf), rd(3)
+    integer :: kord(nk), iopt(60), id(5), neq, i, ncall, itdim
+    character(len=16) :: arg
+    logical :: revcom
+
+    call get_command_argument(1, arg)
+    read (arg, *) isc
+
+    tspecs = 0; y = 0; f = 0; kord = 0; iopt = 0
+    revcom = .false.
+    itdim = 4
+    tspecs(1:4) = [0.0_wp, 0.1_wp, 1.0_wp, 6.0_wp]
+    f(nf) = 0
+
+    ! defaults: problem 1 with absolute error
+    iprob = 1; neq = 4; neqp = 4; nyout = 4
+    y(1:4) = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp]
+
+    select case (isc)
+    case (1)  ! basic first order, abs error
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (2)  ! second order direct integration
+        iprob = 2; neq = 2; neqp = 2
+        y(1:4) = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp]
+        iopt(1:6) = [16, 50, 300, 17, 2, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (3)  ! mixed orders via option 17 negative
+        iprob = 3; neq = 3; neqp = 3; nyout = 5
+        y(1:5) = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp, 0.0_wp]
+        kord(40:42) = [2, 2, 1]
+        iopt(1:6) = [16, 50, 300, 17, -40, 0]; kord(50:51) = [2, 3]; f(300:301) = [1.0e-10_wp, 1.0e-8_wp]
+    case (4)  ! relative error L=-3, and L=-1 groups
+        iprob = 7; neq = 3; neqp = 3; nyout = 3
+        y(1:3) = [1.0_wp, 1.0_wp, 1.0_wp]
+        tspecs(1:4) = [0.0_wp, 0.01_wp, 0.5_wp, 3.0_wp]
+        kord(50:53) = [-3, 1, -1, 3]
+        f(300:303) = [1.0e-9_wp, 1.0_wp, 1.0e-8_wp, 1.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]
+    case (5)  ! relative error L=-2,-4,-5
+        iprob = 7; neq = 3; neqp = 3; nyout = 3
+        y(1:3) = [1.0_wp, 1.0_wp, 1.0_wp]
+        tspecs(1:4) = [0.0_wp, 0.01_wp, 0.5_wp, 3.0_wp]
+        kord(50:55) = [-2, 1, -4, 2, -5, 3]
+        f(300:305) = [1.0e-9_wp, 1.0_wp, 1.0e-9_wp, 1.0_wp, 1.0e-9_wp, 1.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]
+    case (6)  ! option 3 integrate to final point, option 1 skip first output
+        iopt(1:7) = [16, 50, 300, 3, 1, 1, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (7)  ! option 3 extrapolate to final point
+        iopt(1:6) = [16, 50, 300, 3, -1, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (8)  ! option 4 output every 7 steps, option 8 output on step change
+        iopt(1:7) = [16, 50, 300, 4, 7, 8, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (9)  ! option 5 additional output points K5 > 4
+        itdim = 8
+        tspecs(5:8) = [0.33_wp, 1.7_wp, 2.2_wp, 5.5_wp]
+        tspecs(3) = 10.0_wp
+        iopt(1:6) = [16, 50, 300, 5, 8, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (10) ! option 5 with K5 < 0 blocks
+        itdim = 10
+        tspecs(5:10) = [0.5_wp, 1.5_wp, 2.5_wp, 3.1_wp, 4.2_wp, 5.9_wp]
+        tspecs(3) = 10.0_wp
+        kord(30:36) = [5, 7, 0, 8, 10, 1, 0]
+        iopt(1:6) = [16, 50, 300, 5, -30, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (11) ! option 6 = -1, output every step
+        tspecs(4) = 2.0_wp
+        iopt(1:6) = [16, 50, 300, 6, -1, 0]; kord(50) = 4; f(300) = 1.0e-7_wp
+    case (12) ! interpolating G-stops (2) on first order problem, tolg option 21
+        iopt(1:8) = [16, 50, 300, 6, 2, 21, 310, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+        f(310) = 1.0e-6_wp
+    case (13) ! extrapolating G-stop (option 7)
+        iprob = 2; neq = 2; neqp = 2; ngx = 1
+        iopt(1:8) = [16, 50, 300, 17, 2, 7, 1, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (14) ! discontinuity: g-stop then restart with kord(1)=0
+        iprob = 4; neq = 2; neqp = 2; nyout = 2
+        y(1:2) = [0.0_wp, 1.0_wp]
+        restart_at_gstop = .true.
+        iopt(1:6) = [16, 50, 300, 6, 1, 0]; kord(50) = 2; f(300) = 1.0e-9_wp
+    case (15) ! step size control option 12 (K12 > 0)
+        f(320:323) = [1.5_wp, 0.6_wp, 1.0e-6_wp, 0.2_wp]
+        iopt(1:6) = [16, 50, 300, 12, 320, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (16) ! step size control K12 < 0 (user fixed step)
+        tspecs(2) = 0.05_wp; tspecs(4) = 1.0_wp; tspecs(3) = 0.25_wp
+        iopt(1:6) = [16, 50, 300, 12, -1, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (17) ! reverse communication for f and output (13, 14)
+        revcom = .true.
+        iopt(1:6) = [16, 50, 300, 13, 14, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (18) ! option 15 return after initialization, then DIVAA
+        revcom = .true.
+        iopt(1:5) = [16, 50, 300, 15, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (19) ! option 18 grouping (variational equations)
+        iprob = 6
+        y(1:4) = [1.0_wp, 0.0_wp, 1.0_wp, 0.0_wp]
+        kord(45:46) = [2, 4]
+        iopt(1:6) = [16, 50, 300, 18, 45, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (20) ! option 19 order control and 20 save local error
+        kord(45:47) = [-1, 2, 4]
+        iopt(1:8) = [16, 50, 300, 19, 45, 20, 330, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (21) ! option 19 with L=0 (fixed order) and L=-2 / -5
+        kord(45:47) = [-2, 2, 4]
+        iopt(1:6) = [16, 50, 300, 19, 45, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (22) ! option 9 save solution
+        iopt(1:6) = [16, 50, 300, 9, 1, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (23) ! negative direction
+        tspecs(1:4) = [0.0_wp, -0.1_wp, -1.0_wp, -6.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (24) ! interpolation with DIVAIN from DIVAO
+        do_interp = .true.
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (25) ! Van der Pol, loose tolerance, many step changes
+        iprob = 5; neq = 2; neqp = 2; nyout = 2
+        y(1:2) = [2.0_wp, 0.0_wp]
+        tspecs(1:4) = [0.0_wp, 0.01_wp, 1.0_wp, 20.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 2; f(300) = 1.0e-6_wp
+    case (26) ! Van der Pol, tight, with G-stops on y1 = 0
+        iprob = 5; neq = 2; neqp = 2; nyout = 2
+        y(1:2) = [2.0_wp, 0.0_wp]
+        tspecs(1:4) = [0.0_wp, 0.01_wp, 5.0_wp, 20.0_wp]
+        iopt(1:6) = [16, 50, 300, 6, 1, 0]; kord(50) = 2; f(300) = 1.0e-11_wp
+    case (27) ! diagnostics option 10 with equation selection vector
+        tspecs(4) = 0.5_wp
+        kord(40:41) = [-1, 5]
+        iopt(1:7) = [16, 50, 300, 10, 6, 40, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (28) ! user return from divao via kord(1) < 0 then continue
+        istop_at = 3
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (29) ! error: zero tolerance
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 0.0_wp
+    case (30) ! error: invalid option
+        iopt(1:4) = [16, 50, 300, 99]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (31) ! no error control on group (L=0, eps=-1)
+        iprob = 7; neq = 3; neqp = 3; nyout = 3
+        y(1:3) = [1.0_wp, 1.0_wp, 1.0_wp]
+        tspecs(1:4) = [0.0_wp, 0.01_wp, 0.5_wp, 2.0_wp]
+        kord(50:52) = [2, 0, 3]
+        f(300:302) = [1.0e-9_wp, -1.0_wp, -1.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]
+    case (32) ! change options via DIVAOP during integration (option 12 with FOPT)
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (33) ! continue integration with new tfinal after kord(1)=1
+        tspecs(4) = 2.0_wp
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (34) ! multiple tolerance groups, absolute
+        kord(50:51) = [2, 4]; f(300:301) = [1.0e-10_wp, 1.0e-6_wp]
+        iopt(1:4) = [16, 50, 300, 0]
+    case (35) ! interpolating (2) + extrapolating (1) G-stops together
+        iprob = 2; neq = 2; neqp = 2; ngx = 1
+        iopt(1:10) = [16, 50, 300, 17, 2, 7, 1, 6, 2, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (36) ! two extrapolating G-stops, one interpolating
+        iprob = 2; neq = 2; neqp = 2; ngx = 2
+        iopt(1:10) = [16, 50, 300, 17, 2, 7, 2, 6, 1, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (37) ! extrapolating G-stop with option 21 (TOLG) and reverse communication
+        iprob = 2; neq = 2; neqp = 2; ngx = 2; revcom = .true.
+        f(310) = 1.0e-7_wp
+        iopt(1:11) = [16, 50, 300, 17, 2, 7, 2, 21, 310, 13, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case default
+        stop 'bad scenario'
+    end select
+
+    kord(1) = 0
+    ncall = 0
+    call diva(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
+    do
+        ncall = ncall + 1
+        if (ncall > 200000) stop 'too many calls'
+        if (revcom) then
+            if (kord(2) == 0) then
+                call derivs(tspecs, y, f, kord)
+            else if (kord(2) > 0) then
+                call output(tspecs, y, f, kord)
+            else if (kord(1) == 1) then
+                exit
+            end if
+            call divaa(tspecs, y, f, kord, derivs, output)
+            cycle
+        end if
+        write (*, '(A,3I6,1P,E25.16)') 'R', kord(1), kord(2), ncall, tspecs(1)
+        if (kord(1) == 1) then
+            if (isc == 33 .and. tspecs(4) < 4.0_wp) then
+                tspecs(4) = 4.5_wp
+            else
+                exit
+            end if
+        else if (kord(1) > 1) then
+            exit   ! diagnostic
+        end if
+        call diva(tspecs, y, f, kord, neq, derivs, output, itdim, ny, nf, nk, iopt)
+    end do
+
+    call divaco(id, rd)
+    write (*, '(A,3I8)') 'ID', id(1:3)
+    write (*, '(A,1P,E25.16)') 'RD', rd(1)
+    write (*, '(A,3I8)') 'calls', nfcall, nocall, ncall
+    write (*, '(A,1P,4E25.16)') 'Yend', y(1:nyout)
+    if (isc == 27 .or. isc == 20) call divadb(45, tspecs, y, f, kord, ' Final')
+end program difftest
