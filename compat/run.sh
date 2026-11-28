@@ -12,6 +12,8 @@
 # usage:   pixi run bash compat/run.sh          (or any shell with gfortran)
 #   env:   FC      compiler           (default gfortran)
 #          NSC     number of scenarios (default: all)
+#          COVERAGE=1   build the modern library with gcov instrumentation
+#                       and write line coverage to compat/build/new/*.gcov
 #          UNPATCHED=1  compare against the unpatched MATH77 code instead
 #                       (scenarios that hit the fixed bugs will then differ
 #                       or time out)
@@ -20,7 +22,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
 FC=${FC:-gfortran}
-NSC=${NSC:-37}
+NSC=${NSC:-54}
 FL=(-g -O0 -fno-range-check)
 B="$here/build"
 
@@ -37,15 +39,17 @@ fi
 orig_objs=(d1mach.o diva.o divadb.o divag.o dmess.o dzero.o mess.o optchk.o)
 
 # --- modern library --------------------------------------------------------
+NFL=("${FL[@]}")
+if [ -n "${COVERAGE:-}" ]; then NFL+=(--coverage); fi
 (cd "$B/new" && for f in diva_constants messages_module diva_module; do
-    "$FC" "${FL[@]}" -c "$root/src/$f.f90" || exit 1
+    "$FC" "${NFL[@]}" -c "$root/src/$f.f90" || exit 1
 done) || exit 1
 new_objs=(diva_constants.o messages_module.o diva_module.o)
 
 # --- harness ---------------------------------------------------------------
 (cd "$B/orig" && "$FC" "${FL[@]}" -cpp "$here/difftest.F90" "${orig_objs[@]}" \
     -o difftest) || exit 1
-(cd "$B/new" && "$FC" "${FL[@]}" -cpp -DNEWLIB "$here/difftest.F90" \
+(cd "$B/new" && "$FC" "${NFL[@]}" -cpp -DNEWLIB "$here/difftest.F90" \
     "${new_objs[@]}" -o difftest) || exit 1
 
 run() {  # run with a 20 second time limit
@@ -67,7 +71,7 @@ done
 # --- demo drivers ----------------------------------------------------------
 for d in drdiva drdivdb drdivx; do
     (cd "$B/orig" && "$FC" -std=legacy -w "${FL[@]}" $d.f "${orig_objs[@]}" -o $d) || exit 1
-    (cd "$B/new" && "$FC" "${FL[@]}" "$root/test/$d.f90" "${new_objs[@]}" -o $d) || exit 1
+    (cd "$B/new" && "$FC" "${NFL[@]}" "$root/test/$d.f90" "${new_objs[@]}" -o $d) || exit 1
     run "$B/orig/$d" > "$B/out/$d.orig" 2>&1
     run "$B/new/$d" 2>&1 | grep -v -e '^PASSED' -e '^output points' > "$B/out/$d.new"
     if cmp -s "$B/out/$d.orig" "$B/out/$d.new"; then
@@ -77,6 +81,15 @@ for d in drdiva drdivdb drdivx; do
         fail=1
     fi
 done
+
+if [ -n "${COVERAGE:-}" ]; then
+    (cd "$B/new" && for t in "$root"/test/test_*.f90; do
+        n=$(basename "$t" .f90)
+        "$FC" "${NFL[@]}" "$t" "${new_objs[@]}" -o "$n" && ./"$n" > /dev/null
+    done
+    gcov diva_module.gcda > /dev/null 2>&1)
+    echo "coverage: $B/new/diva_module.f90.gcov"
+fi
 
 if [ $fail = 0 ]; then echo "All compatibility tests PASSED"; else echo "Compatibility tests FAILED"; fi
 exit $fail

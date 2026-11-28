@@ -37,6 +37,8 @@ module prob
     logical :: do_interp = .false.
     logical :: restart_at_gstop = .false.
     real(wp) :: sgn = 1.0_wp
+    real(wp) :: t7 = 2.5_wp    !! zero of the first extrapolating G: t - t7
+    real(wp) :: t6 = -1.0_wp   !! if >= 0, the first interpolating G is t - t6
 #ifndef NEWLIB
     external divag, divain, divaop
 #endif
@@ -50,13 +52,13 @@ contains
         integer :: kord(*)
         real(wp) :: r, tp, mu
         integer :: k3, iflag, nstop
-        real(wp) :: g7(2), gt7(2)
+        real(wp) :: g7(2), gt7(2), tint(2), yy(64), ff(64)
         save g7, gt7
         nfcall = nfcall + 1
         if (ngx > 0) then
             ! extrapolating G-stop: t = 2.5
             do
-                g7(1) = t(1) - 2.5_wp
+                g7(1) = t(1) - t7
                 if (ngx > 1) g7(2) = y(1) + 0.3_wp
                 MECALL(divag)(t, y, f, kord, iflag, nstop, g7, gt7)
                 if (iflag /= 4) exit
@@ -65,6 +67,12 @@ contains
                 write (*, '(A,2I4,1P,E25.16)') ' g7', iflag, nstop, t(1)
                 return
             end if
+        end if
+        if (isc == 38 .and. nfcall == 12) then
+            ! interpolation is not allowed while computing derivatives
+            tint(1) = t(1); tint(2) = 0.0_wp
+            yy(1:64) = y(1:64); ff(1:64) = f(1:64)
+            MECALL(divain)(tint, yy, ff, kord)
         end if
         select case (iprob)
         case (1)   ! 2-body, first order, y = [x, y, vx, vy]
@@ -139,6 +147,14 @@ contains
             MECALL(divain)(tint, yy, ff, kord)
             write (*, '(A,1P,5E25.16)') ' i', tint(1), yy(1:nyout)
         end if
+        if (isc == 39 .and. nocall == 3) then
+            ! extrapolate too far: gives a warning, then the values
+            tint(1) = tspecs(1) + 5.0_wp*tspecs(2)
+            tint(2) = 0.0_wp
+            yy(1:64) = y(1:64); ff(1:64) = f(1:64)
+            MECALL(divain)(tint, yy, ff, kord)
+            write (*, '(A,1P,5E25.16)') ' x', tint(1), yy(1:nyout)
+        end if
         if (istop_at > 0 .and. nocall == istop_at) kord(1) = -1
         if (isc == 32 .and. nocall == 3) then
             fopt(1:4) = [1.25_wp, 0.75_wp, 0.0_wp, 0.3_wp]
@@ -150,6 +166,11 @@ contains
     subroutine gfun(tspecs, y, k, g)
         real(wp) :: tspecs(*), y(*), g(*)
         integer :: k
+        if (t6 >= 0.0_wp) then
+            g(1) = tspecs(1) - t6
+            g(2) = y(1) - 0.5_wp
+            return
+        end if
         select case (iprob)
         case (1)
             g(1) = y(2)                 ! y crosses 0
@@ -329,6 +350,49 @@ program difftest
         iprob = 2; neq = 2; neqp = 2; ngx = 2; revcom = .true.
         f(310) = 1.0e-7_wp
         iopt(1:11) = [16, 50, 300, 17, 2, 7, 2, 21, 310, 13, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (38) ! error: DIVAIN called while computing derivatives
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (39) ! warning: DIVAIN extrapolating too far
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (40) ! option set, then reset to nominal with a negative option
+        iopt(1:9) = [6, 2, -6, 0, 16, 50, 300, 8, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (41) ! option -2: reset all options to nominal
+        iopt(1:9) = [6, -1, 8, -2, 16, 50, 300, 0, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (42) ! option 12 set, then reset with -12
+        f(320:323) = [1.5_wp, 0.6_wp, 1.0e-6_wp, 0.2_wp]
+        iopt(1:8) = [12, 320, -12, 0, 16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (43) ! option 12 with HMIN > HMAX (warning)
+        f(320:323) = [1.5_wp, 0.6_wp, 1.0_wp, 0.5_wp]
+        iopt(1:6) = [12, 320, 16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (44) ! error: option 4 with K4 = 0
+        iopt(1:6) = [4, 0, 16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (45) ! error: option 7 with K7 = -1
+        iopt(1:6) = [7, -1, 16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (46) ! error: option 6 with K6 > 500
+        iopt(1:6) = [6, 600, 16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (47) ! -1111: negate the following option values (6, -1)
+        tspecs(4) = 2.0_wp
+        iopt(1:7) = [16, 50, 300, -1111, 6, 1, 0]; kord(50) = 4; f(300) = 1.0e-7_wp
+    case (48) ! option 2: special output point, type 2
+        f(310) = 2.7_wp
+        iopt(1:7) = [2, 2, 310, 16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (49) ! option 2: special output point, type 3
+        f(310) = 2.7_wp
+        iopt(1:7) = [2, 3, 310, 16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (50) ! extrapolating G-stop with a zero in the first step
+        iprob = 2; neq = 2; neqp = 2; ngx = 1; t7 = 0.03_wp
+        iopt(1:8) = [16, 50, 300, 17, 2, 7, 1, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (51) ! interpolating G-stop with a zero in the first step
+        iprob = 2; neq = 2; neqp = 2; t6 = 0.002_wp
+        iopt(1:8) = [16, 50, 300, 17, 2, 6, 1, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (52) ! extrapolating G-stop just after an output point
+        iprob = 2; neq = 2; neqp = 2; ngx = 1; t7 = 2.0000001_wp
+        iopt(1:8) = [16, 50, 300, 17, 2, 7, 1, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (53) ! interpolating and extrapolating G-stops at the same t
+        iprob = 2; neq = 2; neqp = 2; ngx = 1; t7 = 2.5_wp; t6 = 2.5_wp
+        iopt(1:10) = [16, 50, 300, 17, 2, 7, 1, 6, 2, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
+    case (54) ! error: DIVAG called with bad KORD (after the integration)
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
     case default
         stop 'bad scenario'
     end select
@@ -369,4 +433,14 @@ program difftest
     write (*, '(A,3I8)') 'calls', nfcall, nocall, ncall
     write (*, '(A,1P,4E25.16)') 'Yend', y(1:nyout)
     if (isc == 27 .or. isc == 20) SCALL(divadb)(45, tspecs, y, f, kord, ' Final')
+    if (isc == 54) then
+        kord(2) = 5
+        block
+            integer :: iflag, nstop
+            real(wp) :: g(1), gt(1)
+            g = 0; gt = 0; nstop = 0
+            SCALL(divag)(tspecs, y, f, kord, iflag, nstop, g, gt)
+            write (*, '(A,2I4)') 'divag', iflag, nstop
+        end block
+    end if
 end program difftest

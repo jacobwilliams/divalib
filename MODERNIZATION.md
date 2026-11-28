@@ -90,7 +90,7 @@ and each has a regression test in
 | 5 | `double precision` → `real(wp)`; `1.D-3`-style literals → `1.0e-3_wp`. | done |
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
 | 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
-| 8 | Restructure GO TO / computed GO TO into structured code. Done so far: DIVACO, DIVABU (with intents). | in progress |
+| 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: DIVACO, DIVABU, DIVAIN, DIVAPR, DIVAHC, DIVAOP, DIVAG. | in progress |
 | 9 | New object-oriented user API. | planned |
 | 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
 
@@ -169,7 +169,45 @@ The original plan for this phase:
 - `DIVADB` is rewritten to print the components directly; it used
   EQUIVALENCE to read the COMMON blocks as arrays.
 
-### Phase 2 -- structured control flow (step 8)
+### Phase 2 -- structured control flow (step 8) -- in progress
+
+Progress:
+
+- **Restructured, with intents on all arguments:** DIVACO, DIVABU, DIVAIN,
+  DIVAPR, DIVAHC, DIVAOP, DIVAG.
+  - Every GO TO is gone; the routines use `if`/`select case`, `do`
+    loops, and internal procedures for shared code.
+  - In DIVAG each labelled block became an internal procedure named for
+    what it does. The routine is a state machine for locating G-stops.
+  - Comparisons keep their branch direction when a NaN is involved; for
+    example, `if (x > 0) goto A` followed by the else branch is written
+    `if (.not. (x > 0))`.
+- **Constants:** DIVAOP, DIVAIN and DIVAG messages and tables are
+  `parameter`s. DIVAHC's `b(k) = 1/(k(k+1))` table is computed at compile
+  time; the values are bit-identical to the old literals.
+- **Unreachable code removed.** The stiff-equation and delay-equation
+  support was never finished in MATH77, and its branches cannot run:
+  - `maxdif`, `kqmaxd`, `method` and `iopst` are always 0;
+  - `nyny = ny + 1 > 0`;
+  - `ldt` is never -1 or 2;
+  - integration orders are validated to be >= 1.
+
+  The branches removed for these reasons:
+  - DIVAIN: the `INTEG < 0` (differentiation) branches, `LDT = -1`,
+    `LDT = 2` (CSUM), `NYNY < 0`, and negative orders;
+  - DIVAPR: the stiff (`KQQ < 0`) branch and the constant `INTEGS = -1`.
+- **New harness scenarios (38--54), so the restructured paths are
+  compared against the F77 code:**
+  - DIVAIN called at the wrong time, and extrapolating too far;
+  - negated options, `-2` (reset all), `-12`, `-1111`;
+  - option errors and the HMIN > HMAX warning; option 2;
+  - G-stops in the first step, just after an output point, and
+    interpolating and extrapolating stops at the same `t`;
+  - DIVAG called with a bad `KORD`.
+- **Coverage:** `COVERAGE=1 compat/run.sh` writes line coverage of
+  `diva_module`, which shows what the harness and tests exercise.
+
+The original plan for this phase:
 
 - Replace GO TO with structured code, one routine at a time, smallest
   first: DIVACO, DIVABU, DIVAIN, DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR,

@@ -3471,213 +3471,176 @@
 !### History
 !  * 1988-05-20 DIVAHC Krogh   Initial code.
 
-    recursive subroutine DIVAHC(me)
+    recursive subroutine divahc(me)
 
-      class(diva_class), intent(inout) :: me
+    class(diva_class), intent(inout) :: me
 
-!                 K - 1 + 1 / K  is equivalent to max(1, K-1)
-      real(wp) B(KDIM+MAXORD)
-      integer  K, N, J
+    integer :: k, n, j
+    real(wp) :: tp1, tp2, temp, tp
 
-      real(wp), parameter :: C0     = 0.0_wp
-      real(wp), parameter :: CP1    = 0.1_wp
-      real(wp), parameter :: CRBQI  = 0.421875_wp
-      real(wp), parameter :: CP5    = 0.5_wp
-      real(wp), parameter :: CP5625 = 0.5625_wp
-      real(wp), parameter :: C1     = 1.0_wp
-      real(wp), parameter :: C1P125 = 1.125_wp
+    real(wp), parameter :: c0     = 0.0_wp
+    real(wp), parameter :: cp1    = 0.1_wp
+    real(wp), parameter :: crbqi  = 0.421875_wp
+    real(wp), parameter :: cp5    = 0.5_wp
+    real(wp), parameter :: cp5625 = 0.5625_wp
+    real(wp), parameter :: c1     = 1.0_wp
+    real(wp), parameter :: c1p125 = 1.125_wp
 
-      real(wp) TP1, TP2, TEMP, TP !HH
-     ! equivalence (G(1, 1), HH)
-!
-!
-!  B(K)= 1/(K*(K+1))
-!++ Save data by elements if ~.C.
-!++ Of next 23 lines, only the first KDIM+MAXORD are active
-      data B(1)  / 5.000000000000000000000000000000000000000e-1_wp /
-      data B(2)  / 1.666666666666666666666666666666666666667e-1_wp /
-      data B(3)  / 8.333333333333333333333333333333333333333e-2_wp /
-      data B(4)  / 5.000000000000000000000000000000000000000e-2_wp /
-      data B(5)  / 3.333333333333333333333333333333333333333e-2_wp /
-      data B(6)  / 2.380952380952380952380952380952380952381e-2_wp /
-      data B(7)  / 1.785714285714285714285714285714285714286e-2_wp /
-      data B(8)  / 1.388888888888888888888888888888888888889e-2_wp /
-      data B(9)  / 1.111111111111111111111111111111111111111e-2_wp /
-      data B(10) / 9.090909090909090909090909090909090909091e-3_wp /
-      data B(11) / 7.575757575757575757575757575757575757576e-3_wp /
-      data B(12) / 6.410256410256410256410256410256410256410e-3_wp /
-      data B(13) / 5.494505494505494505494505494505494505495e-3_wp /
-      data B(14) / 4.761904761904761904761904761904761904762e-3_wp /
-      data B(15) / 4.166666666666666666666666666666666666667e-3_wp /
-      data B(16) / 3.676470588235294117647058823529411764706e-3_wp /
-      data B(17) / 3.267973856209150326797385620915032679739e-3_wp /
-      data B(18) / 2.923976608187134502923976608187134502924e-3_wp /
-      data B(19) / 2.631578947368421052631578947368421052632e-3_wp /
-      data B(20) / 2.380952380952380952380952380952380952381e-3_wp /
-      data B(21) / 2.164502164502164502164502164502164502165e-3_wp /
-      data B(22) / 1.976284584980237154150197628458498023715e-3_wp /
-!     data B(23) / 1.811594202898550724637681159420289855072D-3 /
-!
-! ********
-! START OF CODE
-! ********
-!     SET STEP NUMBER OF METHOD
-!++  Code for ~STIFF is active
-      me%iop(11) = MIN(me%kqmaxi + 1, KDIM)
-!++  End
-!     TEST IF STEPSIZE WAS CHANGED
-      if (me%kqicon >= 0) go to 3510
-! ********
-! STEPSIZE JUST CHANGED
-! ********
-!     SET CONSTANTS DEPENDING ON NEW STEPSIZE
-      me%kqmxil = me%kqmaxi
-      TP1 = me%g(1,1)
-      me%hc_gg(1) = TP1 * TP1
-      me%g(1, 2) = me%hc_gg(1) * CP5
-      if (me%maxint <= 2) go to 3450
-      do 3440 K = 3, me%maxint
-         me%hc_gg(K - 1) = me%g(1, K - 1) * TP1
-         me%g(1, K) = me%hc_gg(K - 1) / dble(K)
- 3440    continue
-!     SET CONSTANTS INDICATING STEP CHANGE
- 3450 me%kqicon = 0
-      me%kqmxip = 1
-      me%ksc = 1
-      if (me%lsc < 7) go to 3490
-!     SPECIAL SET-UP OF CONSTANTS ON THE VERY FIRST STEP
-      me%hincc = C1P125
-      me%lincd = 6
-      me%lincq = 12
-      if (me%hinc > C0) go to 3460
-      me%lincd = -2
-      me%linc = -2
-      me%robnd = C1
- 3460 me%sigma(1) = 1.0_wp
-      me%beta(1) = C1
-      do 3470 N = 1, me%iop(11)
-         me%xi(N) = TP1
-         me%alpha(N) = C1
-         me%beta(N + 1) = C1
-         me%sigma(N + 1) = dble(N + 1) * me%sigma(N) * me%hincc
- 3470    continue
-      TEMP = EEPS16
-      me%rbq(1) = C1
-      me%rbq(2) = CP1
-      TP = CRBQI
-!     **** IN THE LOOP BELOW RBQ(K) IS COMPUTED TO BE
-!          APPROXIMATELY (3/4 ** ((K-1) ** 2 - 1) / 10
-!          .5625 = (3/4) ** 2    TP = (3/4) ** (2*K -3)
-      do 3480 K = 3, KDIM
-         TEMP = TEMP + TEMP
-         me%rbq(K) = max(TEMP, me%rbq(K - 1) * TP)
- 3480    TP = TP * CP5625
-      go to 3560
-!     SET-UP AFTER THE FIRST STEP
- 3490 TP2 = me%xi(1)
-      me%xi(1) = TP1
-      me%beta(2) = TP1 / TP2
-      K = 2
-      if (me%hincc == me%hinc) go to 3540
-      if ((me%lsc /= 0) .or. ((me%kstep-me%ksstrt-me%kqmaxs) < 10)) go to 3540
-      me%hincc = C1
-      me%lincd = 0
- 3500 me%lincd = me%lincd + 1
-      me%hincc = me%hincc * me%hinc
-      if (me%hincc < 2.0_wp) go to 3500
-      me%linc = (me%linc * (me%lincd + me%lincd)) / me%lincq
-      me%lincq = me%lincd + me%lincd
-      me%hincc = me%hinc
-      go to 3540
-! END OF LOGIC FOR CASE WHEN STEPSIZE JUST CHANGED
-!     TEST IF MAXIMUM INTEGRATION ORDER DID NOT INCREASE
- 3510 if (me%kqmaxi > me%kqmxil) then
-! ********
-! INTEGRATION ORDER WAS INCREASED -- GET NEW V'S
-! ********
-         me%kqmxil = me%kqmaxi
-         me%kqmxip = me%kqmxil + me%maxint
-         K = me%kqmxip
-         me%v(K) = B(K)
-         if (me%kqicon == 1) go to 3530
-!     if (KQICON == K) KQICON = KQICON - 1 --- Removed 1999-08-19
-         do 3520 N = 2, me%kqicon
-            K = K - 1
- 3520       me%v(K) = me%v(K) - me%alpha(N) * me%v(K + 1)
-! END OF GETTING NEW V'S
-      else
-         me%iop(11) = max(me%iop(11), me%kqmxil+1)
-      end if
- 3530 if (me%iop(11) <= me%ksc) go to 3560
-! ********
-! COMPUTE PARAMETERS WHICH ARE STILL CHANGING AS A RESULT OF
-! A CHANGE IN THE STEPSIZE
-! ********
-      TP2 = me%xi(me%ksc)
-!     UPDATE CONSTANT STEP COUNTER
-      me%ksc = me%ksc + 1
-      K = me%ksc
-      me%beta(K) = C1
- 3540 continue
-      TEMP = me%hincc
-!
-!   LOOP TO COMPUTE NEW VALUES OF PARAMETERS
-      do 3550 N = K, me%iop(11)
-         TP1 = TP2 + me%g(1,1)
-         TP2 = me%xi(N)
-         me%xi(N) = TP1
-         me%alpha(N) = me%g(1,1) / TP1
-         me%beta(N + 1) = me%beta(N) * (TP1 / TP2)
-         TEMP = max(TEMP, dble(N) * (me%alpha(N) * me%hincc))
-         me%sigma(N) = me%sigma(N - 1) * TEMP
- 3550    continue
-      if (me%iop(11) /= KDIM) me%xi(me%iop(11) + 1) = TP2 + me%g(1,1)
-! END OF CODE FOR COMPUTING PARAMETERS WHICH ARE STILL CHANGING
-!
- 3560 if (me%kqicon >= me%kqmxip) go to 3690
-! ********
-! COMPUTE INTEGRATION COEFFICIENTS WHICH ARE STILL CHANGING
-! ********
-      me%kqmxil = max(me%kqmaxi, me%kqmxil)
-      me%kqmxip = me%kqmxil + me%maxint
-      J = me%kqmxip - me%kqicon
-      N = me%kqicon + 1
-      me%kqicon = N
-      if (N /= 1) go to 3580
-! INITIALIZE V AND W
-      do 3570 K = 1, J
-         me%v(K) = B(K)
- 3570    me%hc_w(K) = me%v(K)
-      go to 3600
-! UPDATE V AND INITIALIZE W
- 3580 if (N == KDIM) go to 3690
-      do 3590 K = 1, J
-         me%v(K) = me%v(K) - me%alpha(N) * me%v(K + 1)
- 3590    me%hc_w(K) = me%v(K)
-! SET TRANSFER FOR LOOP BELOW DEPENDING ON VALUE OF MAXINT
- 3600 continue
-      go to 3660
-!
- 3640 J = J - 1
-! INNER LOOP FOR COMPUTING INTEGRATION COEFFICIENTS
-      do 3650 K = 1, J
- 3650    me%hc_w(K) = me%hc_w(K) - me%alpha(N) * me%hc_w(K + 1)
-!     STORE INTEGRATION COEFFICIENTS
- 3660 me%g(N + 1, 1) = me%g(1,1) * me%hc_w(1)
-      me%gs(N + 1) = me%g(N + 1, 1) - me%g(N, 1)
-!++  Code for MAXORD >= 2 is active
-      if (me%maxint >= 2) then
-         me%g(N + 1, 2) = me%hc_gg(1) * me%hc_w(2)
-!++  Code for MAXORD >= 2 is active
-      end if
-!++  End
-      N = N + 1
-      if (N <= me%kqmxil) go to 3640
-! END OF COMPUTING INTEGRATION COEFFICIENTS
-!
- 3690 continue
-! END OF COMPUTING DIFFERENTIATION COEFFICIENTS
-      return
+    real(wp), parameter :: b(kdim+maxord) = [( 1.0_wp / real(k*(k+1), wp), k = 1, kdim+maxord )] !! `b(k) = 1/(k*(k+1))`
+
+    ! set step number of method
+    me%iop(11) = min(me%kqmaxi + 1, kdim)
+
+    if (me%kqicon < 0) then
+        ! ********
+        ! stepsize just changed: set constants depending on new stepsize
+        ! ********
+        me%kqmxil = me%kqmaxi
+        tp1 = me%g(1,1)
+        me%hc_gg(1) = tp1 * tp1
+        me%g(1, 2) = me%hc_gg(1) * cp5
+        do k = 3, me%maxint
+            me%hc_gg(k - 1) = me%g(1, k - 1) * tp1
+            me%g(1, k) = me%hc_gg(k - 1) / real(k, wp)
+        end do
+        ! set constants indicating step change
+        me%kqicon = 0
+        me%kqmxip = 1
+        me%ksc = 1
+        if (me%lsc >= 7) then
+            ! special set-up of constants on the very first step
+            me%hincc = c1p125
+            me%lincd = 6
+            me%lincq = 12
+            if (.not. (me%hinc > c0)) then
+                me%lincd = -2
+                me%linc = -2
+                me%robnd = c1
+            end if
+            me%sigma(1) = 1.0_wp
+            me%beta(1) = c1
+            do n = 1, me%iop(11)
+                me%xi(n) = tp1
+                me%alpha(n) = c1
+                me%beta(n + 1) = c1
+                me%sigma(n + 1) = real(n + 1, wp) * me%sigma(n) * me%hincc
+            end do
+            temp = eeps16
+            me%rbq(1) = c1
+            me%rbq(2) = cp1
+            tp = crbqi
+            ! in the loop below rbq(k) is computed to be
+            ! approximately (3/4 ** ((k-1) ** 2 - 1) / 10
+            ! .5625 = (3/4) ** 2    tp = (3/4) ** (2*k -3)
+            do k = 3, kdim
+                temp = temp + temp
+                me%rbq(k) = max(temp, me%rbq(k - 1) * tp)
+                tp = tp * cp5625
+            end do
+        else
+            ! set-up after the first step
+            tp2 = me%xi(1)
+            me%xi(1) = tp1
+            me%beta(2) = tp1 / tp2
+            k = 2
+            if (.not. (me%hincc == me%hinc) .and. me%lsc == 0 .and. &
+                (me%kstep - me%ksstrt - me%kqmaxs) >= 10) then
+                me%hincc = c1
+                me%lincd = 0
+                do
+                    me%lincd = me%lincd + 1
+                    me%hincc = me%hincc * me%hinc
+                    if (.not. (me%hincc < 2.0_wp)) exit
+                end do
+                me%linc = (me%linc * (me%lincd + me%lincd)) / me%lincq
+                me%lincq = me%lincd + me%lincd
+                me%hincc = me%hinc
+            end if
+            call changing_parameters()
+        end if
+    else
+        if (me%kqmaxi > me%kqmxil) then
+            ! integration order was increased -- get new v's
+            me%kqmxil = me%kqmaxi
+            me%kqmxip = me%kqmxil + me%maxint
+            k = me%kqmxip
+            me%v(k) = b(k)
+            if (me%kqicon /= 1) then
+                do n = 2, me%kqicon
+                    k = k - 1
+                    me%v(k) = me%v(k) - me%alpha(n) * me%v(k + 1)
+                end do
+            end if
+        else
+            me%iop(11) = max(me%iop(11), me%kqmxil+1)
+        end if
+        if (me%iop(11) > me%ksc) then
+            ! compute parameters which are still changing as a
+            ! result of a change in the stepsize
+            tp2 = me%xi(me%ksc)
+            ! update constant step counter
+            me%ksc = me%ksc + 1
+            k = me%ksc
+            me%beta(k) = c1
+            call changing_parameters()
+        end if
+    end if
+
+    if (me%kqicon >= me%kqmxip) return
+
+    ! ********
+    ! compute integration coefficients which are still changing
+    ! ********
+    me%kqmxil = max(me%kqmaxi, me%kqmxil)
+    me%kqmxip = me%kqmxil + me%maxint
+    j = me%kqmxip - me%kqicon
+    n = me%kqicon + 1
+    me%kqicon = n
+    if (n == 1) then
+        ! initialize v and w
+        do k = 1, j
+            me%v(k) = b(k)
+            me%hc_w(k) = me%v(k)
+        end do
+    else
+        if (n == kdim) return
+        ! update v and initialize w
+        do k = 1, j
+            me%v(k) = me%v(k) - me%alpha(n) * me%v(k + 1)
+            me%hc_w(k) = me%v(k)
+        end do
+    end if
+    do
+        ! store integration coefficients
+        me%g(n + 1, 1) = me%g(1,1) * me%hc_w(1)
+        me%gs(n + 1) = me%g(n + 1, 1) - me%g(n, 1)
+        if (me%maxint >= 2) me%g(n + 1, 2) = me%hc_gg(1) * me%hc_w(2)
+        n = n + 1
+        if (n > me%kqmxil) exit
+        ! inner loop for computing integration coefficients
+        j = j - 1
+        do k = 1, j
+            me%hc_w(k) = me%hc_w(k) - me%alpha(n) * me%hc_w(k + 1)
+        end do
+    end do
+
+    contains
+
+        subroutine changing_parameters()
+            !! loop to compute new values of the parameters, from `k`, `tp2`
+            temp = me%hincc
+            do n = k, me%iop(11)
+                tp1 = tp2 + me%g(1,1)
+                tp2 = me%xi(n)
+                me%xi(n) = tp1
+                me%alpha(n) = me%g(1,1) / tp1
+                me%beta(n + 1) = me%beta(n) * (tp1 / tp2)
+                temp = max(temp, real(n, wp) * (me%alpha(n) * me%hincc))
+                me%sigma(n) = me%sigma(n - 1) * temp
+            end do
+            if (me%iop(11) /= kdim) me%xi(me%iop(11) + 1) = tp2 + me%g(1,1)
+        end subroutine changing_parameters
+
     end subroutine divahc
 !*************************************************************************
 
@@ -3688,298 +3651,197 @@
 !### History
 !  * 1988-01-14 DIVAIN Krogh   Initial code.
 
-    recursive subroutine DIVAIN(me, T, Y, F, KORD)
+    recursive subroutine divain(me, t, y, f, kord)
 
     class(diva_class), intent(inout) :: me
+    real(wp), intent(in) :: t(*) !! `t(1)` is the value of the independent variable
+                                 !! at which values are wanted, `t(2)` is the largest
+                                 !! distance from `tn` allowed for extrapolation.
+    real(wp), intent(inout) :: y(*) !! interpolated values are returned here, in the
+                                    !! same order as the solution in DIVA.
+    real(wp), intent(inout) :: f(*) !! the DIVA work array; interpolated derivatives
+                                    !! are returned in `f(1:nte)`.
+    integer, intent(in) :: kord(*)  !! the DIVA `kord` array.
 
-      integer KORD(*)
-      real(wp) T(*), Y(*)
-      real(wp) F(*)
+    integer :: i, ici, idt, interp, integ, iy, iyi, iyn, iyni, j, k, kk, &
+               kqmxi, kqmxs, kqq, l, n
+    real(wp) :: c(kdim+maxord-1)   !! interpolation coefficients
+    real(wp) :: eta(kdim), gamma(kdim)
+    real(wp) :: tp1, hi, xp1
 
-      integer I, ICI, IDT, INTERP, INTEG, INTEGZ, IY, IYI, IYN, IYNI, J,&
-     &    K, KQMXI, KQMXS, KQQ, L, N
+    real(wp), parameter :: c0 = 0.0_wp
+    real(wp), parameter :: c1 = 1.0_wp
+    real(wp), parameter :: c2 = 2.0_wp
 
-      real(wp), parameter :: C0 = 0.0_wp
-      real(wp), parameter :: C1 = 1.0_wp
-      real(wp), parameter :: C2 = 2.0_wp
+    ! for error messages
+    integer :: idat(1)
+    real(wp) :: fdat(6)
+    integer, parameter :: mentxt = 23
+    integer, parameter :: meret  = 51
+    integer, parameter :: meemes = 52
+    integer, parameter :: metext = 53
+    integer, parameter :: ltxtaa =  1
+    integer, parameter :: ltxtab =  9
+    integer, parameter :: ltxtac = 41
+    integer, parameter :: ltxtad = 94
+    character(len=154), parameter :: mtxtaa(1) = [ &
+        'DIVAIN$BInterpolating at T(1)=$F with $BTN=$F, T(2)=$F and H=$F.  T(1) mu&
+        &st be in [$F, $F].$Einternal variable LDT = $I.  Interpolation not allowed now.$E']
 
-      real(wp) C(KDIM+MAXORD-1), ETA(KDIM)
-      real(wp) GAMMA(KDIM)
-      real(wp) TP1, HI
-      real(wp) CSUM(KDIM+MAXORD-1)
-      real(wp) XP1
-      logical LNOTM1
-!
-!              Stuff for processing error messages
-      integer IDAT(1)
-      real(wp) FDAT(6)
+    ! ********
+    ! check the state of the difference table
+    ! ********
+    l = me%ldt
+    if (l < -2) then
+        ! interpolation is not allowed now (just after predicting)
+        idat(1) = me%ldt
+        fdat(1) = t(1)
+        call dmess([meemes, 68, 11, 0, mentxt, ltxtad, metext, meret], mtxtaa, idat, fdat)
+        return
+    end if
 
-      integer, parameter :: MENTXT =23
-      integer, parameter :: MERET  =51
-      integer, parameter :: MEEMES =52
-      integer, parameter :: METEXT =53
+    if (l == 0 .or. l == -2) then
+        ! update the difference tables to the end of the current step
+        k = me%ndtf
+        do i = 1, me%nte
+            kqq = kord(i + 3)
+            if (kqq > 0) then
+                tp1 = f(i) - f(k)
+                n = k + max(abs(kqq), 2)
+                do j = k, n
+                    f(j) = f(j) + tp1
+                end do
+            end if
+            k = k + me%numdt
+        end do
+        me%ldt = 1
+        if (l /= 0) return  ! only the update was wanted
+    end if
 
-      integer MACT(8)
+    ! ********
+    ! compute the coefficients
+    ! ********
+    interp = 0
+    hi = t(1) - me%tn
+    gamma(1) = hi / me%xi(1)
+    if (gamma(1) == 0) then
+        interp = 2 - me%kqmaxi
+    else if (gamma(1) > 0) then
+        if (gamma(1) > c2) call range_warning()
+    else if (.not. (gamma(1) >= -c1)) then
+        interp = 1
+        if (.not. (abs(hi) <= abs(t(2)))) call range_warning()
+    end if
+    kqmxi = me%kqmaxi + interp - 1
+    kqmxs = kqmxi
+    do n = 2, kqmxs
+        gamma(n) = (hi + me%xi(n-1)) / me%xi(n)
+    end do
 
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA DIVAIN$B
-!AB Interpolating at T(1)=$F with $B
-!AC TN=$F, T(2)=$F and H=$F.  T(1) must be in [$F, $F].$E
-!AD internal variable LDT = $I.  Interpolation not allowed now.$E
+    integ = me%maxint
+    if (integ < 0) return
+    if (integ > 0) then
+        ! coefficients for the highest order integral
+        do n = 1, integ
+            c(n) = hi / real(n, wp)
+        end do
+        i = integ + 1
+        integ = integ + kqmxi
+        do n = i, integ
+            c(n) = c(n - 1) * (real(n - me%maxint, wp) / real(n, wp))
+        end do
+        do n = 1, kqmxi
+            eta(n) = hi / me%xi(n)
+        end do
+        i = integ
+        do
+            j = integ
+            integ = j - 1
+            if (integ <= me%maxint) exit
+            do n = j, i
+                c(n) = eta(n - integ) * c(n) + c(n - 1)
+            end do
+        end do
+        do n = j, i
+            c(n) = eta(n - integ) * c(n)
+        end do
+        ici = integ - 1
+    else
+        call derivative_coefficients()
+    end if
 
-      integer, parameter :: LTXTAA =  1
-      integer, parameter :: LTXTAB =  9
-      integer, parameter :: LTXTAC = 41
-      integer, parameter :: LTXTAD = 94
+    ! ********
+    ! interpolate: integ is the number of integrals of the derivative
+    ! (integ = 0 gives the derivatives)
+    ! ********
+    do
+        iy = 1
+        iyni = me%nyny + ici - 1
+        idt = me%ndtf
+        do i = 1, me%nte
+            if (me%nkdko /= 0) me%kordi = kord(me%nkdko + i - 1)
+            iy = iy + abs(me%kordi)
+            kqq = kord(i + 3)
+            if (kqq > 0 .and. (integ == 0 .or. me%kordi >= integ)) then
+                k = max(abs(kqq) + interp, 2)
+                iyi = iy - integ
+                iyn = iyi + iyni
+                xp1 = c0
+                do j = k + ici, ici + 1, -1
+                    xp1 = xp1 + c(j) * f(idt - ici - 1 + j)
+                end do
+                if (integ == 0) then
+                    f(i) = xp1
+                else
+                    do kk = ici, 1, -1
+                        xp1 = c(kk) * (xp1 + y(iyn))
+                        iyn = iyn - 1
+                    end do
+                    y(iyi) = xp1 + y(iyn)
+                end if
+            end if
+            idt = idt + me%numdt
+        end do
+        integ = integ - 1
+        if (integ < 0) exit
+        if (integ == 0) then
+            call derivative_coefficients()
+        else
+            ! coefficients for the next lower integral
+            do n = 1, kqmxi
+                c(integ + n) = gamma(n) * c(integ + n - 1) - eta(n) * c(integ + n)
+            end do
+            ici = integ - 1
+        end if
+    end do
 
-      character MTXTAA(1) * (154)
-      data MTXTAA/'DIVAIN$BInterpolating at T(1)=$F with $BTN=$F, T(2)=$&
-     &F and H=$F.  T(1) must be in [$F, $F].$Einternal variable LDT = $I&
-     &.  Interpolation not allowed now.$E'/
-!
-!                      1 2 3 4       5 6       7      8
-      integer, parameter :: MACT_0(*) = [MEEMES, 0, 0, 0, MENTXT, 0, METEXT, MERET]
-!
-! ********
-! START OF CODE -- CHECK ON STATE OF DIFFERENCE TABLE
-! ********
-      ! message action templates (set on each call: no saved state)
-      MACT = MACT_0
-      L = me%ldt
-      if (L == 0) go to 3730
-      if (L > 0) go to 3780
- 3710 if (L + 2 < 0) go to 4170
-      if (L + 2 == 0) go to 3730
- 3720 if (me%maxint >= 0) L = 1
-      go to 3840
-! ********
-! UPDATE DIFFERENCE TABLE TO START OF NEXT STEP
-! ********
- 3730 K = me%ndtf
-      do 3770 I = 1, me%nte
-         KQQ = KORD(I + 3)
-         if (KQQ <= 0) go to 3760
-! EQUATION IS NOT STIFF
-         TP1 = F(I) - F(K)
-! LOOP TO DO UPDATING
-         N = K + max(abs(KQQ), 2)
-         do 3750 J = K, N
- 3750       F(J) = F(J) + TP1
- 3760    continue
-         K = K + me%numdt
- 3770    continue
-      me%ldt = 1
-      if (L /= 0) return
-! END OF UPDATING DIFFERENCE TABLE
-! ********
-! INITIALIZE FOR COMPUTATION OF COEFFICIENTS
-! ********
- 3780 INTERP = 0
-      HI = T(1) - me%tn
-      GAMMA(1) = HI / me%xi(1)
-      if (GAMMA(1) == 0) go to 3800
-      if (GAMMA(1) > 0) go to 3810
- 3790 if (GAMMA(1) >= -C1) go to 3820
-      INTERP = 1
-      if (abs(HI) <= abs(T(2))) go to 3820
-      go to 4180
- 3800 INTERP = 2 - me%kqmaxi
-      go to 3820
- 3810 if (GAMMA(1) > C2) then
-         if (me%ldt < 2) go to 4180
-      end if
- 3820 KQMXI = me%kqmaxi + INTERP - 1
-!++  Code for ~STIFF is active
-      KQMXS = KQMXI
-!++  End
-      do 3830 N = 2, KQMXS
- 3830    GAMMA(N) = (HI + me%xi(N-1)) / me%xi(N)
- 3840 LNOTM1 = L /= -1
-      INTEG = me%maxint
-      if (INTEG <= 0) then
-         if (INTEG + me%maxdif < 0) go to 4160
-         go to 3950
-      end if
-! ********
-! COMPUTE INTEGRATION COEFFICIENTS
-! ********
-!     INITIAL SET-UP
-!         COMPUTE INITIAL C VALUES
-      do 3850 N = 1, INTEG
-         C(N) = HI / dble(N)
- 3850 continue
-      I = INTEG + 1
-      INTEG = INTEG + KQMXI
-      do 3860 N = I, INTEG
-         C(N) = C(N - 1) * (dble(N - me%maxint) / dble(N))
- 3860    continue
-!         COMPUTE ETA'S
-      do 3870 N = 1, KQMXI
- 3870    ETA(N) = HI / me%xi(N)
-!         COMPUTE C(K)'S TO CORRESPOND TO G(K-MAXINT+1,MAXINT),
-!         K=MAXINT, MAXINT+1,..., MAXINT+KQMXI-1
-      I = INTEG
- 3880 J = INTEG
-      INTEG = J - 1
-      if (INTEG <= me%maxint) go to 3900
-      do 3890 N = J, I
- 3890    C(N) = ETA(N - INTEG) * C(N) + C(N - 1)
-      go to 3880
- 3900 do 3910 N = J, I
- 3910    C(N) = ETA(N - INTEG) * C(N)
-!         END OF COMPUTING  G(---,MAXINT)
-      INTEGZ = 0
-      go to 3940
-!         COMPUTE C(K)-S TO CORRESPOND TO G(K-INTEG+1,INTEG),
-!         K=INTEG+1,INTEG+2,..., INTEG+KQMXI
- 3920 do 3930 N = 1, KQMXI
- 3930    C(INTEG+N) = GAMMA(N)*C(INTEG+N-1) - ETA(N)*C(INTEG+N)
- 3940 ICI = INTEG - 1
-      go to 4020
-! END OF COMPUTING INTEGRATION COEFFICIENTS
-! ********
-! COMPUTE COEFFICIENTS FOR INTERPOLATION
-! ********
- 3950 C(1) = C1
-      ICI = 0
-      do 3960 N = 1, KQMXS
- 3960    C(N + 1) = GAMMA(N) * C(N)
-      if (INTEG + 1 == 0) go to 3990
-      if (INTEG + 1 > 0) go to 4010
-! END OF COMPUTING INTERPOLATION COEFFICIENTS
-!
-!     SET-UP TO COMPUTE DIFFERENTIATION COEFFICIENTS REQUIRED
-!     IN ORDER TO GET COEFFICIENTS ACTUALLY USED
- 3970 INTEG = 0
-      ICI = 1
- 3980 INTEG = INTEG - 1
-      if (INTEG == me%maxint) ICI = 0
-! ********
-! COMPUTE DIFFERENTIATION COEFFICIENTS
-! ********
- 3990 INTERP = max(INTERP, 0)
-      TP1 = dble(-INTEG)
-      C(1) = TP1 * C(1) / me%xi(-INTEG)
-      J = me%kqmaxd + INTEG
-      do 4000 N = 1, J
- 4000    C(N + 1) = (TP1*C(N)) / me%xi(N - INTEG) + GAMMA(N - INTEG) * C(N)
-!     C(N) NOW CORRESPONDS TO THE DIFFERENTIAL COEFFICIENT
-!          D(N-INTEG,-INTEG)
- 4010 INTEGZ = INTEG
-      if (ICI /= 0) go to 3980
-! END OF COMPUTING DIFFERENTIATION COEFFICIENTS
-! ********
-! BEGINNING OF LOOP TO DO
-!         INTEGRATION       (INTEG>0)
-!         INTERPOLATION     (INTEG==0)
-!         DIFFERENTIATION   (INTEG<0)
-! TO THE POINT INDICATED BY T.
-! ********
-!     SET UP INITIAL INDICES
- 4020 if (me%nyny < 0) then
-         IY = -me%nyny
-         IYNI = me%nyny + ICI + 1
-         if (me%ldt == 2) then
-            CSUM(ICI+1) = C(ICI+1)
-            do 4025 J = ICI+2, INTEG+KQMXI
-            CSUM(J) = CSUM(J-1) + C(J)
- 4025       continue
-         end if
-      else
-         IY = 1
-         IYNI = me%nyny + ICI - 1
-      end if
-      IDT = me%ndtf - INTEGZ
-      do 4140 I = 1, me%nte
-         if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + I - 1)
-         IY = IY + abs(me%kordi)
-         KQQ = KORD(I + 3)
-!         GET INDEX OF HIGHEST ORDER DIFFERENCE TO BE USED
-         K = max(abs(KQQ) + INTERP, 2)
-         IYI = -INTEG
-         if (KQQ == 0) go to 4130
-         if (KQQ > 0) go to 4040
-! EQUATION IS STIFF
- 4030    continue
-         go to 4100
-! END OF SPECIAL CODE FOR STIFF EQUATIONS
-!
-! EQUATION IS NOT STIFF
-    4040 if (LNOTM1) then
-            if (IYI < 0) go to 4050
-            if (IYI == 0) go to 4060
-            go to 4130
-         end if
-         IYI = IYI + me%maxint - me%kordi
-         if (IYI >= 0) go to 4130
-!       TEST IF INTEG TOO BIG FOR THIS EQUATION
- 4050    if (me%kordi < -IYI) go to 4130
- 4060    IYI = IYI + IY
-         IYN = IYI + IYNI
-!  COMPUTE INNER PRODUCT FOR EQUATION WHICH IS NOT STIFF
-         XP1 = C0
-         if (me%ldt == 2) then
-            if (KQQ /= me%kqmaxi) XP1 = CSUM(K+INTEGZ+ICI) *             &
-     &         F(IDT+INTEGZ+me%numdt-1)
-         end if
-         do 4070 J = K + INTEGZ + ICI, ICI + 1, -1
-            XP1 = XP1 + C(J) * F(IDT - ICI - 1 + J)
- 4070       continue
-         if (INTEG == 0) go to 4090
-         if (INTEG > 0) go to 4100
-! STORE FINAL RESULT IN Y WHEN DIFFERENTIATING
- 4080    continue
-         Y(IYI) = XP1
-         go to 4130
-! STORE INTERPOLATED VALUE IN F (OR STIFF DIFFERENTIATION)
- 4090    F(I) = XP1
-         go to 4130
-! PICK UP EXTRA STUFF TO ADD TO INNER PRODUCT WHEN INTEGRATING
- 4100    K = ICI
-         if (K == 0) go to 4120
- 4110    continue
-         XP1 = C(K) * (XP1 + Y(IYN))
-         IYN = IYN - 1
-         K = K - 1
-         if (K /= 0) go to 4110
-! STORE FINAL RESULT IN Y WHEN INTEGRATING (OR STIFF INTERPOLATION)
- 4120    Y(IYI) = XP1 + Y(IYN)
- 4130    continue
-         IDT = IDT + me%numdt
- 4140    continue
-!
-      INTEG = INTEG - 1
-      if (INTEG >= -me%maxdif) then
-         if (INTEG < 0) go to 3990
-         if (INTEG == 0) go to 3950
-         go to 3920
-      end if
- 4160 return
-! ********
-! ERROR PROCESSING
-! ********
- 4170 MACT(2) = 68
-      MACT(3) = 11
-      MACT(6) = LTXTAD
-      IDAT(1) = me%ldt
-      go to 4190
- 4180 MACT(2) = 28
-      MACT(3) = 1
-      MACT(6) = LTXTAC
-      FDAT(2) = me%tn
-      FDAT(3) = T(2)
-      FDAT(4) = me%xi(1)
-      FDAT(5) = me%tn - T(2)
-      FDAT(6) = me%tn + C2 * me%xi(1)
-      if (me%xi(1) < 0) then
-         FDAT(5) = FDAT(6)
-         FDAT(6) = me%tn - T(2)
-      end if
- 4190 FDAT(1) = T(1)
-      call DMESS(MACT, MTXTAA, IDAT, FDAT)
-      if (MACT(2) < 50) go to 3820
-      return
+    contains
+
+        subroutine derivative_coefficients()
+            !! coefficients for interpolating the derivatives
+            c(1) = c1
+            ici = 0
+            do n = 1, kqmxs
+                c(n + 1) = gamma(n) * c(n)
+            end do
+        end subroutine derivative_coefficients
+
+        subroutine range_warning()
+            !! warning: `t(1)` is outside the range where interpolation is reasonable
+            idat(1) = 0
+            fdat(1) = t(1)
+            fdat(2) = me%tn
+            fdat(3) = t(2)
+            fdat(4) = me%xi(1)
+            fdat(5) = me%tn - t(2)
+            fdat(6) = me%tn + c2 * me%xi(1)
+            if (me%xi(1) < 0) then
+                fdat(5) = fdat(6)
+                fdat(6) = me%tn - t(2)
+            end if
+            call dmess([meemes, 28, 1, 0, mentxt, ltxtac, metext, meret], mtxtaa, idat, fdat)
+        end subroutine range_warning
+
     end subroutine divain
 !*************************************************************************
 
@@ -3990,222 +3852,226 @@
 !### History
 !  * 1987-12-07 DIVAOP Krogh   Initial code.
 
-    recursive subroutine DIVAOP(me, IOPT, FOPT)
+    recursive subroutine divaop(me, iopt, fopt)
 
-      class(diva_class), intent(inout) :: me
+    class(diva_class), intent(inout) :: me
+    integer, intent(inout) :: iopt(*)   !! the options (see DIVA). When `iopt(1) = 1111`,
+                                        !! `iopt(2)` is set to the last index used in
+                                        !! `iopt` on the previous call.
+    real(wp), intent(in) :: fopt(*)     !! floating point data for the options
 
-      real(wp) FOPT(*)
-      integer IOPT(*)
+    integer :: i, ia, j, k, multj
 
-      integer INCOP(22), I, IA, J, K, MULTJ
+    real(wp), parameter :: c0     = 0.0_wp
+    real(wp), parameter :: cp25   = 0.25_wp
+    real(wp), parameter :: cp3    = 0.3_wp
+    real(wp), parameter :: cp5    = 0.5_wp
+    real(wp), parameter :: cp875  = 0.875_wp
+    real(wp), parameter :: cp9    = 0.9_wp
+    real(wp), parameter :: c1     = 1.0_wp
+    real(wp), parameter :: c1p125 = 1.125_wp
+    real(wp), parameter :: c2     = 2.0_wp
+    real(wp), parameter :: c4     = 4.0_wp
 
-      real(wp), parameter :: CMP75  = -0.75_wp
-      real(wp), parameter :: C0     = 0.0_wp
-      real(wp), parameter :: CP25   = 0.25_wp
-      real(wp), parameter :: CP3    = 0.3_wp
-      real(wp), parameter :: CP5    = 0.5_wp
-      real(wp), parameter :: CP625  = 0.625_wp
-      real(wp), parameter :: CP75   = 0.75_wp
-      real(wp), parameter :: CP875  = 0.875_wp
-      real(wp), parameter :: CP9    = 0.9_wp
-      real(wp), parameter :: C1     = 1.0_wp
-      real(wp), parameter :: C1P125 = 1.125_wp
-      real(wp), parameter :: C2     = 2.0_wp
-      real(wp), parameter :: C4     = 4.0_wp
-      real(wp), parameter :: C10    = 10.0_wp
-      real(wp), parameter :: C16    = 16.0_wp
+    !> number of entries in `iopt` used by each option
+    !! (the option number and its extra parameters)
+    integer, parameter :: incop(22) = [1, 3, 2, 2, 2, 2, 2, 1, 2, 3, 1, 2, &
+                                       1, 1, 1, 3, 2, 2, 2, 2, 2, 2]
 
- !     equivalence (IOPTC(3), IOP3)
-!
-!                      Declarations for error message processing.
-!
-      integer, parameter :: MECONT = 50
-      integer, parameter :: MERET  = 51
-      integer, parameter :: MEEMES = 52
-      integer, parameter :: MEIVEC = 57
+    ! for error messages
+    integer, parameter :: meret  = 51
+    integer, parameter :: meemes = 52
+    integer, parameter :: meivec = 57
+    integer, parameter :: ltxtaa =  1
+    integer, parameter :: ltxtab =  9
+    integer, parameter :: ltxtac = 49
+    character(len=76), parameter :: mtxtaa(1) = [ &
+        'DIVAOP$BError in IOPT() specifications: IOPT =$EHMIN = $F is > HMAX = $F.$E']
 
-      integer MACT(7), MACT1(5)
-!
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA DIVAOP$B
-!AB Error in IOPT() specifications: IOPT =$E
-!AC HMIN = $F is > HMAX = $F.$E
+    multj = 1
+    k = 1
+    do
+        i = iopt(k)
+        ia = abs(i)
 
-      integer, parameter :: LTXTAA =  1
-      integer, parameter :: LTXTAB =  9
-      integer, parameter :: LTXTAC = 49
-
-      character MTXTAA(1) * (76)
-      data MTXTAA/'DIVAOP$BError in IOPT() specifications: IOPT =$EHMIN$&
-     & = $F is > HMAX = $F.$E'/
-! **** End of text generated by pmess
-!                      1   2  3   4       5  6      7
-      integer, parameter :: MACT_0(*) = [MEEMES, 88, 24, 0, MEIVEC, 0, MERET]
-      data MACT1 / MEEMES, 28, 24, LTXTAC, MERET /
-!
-!                      IOP4       IOP17
-!
-!                  1  2    3  8  9 10 11 12  13  16   17 21 22
-      data INCOP / 1, 3, 5*2, 1, 2, 3, 1, 2, 3*1, 3, 4*2, 2, 2 /
-!
-! ********* START OF EXECUTABLE CODE ***********************
-!
-      ! message action templates (set on each call: no saved state)
-      MACT = MACT_0
-      MULTJ = 1
-      K = 1
- 4200 I = IOPT(K)
-      IA = abs(I)
-! 1 and 6 lines below need 21 changed if more options are added.
-      if (IA <= 21) then
-         if (I < 0) go to 4220
-         if (I == 0) go to 4520
-         go to 4280
-      end if
-      if (IA /= 1111) go to 4490
-      if (I < 0) then
-        MULTJ = -1
-        K = K + 1
-        go to 4200
-      end if
-      IOPT(2) = me%liopt
-!
-!     ****  INITIALIZE FOR STARTING A NEW INTEGRATION
-      do 4210 J = 3, 23
- 4210    me%iop(J) = me%iopts(J)
-      me%ksout = me%iopts(4)
-      me%kmark = 1 - me%iopts(1)
-      me%kordi = me%iopts(17)
-      me%nkdko = max(-me%kordi, 0)
-      me%iopst = me%iopts(22)
-      go to 4260
-!
-!     **** SET A NOMINAL VALUE
- 4220 me%iopts(IA) = 0
-      if (IA == 12) go to 4420
-      if (IA < 2) go to 4400
-      if (IA == 2) go to 4240
- 4230 if (IA == 4) me%iopts(4) = 500000
-      if (IA == 21) me%tolg = 0.0_wp
-      go to 4390
-!
-!     **** SET ALL OPTIONS TO THEIR NOMINAL VALUES
- 4240 IA = 1
-      me%iopts(1) = 0
-      do 4250 J = 3, 22
-         me%iopts(J) = 0
-         me%iop(J) = 0
- 4250 continue
-      me%iopts(4) = 500000
-      me%iop(4) = me%iopts(4)
-      me%iopts(17) = 1
-      me%tolg = 0.0_wp
- 4260 me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
-      if (me%iopts(12) == 0) go to 4420
- 4270 return
-!
-!     **** SET SPECIFIED OPTION
- 4280 J = IOPT(K + 1)
-      if (INCOP(IA) == 2) go to 4330
-      if (INCOP(IA) > 2) go to 4300
-!     **** OPTION INVOLVES NO EXTRA PARAMETERS
- 4290 me%iopts(IA) = 1
-      if (IA <= 2) go to 4400
-      go to 4390
-!     **** TAKE CARE OF SECOND EXTRA PARAMETER
- 4300 if (IA /= 10) go to 4310
-      me%noutko = IOPT(K + 2)
-      if (me%noutko < 0) go to 4500
-      go to 4350
- 4310 if (IA /= 16) go to 4320
-      me%ntolf = IOPT(K + 2)
-      if (me%ntolf <= 0) go to 4500
-      go to 4350
- 4320 if (J == 3) then
-        if (me%kmark /= 3) then
-           if (me%xi(1)*(FOPT(IOPT(K+2)) - me%tmarka(1)) >= C0) go to 4400
+        if (ia > 21) then
+            if (ia /= 1111) then
+                ia = 1
+                call option_error()
+                return
+            end if
+            if (i < 0) then
+                ! -1111: following options are negated
+                multj = -1
+                k = k + 1
+                cycle
+            end if
+            ! 1111: initialize for starting a new integration
+            iopt(2) = me%liopt
+            me%iop(3:23) = me%iopts(3:23)
+            me%ksout = me%iopts(4)
+            me%kmark = 1 - me%iopts(1)
+            me%kordi = me%iopts(17)
+            me%nkdko = max(-me%kordi, 0)
+            me%iopst = me%iopts(22)
+            me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
+            if (me%iopts(12) == 0) then
+                call stepsize_nominal()
+                me%kqicon = -1
+                me%hmaxp9 = me%hmax * cp9
+            end if
+            return
         end if
-      end if
-      me%tmarka(1) = FOPT(IOPT(K+2))
-      me%kmark = J
-      go to 4400
-!     **** TAKE CARE OF FIRST EXTRA PARAMETER
- 4330 continue
-      if (IA == 12) go to 4410
-      if (IA == 4) me%ksout = J
-      if (IA == 21) me%tolg = FOPT(J)
- 4350 me%iopts(IA) = J * MULTJ
-      if (abs(IA - 7) > 1) go to 4360
-!     **** SET SPECIAL PARAMETERS FOR GSTOP-S
-      me%igflg = 0
-      me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
-!     **** TEST FOR ERROR
-      if (J > 500) go to 4500
- 4360 if (J > 0) go to 4390
-      if ((IA == 5) .or. (IA == 17)) go to 4390
-      if (J + 1 < 0) go to 4500
-      if (J + 1 > 0) go to 4380
- 4370 if (IA == 7) go to 4500
- 4380 if ((IA == 4) .or. (IA == 11) .or. (IA >= 16)) go to 4500
-!     **** STORE SAVED VALUE IN COMMON
- 4390 me%iop(IA) = me%iopts(IA)
-!
-!     **** INCREMENT K TO GET NEXT OPTION
- 4400 K = K + INCOP(IA)
-      go to 4200
-!
-! ******* SET UP INFORMATION FOR CHANGING STEPSIZE *********
-!
-!     **** TEST IF VALUES ARE ALREADY SET
- 4410 if (me%iopts(12) /= 0) go to 4430
-!     **** SET NOMINAL VALUES FOR VARIABLES ONLY SET ONCE
- 4420 me%erep = CP3
-!     **** SET NOMINAL VALUES FOR STEPSIZE CONTROL
-      me%hinc = C2
-      me%hdec = CP5
-      me%hmin = EROV10
-      me%hmax = OVD10
-      if (I /= 12) go to 4470
- 4430 me%iopts(12) = J * MULTJ
-      if (J == 0) go to 4470
-      if (J > 0) go to 4460
-!     **** SET UP TO GIVE USER COMPLETE STEPSIZE CONTROL
- 4450 me%erep = C1 / EROV10
-      me%hinc = -C2
-      me%iop(8) = 1
-!## Recent code 12/16/94
-      me%lincd = -2
-      me%linc = -2
-      me%robnd = C1
-!## Recent code 9/6/2001
-      me%tolg = 0.0_wp
-!## End of recent code
-      go to 4480
-!     **** SET USER VALUES FOR STEPSIZE CONTROL
- 4460 if (FOPT(J) /= C0) me%hinc = max(C1P125, min(FOPT(J),C4))
-      if (FOPT(J + 1) /= C0) me%hdec = min(CP875, max(FOPT(J + 1), CP25))
-      if (FOPT(J + 2) /= C0) me%hmin = FOPT(J + 2)
-      if (FOPT(J + 3) /= C0) me%hmax = FOPT(J + 3)
-      if ((me%hmin > me%hmax) .or. (me%hmax <= 0.0_wp)) then
-         call DMESS(MACT1, MTXTAA, IOPT, FOPT(J+2))
-         me%kord2i = -4
-      end if
- 4470 me%kqicon = -1
- 4480 me%hmaxp9 = me%hmax * CP9
-      if (I == 1111) go to 4270
-      go to 4400
-!
-! ***************** ERROR  IN  IOPT ************************
-!
- 4490 IA = 1
- 4500 MACT(6) = K + INCOP(IA) - 1
-      call MESS(MACT, MTXTAA, IOPT)
-      me%kord1i = 24
-      me%kord2i = -4
-! Usual return with no error is here.
- 4520 me%liopt = K
-      return
+
+        if (i == 0) exit  ! end of the options
+
+        if (i < 0) then
+            ! set a nominal value
+            me%iopts(ia) = 0
+            select case (ia)
+            case (1)
+            case (2)
+                ! set all options to their nominal values
+                ia = 1
+                me%iopts(1) = 0
+                me%iopts(3:22) = 0
+                me%iop(3:22) = 0
+                me%iopts(4) = 500000
+                me%iop(4) = me%iopts(4)
+                me%iopts(17) = 1
+                me%tolg = 0.0_wp
+                me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
+                call stepsize_nominal()
+                me%kqicon = -1
+                me%hmaxp9 = me%hmax * cp9
+            case (12)
+                call stepsize_nominal()
+                me%kqicon = -1
+                me%hmaxp9 = me%hmax * cp9
+            case default
+                if (ia == 4) me%iopts(4) = 500000
+                if (ia == 21) me%tolg = 0.0_wp
+                me%iop(ia) = me%iopts(ia)
+            end select
+            k = k + incop(ia)
+            cycle
+        end if
+
+        ! set the specified option
+        j = iopt(k + 1)
+        select case (incop(ia))
+        case (1)
+            ! option with no extra parameters
+            me%iopts(ia) = 1
+            if (ia > 2) me%iop(ia) = me%iopts(ia)
+            k = k + incop(ia)
+            cycle
+        case (3)
+            ! option with a second extra parameter
+            select case (ia)
+            case (10)
+                me%noutko = iopt(k + 2)
+                if (me%noutko < 0) then
+                    call option_error(); return
+                end if
+            case (16)
+                me%ntolf = iopt(k + 2)
+                if (me%ntolf <= 0) then
+                    call option_error(); return
+                end if
+            case default
+                ! option 2: next output point is fopt(iopt(k+2)), of type j
+                if (.not. (j == 3 .and. me%kmark /= 3 .and. &
+                           me%xi(1)*(fopt(iopt(k+2)) - me%tmarka(1)) >= c0)) then
+                    me%tmarka(1) = fopt(iopt(k+2))
+                    me%kmark = j
+                end if
+                k = k + incop(ia)
+                cycle
+            end select
+        case default
+            ! option with one extra parameter
+            if (ia == 12) then
+                call stepsize_control()
+                k = k + incop(ia)
+                cycle
+            end if
+            if (ia == 4) me%ksout = j
+            if (ia == 21) me%tolg = fopt(j)
+        end select
+
+        me%iopts(ia) = j * multj
+        if (abs(ia - 7) <= 1) then
+            ! special parameters for G-Stops
+            me%igflg = 0
+            me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
+            if (j > 500) then
+                call option_error(); return
+            end if
+        end if
+        ! test for errors
+        if (j <= 0 .and. ia /= 5 .and. ia /= 17) then
+            if ((j < -1) .or. (j == -1 .and. ia == 7) .or. &
+                (ia == 4) .or. (ia == 11) .or. (ia >= 16)) then
+                call option_error(); return
+            end if
+        end if
+        me%iop(ia) = me%iopts(ia)
+        k = k + incop(ia)
+    end do
+
+    ! usual return with no error
+    me%liopt = k
+
+    contains
+
+        subroutine stepsize_nominal()
+            !! nominal values for the stepsize control
+            me%erep = cp3
+            me%hinc = c2
+            me%hdec = cp5
+            me%hmin = erov10
+            me%hmax = ovd10
+        end subroutine stepsize_nominal
+
+        subroutine stepsize_control()
+            !! option 12: stepsize control
+            if (me%iopts(12) == 0) call stepsize_nominal()
+            me%iopts(12) = j * multj
+            if (j == 0) then
+                me%kqicon = -1
+            else if (j > 0) then
+                ! user values for stepsize control
+                if (fopt(j) /= c0) me%hinc = max(c1p125, min(fopt(j), c4))
+                if (fopt(j + 1) /= c0) me%hdec = min(cp875, max(fopt(j + 1), cp25))
+                if (fopt(j + 2) /= c0) me%hmin = fopt(j + 2)
+                if (fopt(j + 3) /= c0) me%hmax = fopt(j + 3)
+                if ((me%hmin > me%hmax) .or. (me%hmax <= 0.0_wp)) then
+                    call dmess([meemes, 28, 24, ltxtac, meret], mtxtaa, iopt, fopt(j+2:j+3))
+                    me%kord2i = -4
+                end if
+                me%kqicon = -1
+            else
+                ! user has complete control of the stepsize
+                me%erep = c1 / erov10
+                me%hinc = -c2
+                me%iop(8) = 1
+                me%lincd = -2
+                me%linc = -2
+                me%robnd = c1
+                me%tolg = 0.0_wp
+            end if
+            me%hmaxp9 = me%hmax * cp9
+        end subroutine stepsize_control
+
+        subroutine option_error()
+            !! error in the iopt specifications
+            call mess([meemes, 88, 24, 0, meivec, k + incop(ia) - 1, meret], mtxtaa, iopt)
+            me%kord1i = 24
+            me%kord2i = -4
+            me%liopt = k
+        end subroutine option_error
+
     end subroutine divaop
 !*************************************************************************
 
@@ -4223,132 +4089,105 @@
 
     recursive subroutine divapr(me, y, yn, f, kord)
 
-      class(diva_class), intent(inout) :: me
+    class(diva_class), intent(inout) :: me
+    real(wp), intent(inout) :: y(*)    !! Vector of predicted values computed by this subroutine.
+    real(wp), intent(in) :: yn(*)      !! Vector of values of y computed on the last step.
+    real(wp), intent(inout) :: f(*)    !! Vector of derivative values, and the difference tables.
+    integer, intent(in) :: kord(*)     !! `kord(4:nte+3)` are the integration orders.
 
-      real(wp) :: y(*) !! Vector of predicted values computed by this subroutine.
-      real(wp) :: yn(*) !! Vector of values of y computed on the last step.
-      real(wp) :: f(*) !! Vector of derivative values.
-      integer :: kord(*)
+    integer :: i
+    integer :: integ !! Number of integrations being done.
+    integer :: j, k, kqq, l, n
+    real(wp) :: temp(kdim)
+    real(wp) :: tp1
+    real(wp) :: xp
 
-      real(wp), parameter :: c0 = 0.0_wp
+    real(wp), parameter :: c0 = 0.0_wp
 
-!   KD= VECTOR GIVING ORDERS OF THE DIFFERENTIAL EQUATIONS (IF
-!       EQUATIONS HAVE DIFFERENT ORDERS).
-!   KQ= VECTOR OF INTEGRATION ORDERS.
-
-      integer :: I
-      integer :: INTEG !! Number of integrations being done.
-      integer :: INTEGS !! -1 for equations that are not stiff, 0 for those
-                        !! that are stiff.
-      integer :: J, K, KQQ, L, N
-      real(wp) :: TEMP(KDIM)
-      real(wp) :: TP1
-      real(wp) :: XP
-
-      data INTEGS / -1 /
-
-! ********
-! START OF CODE
-! ********
-      me%iy = 0
-      l = me%ndtf - 1
-      do 4680 i = 1, me%nte
-         integ = me%kordi
-         if (me%nkdko /= 0) integ = kord(me%nkdko + i - 1)
-         kqq = kord(i + 3)
-         k = max(abs(kqq), 2)
-         if (kqq < 0) go to 4530
-         if (kqq > 0) go to 4540
- 4520    me%iy = me%iy + abs(integ)
-         go to 4670
-! ********
-! EQUATION IS STIFF, OR IMPLICIT
-! ********
- 4530    continue
-! ********
-! EQUATION IS NOT STIFF
-! ********
- 4540    n = kqq
-         if (me%ldt /= 0) then
-            if (k <= me%ksc) go to 4570
-            go to 4550
-         end if
-!     DIFFERENCE TABLE HAS NOT BEEN UPDATED
-         tp1 = f(i) - f(l + 1)
-         if (k <= me%ksc) go to 4610
-         go to 4590
-! END OF SET-UP FOR EQUATIONS WHICH ARE NOT STIFF
-! ********
-! GET PREDICTED DIFFERENCES FROM UPDATED DIFFERENCE TABLE
-! ********
- 4550    f(l + k + 1) = f(l + k + 1) * me%beta(k + 1)
-         temp(k) = f(l + k) * me%beta(k)
-         f(l + k) = temp(k)
-! LOOP FOR MODIFIED DIVIDED DIFFERENCES
- 4560    k = k - 1
-         if (k <= me%ksc) go to 4580
-         temp(k) = f(l + k) * me%beta(k)
-         f(l + k) = temp(k) + f(l + k + 1)
-         go to 4560
-! CODE FOR BACKWARD DIFFERENCES
- 4570    f(l + k + 1) = f(l + k + 1)
-         temp(k) = f(l + k)
-         k = k - 1
-!
- 4580    temp(k) = f(l + k)
-         f(l + k) = temp(k) + f(l + k + 1)
-         k = k - 1
-         if (k /= 0) go to 4580
-         go to 4630
-! ********
-! UPDATE DIFFERENCE TABLE AND GET PREDICTED DIFFERENCES
-! ********
-! CODE FOR MODIFIED DIVIDED DIFFERENCES
- 4590    f(l + k + 1) = (f(l+k+1) + tp1) * me%beta(k + 1)
-         temp(k) = (f(l + k) + tp1) * me%beta(k)
-         f(l + k) = temp(k)
- 4600    k = k - 1
-         if (k <= me%ksc) go to 4620
-         temp(k) = (f(l + k) + tp1) * me%beta(k)
-         f(l + k) = temp(k) + f(l + k + 1)
-         go to 4600
-! CODE FOR BACKWARD DIFFERENCES
- 4610    f(l + k + 1) = (f(l+k+1) + tp1)
-         temp(k) = f(l + k) + tp1
-         f(l + k) = temp(k)
-         k = k - 1
-!
- 4620    temp(k) = f(l + k) + tp1
-         f(l + k) = temp(k) + f(l + k + 1)
-         k = k - 1
-         if (k /= 0) go to 4620
-! ********
-! COMPUTE Y-S OBTAINED USING INTEGRATION
-! ********
-!     TEST IF NEXT Y TO BE OBTAINED BY INTERPOLATION
- 4630    continue
-         me%iy = me%iy + 1
-!     FORM INNER PRODUCT
-         xp = c0
-         do 4650 j = integs + n + 1, integs + 2, -1
-!++  Code for ~{p,x} is active
-            xp = xp + me%g(j, integ) * temp(j)
- 4650    continue
-         k = integ + integs
-         do 4660 j = k, 1, -1
-!++  Code for ~{p,x} is active
-            xp = xp + me%g(1, j) * yn(me%iy + j)
- 4660    continue
-         y(me%iy) = yn(me%iy) + xp
-         integ = integ - 1
-         if (k > 0) go to 4630
-! END OF COMPUTING Y-S OBTAINED BY INTEGRATION
-! ********
-! COMPUTE Y-S OBTAINED USING INTERPOLATION AND DIFFERENTIATION
-! ********
- 4670    l = l + me%numdt
- 4680    continue
-      me%ldt = -3
+    me%iy = 0
+    l = me%ndtf - 1
+    do i = 1, me%nte
+        integ = me%kordi
+        if (me%nkdko /= 0) integ = kord(me%nkdko + i - 1)
+        kqq = kord(i + 3)
+        if (kqq == 0) then
+            ! equation is not being integrated
+            me%iy = me%iy + abs(integ)
+            l = l + me%numdt
+            cycle
+        end if
+        n = kqq
+        k = max(abs(kqq), 2)
+        if (me%ldt /= 0) then
+            ! get predicted differences from the updated difference table
+            if (k > me%ksc) then
+                ! modified divided differences
+                f(l + k + 1) = f(l + k + 1) * me%beta(k + 1)
+                temp(k) = f(l + k) * me%beta(k)
+                f(l + k) = temp(k)
+                do
+                    k = k - 1
+                    if (k <= me%ksc) exit
+                    temp(k) = f(l + k) * me%beta(k)
+                    f(l + k) = temp(k) + f(l + k + 1)
+                end do
+            else
+                ! backward differences
+                temp(k) = f(l + k)
+                k = k - 1
+            end if
+            do
+                temp(k) = f(l + k)
+                f(l + k) = temp(k) + f(l + k + 1)
+                k = k - 1
+                if (k == 0) exit
+            end do
+        else
+            ! update the difference table and get predicted differences
+            tp1 = f(i) - f(l + 1)
+            if (k > me%ksc) then
+                ! modified divided differences
+                f(l + k + 1) = (f(l + k + 1) + tp1) * me%beta(k + 1)
+                temp(k) = (f(l + k) + tp1) * me%beta(k)
+                f(l + k) = temp(k)
+                do
+                    k = k - 1
+                    if (k <= me%ksc) exit
+                    temp(k) = (f(l + k) + tp1) * me%beta(k)
+                    f(l + k) = temp(k) + f(l + k + 1)
+                end do
+            else
+                ! backward differences
+                f(l + k + 1) = f(l + k + 1) + tp1
+                temp(k) = f(l + k) + tp1
+                f(l + k) = temp(k)
+                k = k - 1
+            end if
+            do
+                temp(k) = f(l + k) + tp1
+                f(l + k) = temp(k) + f(l + k + 1)
+                k = k - 1
+                if (k == 0) exit
+            end do
+        end if
+        ! compute the predicted y's using integration
+        do
+            me%iy = me%iy + 1
+            xp = c0
+            do j = n, 1, -1
+                xp = xp + me%g(j, integ) * temp(j)
+            end do
+            k = integ - 1
+            do j = k, 1, -1
+                xp = xp + me%g(1, j) * yn(me%iy + j)
+            end do
+            y(me%iy) = yn(me%iy) + xp
+            integ = integ - 1
+            if (k <= 0) exit
+        end do
+        l = l + me%numdt
+    end do
+    me%ldt = -3
 
     end subroutine divapr
 !*************************************************************************
@@ -4722,272 +4561,394 @@
 !  * 1990-01-29 DIVAG  Krogh  Added arg to call to DERMN.
 !  * 1988-03-04 DIVAG  Krogh  Initial code.
 
-    recursive subroutine DIVAG(me, TSPECS, Y, F, KORD, IFLAG, NSTOP, GNEW, GT)
+    recursive subroutine divag(me, tspecs, y, f, kord, iflag, nstop, gnew, gt)
 
-      class(diva_class), intent(inout) :: me
+    class(diva_class), intent(inout) :: me
+    real(wp), intent(inout) :: tspecs(*) !! the DIVA `tspecs` array
+    real(wp), intent(inout) :: y(*)      !! the DIVA `y` array
+    real(wp), intent(inout) :: f(*)      !! the DIVA `f` array
+    integer, intent(inout) :: kord(*)    !! the DIVA `kord` array
+    integer, intent(out) :: iflag  !! What to do next:
+                                   !!
+                                   !!  * 1 Normal return, no G-Stop: continue as usual.
+                                   !!  * 2 Return from DIVAO only: an output point was passed
+                                   !!    while looking for a G-Stop; give the usual output.
+                                   !!  * 3 Return immediately (DIVAF / DIVAO), no G-Stop processing.
+                                   !!  * 4 Compute `gnew` again with the new `tspecs(1)` and `y`,
+                                   !!    and call DIVAG again.
+                                   !!  * 5 A G-Stop was found (index `nstop`), with good convergence.
+                                   !!  * 6 As 5, but the requested accuracy was not attained.
+                                   !!  * 7 As 5, but convergence was in trouble.
+                                   !!  * 8 Fatal error: DIVAG was called with bad values in `kord`.
+    integer, intent(inout) :: nstop !! index of the G-Stop found (negative for an
+                                    !! extrapolating G-Stop), or 0.
+    real(wp), intent(inout) :: gnew(*) !! the current values of the G functions
+    real(wp), intent(inout) :: gt(*)   !! values of the G functions saved by DIVAG
 
-      integer KORD(*), IFLAG, NSTOP
-      real(wp) TSPECS(*), Y(*)
-      real(wp) F(*), GNEW(*), GT(*)
+    integer :: i, ig
 
-      integer I, IG
+    ! for error messages
+    integer, parameter :: memda1 = 27
+    integer, parameter :: meret  = 51
+    integer, parameter :: meemes = 52
+    integer, parameter :: ltxtaa = 1
+    integer, parameter :: ltxtab = 8
+    character(len=95), parameter :: mtxtaa(1) = [ &
+        'DIVAG$BCall with bad values of KORD.  KORD(1)=$I, KORD(2)=$I, when TSPECS(1)=$F and KSTEP=$M.$E']
 
-      ! Declarations for error message processing.
-      integer, parameter :: MEMDA1 = 27
-      integer, parameter :: MERET  = 51
-      integer, parameter :: MEEMES = 52
+    iflag = 1
+    ig = kord(2)   ! 0 for an extrapolating G (called from DIVAF), 1 for interpolating (from DIVAO)
+    if ((ig /= 0) .and. (ig /= 1)) then
+        call dmess([memda1, me%kstep, meemes, 68, 24, 0, meret], mtxtaa, kord, tspecs)
+        iflag = 8
+        me%iop(17) = 6
+        call kexit_return()
+        return
+    end if
 
-      integer MACT(7)
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA DIVAG$B
-!AB Call with bad values of KORD.  KORD(1)=$I, KORD(2)=$I, when $C
-!   TSPECS(1)=$F and KSTEP=$M.$E
+    select case (me%igflg)
+    case (3)
+        ! continue checking the G's at a point where a G-Stop was located
+        call scan()
+    case (4:)
+        call scan_all()
+    case (2)
+        ! user has been told that a G-Stop was found.  Test if called
+        ! from output when the call should be from derivs
+        if ((me%igtype(1) == 0) .and. (ig /= 0)) then
+            call call_derivs()
+        else
+            ! protect against a noisy G near the zero
+            if (gnew(me%ings) == 0.0_wp) gnew(me%ings) = gt(me%ings)
+            call scan_all()
+        end if
+    case (1)
+        ! iterating to find a G-Stop
+        call continue_search()
+    case default
+        ! ********* initial point *********
+        if (me%igflg == -3) then
+            me%igflg = 5
+            return
+        end if
+        me%igtype(ig + 1) = 0
+        if ((me%iop(5 + ig + 1) <= 0) .or. (ig + me%igflg == -1)) then
+            me%igflg = 5
+        else
+            me%igflg = ig - 2
+        end if
+        me%ng = me%iop(5 + 2 - ig)
+        do i = 1, me%ng
+            gt(i) = gnew(i)
+        end do
+        call store_last_g()
+    end select
 
-      integer, parameter :: LTXTAA = 1
-      integer, parameter :: LTXTAB = 8
+    contains
 
-      character MTXTAA(1) * (95)
-      data MTXTAA/'DIVAG$BCall with bad values of KORD.  KORD(1)=$I, KOR&
-     &D(2)=$I, when TSPECS(1)=$F and KSTEP=$M.$E'/
-      integer, parameter :: MACT_0(*) = [MEMDA1, 0, MEEMES, 68, 24, 0, MERET]
-!
-! ****************** START OF EXECUTABLE CODE **************
-!
-      ! message action templates (set on each call: no saved state)
-      MACT = MACT_0
-      IFLAG = 1
-      IG = KORD(2)
-      if ((IG /= 0) .and. (IG /= 1)) go to 500
-      if (me%igflg == 3) go to 80
-      if (me%igflg > 3) go to 70
-   10 if (me%igflg == 1) go to 210
-      if (me%igflg > 1) go to 60
-!
-! ******************** INITIAL POINT ***********************
-!
-   20 if (me%igflg == -3) then
-         me%igflg = 5
-         return
-      end if
-      me%igtype(IG + 1) = 0
-      if ((me%iop(5+IG + 1) <= 0) .or. (IG + me%igflg == -1)) go to 30
-      me%igflg = IG - 2
-      go to 40
-   30 me%igflg = 5
-   40 me%ng = me%iop(5+2 - IG)
-      do 50 I = 1, me%ng
-   50    GT(I) = GNEW(I)
-      go to 480
-!
-!     **** USER HAS BEEN TOLD THAT A GSTOP WAS FOUND
-!          TEST IF CALLED FROM OUTPUT WHEN CALL SHOULD
-!          BE FROM DERIVS
-   60 if ((me%igtype(1) == 0) .and. (IG /= 0)) go to 420
-!     **** PROTECT AGAINST NOISEY G NEAR THE ZERO
-      if (GNEW(me%ings) == 0.0_wp) GNEW(me%ings) = GT(me%ings)
-!
-! ****** TEST FOR CHANGE IN THE SIGN OF A G ****************
-!
-   70 me%ng = me%iop(5+2 - IG)
-      me%ings = 0
-   80 me%ings = me%ings + 1
-      if (me%ings > me%ng) then
-         if (me%igflg < 4) go to 400
-         if (me%igflg == 4) go to 380
-         go to 480
-      end if
-      if (GNEW(me%ings) == 0) go to 100
-      if (GNEW(me%ings) > 0) go to 110
-   90 if (GT(me%ings) <= 0) go to 120
-      go to 130
-  100 if (GT(me%ings) == 0) go to 80
-      go to 130
-  110 if (GT(me%ings) < 0) go to 130
-  120 GT(me%ings) = GNEW(me%ings)
-      go to 80
-!
-! ********* A SIGN CHANGE HAS BEEN FOUND *******************
-!
-  130 NSTOP = me%ings
-      if (IG == 0) NSTOP = -me%ings
-      if (me%igflg /= 5) go to 200
-!     **** USUAL CASE -- TEST IF OUTPUT POINT PRECEDES THE
-!          SIGN CHANGE, OR IF PREDICTING, CORRECTING, OR
-!          NOT THROUGH THE FIRST STEP.
-!     **** TEST IF AN INTERPOLATED G WAS WHAT CHANGED SIGN
-      if (IG /= 0) go to 180
-!     **** BACK UP DIFFERENCES AND OTHER STUFF TO BEGINNING
-!          OF THE STEP
-      call DIVABU(me, F, KORD)
-!     **** TEST IF CORRECTING
-      if (me%kord1i == 2) go to 170
-!     **** TEST IF THROUGH THE FIRST STEP
-      if (me%lsc < 4) go to 180
-!     **** IF FIRST DERIVATIVE EVALUATION OF THE FIRST
-!          STEP, FIND THE GSTOP, AND USE IT TO GET A NEW
-!          INITIAL STEPSIZE
-      if (me%lsc == 7) go to 200
-!     **** SET NEW STEPSIZE AFTER SIGN CHANGE WHEN STARTING
-  160 me%g(1,1) = TSPECS(1) - me%tn
-!     **** SET KEXIT TO TRY NEW STEPSIZE
-  170 me%iop(17) = 1
-      TSPECS(1) = me%tn
-      go to 460
-!     **** SET KEXIT FOR USUAL CASE
-  180 me%iop(17) = IG + 2
-!     **** TEST IF SIGN CHANGE IN G PRECEDES NEXT OUTPUT PT.
-      if (me%g(1,1) * (TSPECS(1) - me%tmarka(1)) <= 0) go to 200
-!     **** SET UP TO EVALUATE G AT OUTPUT POINT
-  190 me%igflg = 4
-      TSPECS(1) = me%tmarka(1)
-      NSTOP = 0
-      go to 240
-!
-! ***************** FIND THE ZERO OF G *********************
-!
-!     **** INITIALIZE ZERO FINDER
-  200 me%told = me%tg(2 - IG)
-      me%gold = GT(me%ings)
-      me%tsave = TSPECS(1)
-      me%itolep = me%igflg
-      me%igflg = 1
-      me%iy = 0
-      go to 220
-!     **** TEST IF ZERO ALREADY FOUND
-  210 if (me%iy < 1) go to 350
-      if (me%iy > 1) go to 310
-  220 continue
-      call DZERO(me%zs, TSPECS(1), GNEW(me%ings), me%told, me%gold, me%iy, me%tolg)
-!     **** TEST FOR CONVERGENCE
-      if (me%iy /= 1) go to 260
-!     **** INTERPOLATE NEW Y, AND GO COMPUTE G AGAIN
-  240 call DIVAIN(me, TSPECS(1), Y, F, KORD)
-      IFLAG = 4
-      me%kord2i = IG - 3
-      return
-!     **** CONVERGENCE -- CHOOSE TOLD TO GIVE A CHANGE
-!          IN SIGN
-  260 if (GNEW(me%ings) == 0.0_wp) go to 290
-      if (TSPECS(1) == me%told) go to 300
-      if (TSPECS(1) > me%told) go to 280
-  270 if (me%g(1,1) < 0) go to 290
-      go to 300
-  280 if (me%g(1,1) <= 0) go to 300
-  290 me%told = TSPECS(1)
-!     **** CHECK IF SIGN CHANGE DUE TO NOISE
-  300 TSPECS(1) = me%told + me%xi(1)
-      go to 240
-  310 TSPECS(1) = me%told
-      if (GNEW(me%ings) == 0) go to 340
-      if (GNEW(me%ings) > 0) go to 330
-  320 if (GT(me%ings) < 0) go to 340
-      go to 360
-  330 if (GT(me%ings) <= 0) go to 360
-!     **** ZERO WAS EVIDENTLY DUE TO NOISE
-  340 TSPECS(1) = me%tsave
-      me%iy = 0
-      go to 370
-  350 me%igflg = me%itolep
-!     SET KORD2I TO INITIAL VALUE TO AVOID LOOP
-      me%kord2i = IG
-      go to 80
-!     **** SAVE INFORMATION ABOUT THE STOP
-  360 me%igflg = 3
-      me%tgstop(2 - IG) = TSPECS(1)
-      me%igtype(2 - IG) = me%iy + 3
-      me%igstop(2 - IG) = NSTOP
-  370 NSTOP = 0
-      go to 240
-!
-! ************** AFTER SEARCH FOR A SIGN CHANGE ************
-!
-!     **** NO SIGN CHANGE AT A T OUTPUT POINT
-!     TEST IF CALLED FROM OUTPUT
-  380 if (IG /= 0) go to 390
-!     SET UP FOR CALL TO OUTPUT
-      me%kord1i = 7
-      me%kord2i = -2
-      IFLAG = 3
-      go to 480
-!     **** ADJUST KEXIT AND SET UP TO GIVE OUTPUT
-  390 me%iop(17) = me%iop(17) + 2
-      me%kord1i = min(me%kmark, 5)
-      KORD(3) = me%kmark
-      KORD(1) = me%kord1i
-      me%igflg = 5
-      IFLAG = 2
-      go to 470
-!     **** TEST IF USER HAS BEEN TOLD OF GSTOP
-  400 if (me%igflg == 2) go to 450
-!     **** A GSTOP HAS BEEN FOUND
-!     TEST IF STARTING
-      if (me%lsc == 7) go to 160
-      IFLAG = me%igtype(2 - IG)
-      NSTOP = me%igstop(2 - IG)
-      me%ings = abs(NSTOP)
-      ! IGSTOP is not cleared when IGTYPE is reset, so it may still hold the
-      ! index of an earlier G-stop.  Ignore it if no G-stop of this type is
-      ! pending, else GT for that G is flipped and a spurious G-stop is
-      ! reported later.  (Bug in original MATH77 code.)
-      if (me%igtype(2 - IG) == 0) me%ings = 0
-      if (me%ings == 0) then
-         ! Only an extrapolating G-stop was found.  Set IGFLG as is done
-         ! below, otherwise the next call (from DIVAF) re-reports the same
-         ! G-stop forever.  (Bug in original MATH77 code.)
-         if (IG /= 0) me%igflg = 2
-         go to 410
-      end if
-      GT(me%ings) = -GT(me%ings)
-      if (IG == 0) go to 430
-      me%igflg = 2
-!     If interpolated GSTOP was found set to check again in case of
-!     multiple stops at exactly the same point.
-      if (me%igtype(1) /= 0) go to 440
-!     **** TELL USER OF AN EXTRAPOLATED GSTOP
-  410 IFLAG = me%igtype(2)
-      NSTOP = me%igstop(2)
-      me%ings = abs(NSTOP)
-!     **** SET SO DERIVS IS CALLED WITH KORD(1) = KPRED
-  420 me%kord1i = me%kpred
-      me%kord2i = -3
-      return
-!     **** AN EXTRAPOLATED GSTOP WAS FOUND, SET UP TO CHECK
-!          INTERPOLATED STOPS (IF ANY)
-  430 me%ng = me%iop(5+1)
-      me%ings = 0
-      IFLAG = 3
-      NSTOP = me%igstop(2)
-!     **** SET SO OUTPUT IS CALLED WITH KORD(1) = 7
-  440 me%kord1i = 7
-      me%kord2i = -2
-      go to 490
-!     **** CHECK THAT AN EXTRAPOLATED G-STOP IS NOT MISSED
-  450 if ((IG == 0) .or. (me%igtype(2) == 0)) go to 460
-!     SET TO CHECK FOR INTERPOLATED G-S.
-      me%tg(1) = TSPECS(1)
-      me%igtype(1) = 0
-      TSPECS(1) = me%tgstop(2)
-      me%ings = 0
-      me%igflg = 3
-      go to 240
-!     **** SET SO INTEGRATOR GOES TO PLACE DIRECTED BY KEXIT
-  460 NSTOP = 0
-      me%igflg = 5
-      IFLAG = 3
-  470 me%kord2i = -7
-!     **** STORE INFO. ON LAST G COMPUTED
-  480 me%igtype(2 - IG) = 0
-  490 me%tg(2 - IG) = TSPECS(1)
-      return
-!
-! ********************** ERROR PROCESSING ******************
-!
-  500 MACT(2) = me%kstep
-      call DMESS(MACT, MTXTAA, KORD, TSPECS)
-      IFLAG = 8
-      me%iop(17) = 6
-      go to 470
+        subroutine scan_all()
+            !! test all the G's for a change in sign
+            me%ng = me%iop(5 + 2 - ig)
+            me%ings = 0
+            call scan()
+        end subroutine scan_all
+
+        subroutine scan()
+            !! test for a change in the sign of a G, starting after `me%ings`
+            do
+                me%ings = me%ings + 1
+                if (me%ings > me%ng) then
+                    ! no (more) sign changes
+                    if (me%igflg < 4) then
+                        call after_search()
+                    else if (me%igflg == 4) then
+                        call no_change_at_output_point()
+                    else
+                        call store_last_g()
+                    end if
+                    return
+                end if
+                if (gnew(me%ings) == 0) then
+                    if (gt(me%ings) == 0) cycle
+                else if (gnew(me%ings) > 0) then
+                    if (.not. (gt(me%ings) < 0)) then
+                        gt(me%ings) = gnew(me%ings)
+                        cycle
+                    end if
+                else
+                    if (gt(me%ings) <= 0) then
+                        gt(me%ings) = gnew(me%ings)
+                        cycle
+                    end if
+                end if
+                call sign_change()
+                return
+            end do
+        end subroutine scan
+
+        subroutine sign_change()
+            !! a sign change has been found
+            nstop = me%ings
+            if (ig == 0) nstop = -me%ings
+            if (me%igflg /= 5) then
+                call start_zero_search()
+            else if (ig /= 0) then
+                ! an interpolated G changed sign
+                call check_output_point()
+            else
+                ! back up differences and other stuff to the beginning of the step
+                call divabu(me, f, kord)
+                if (me%kord1i == 2) then
+                    ! correcting
+                    call retry_step()
+                else if (me%lsc < 4) then
+                    ! through the first step
+                    call check_output_point()
+                else if (me%lsc == 7) then
+                    ! first derivative evaluation of the first step: find the
+                    ! G-Stop, and use it to get a new initial stepsize
+                    call start_zero_search()
+                else
+                    call new_stepsize()
+                end if
+            end if
+        end subroutine sign_change
+
+        subroutine new_stepsize()
+            !! set a new stepsize after a sign change when starting
+            me%g(1,1) = tspecs(1) - me%tn
+            call retry_step()
+        end subroutine new_stepsize
+
+        subroutine retry_step()
+            !! set kexit to try the new stepsize
+            me%iop(17) = 1
+            tspecs(1) = me%tn
+            call to_kexit()
+        end subroutine retry_step
+
+        subroutine check_output_point()
+            !! usual case: test if the sign change in G precedes the next output point
+            me%iop(17) = ig + 2
+            if (me%g(1,1) * (tspecs(1) - me%tmarka(1)) <= 0) then
+                call start_zero_search()
+            else
+                ! set up to evaluate G at the output point
+                me%igflg = 4
+                tspecs(1) = me%tmarka(1)
+                nstop = 0
+                call interpolate()
+            end if
+        end subroutine check_output_point
+
+        subroutine start_zero_search()
+            !! initialize the zero finder
+            me%told = me%tg(2 - ig)
+            me%gold = gt(me%ings)
+            me%tsave = tspecs(1)
+            me%itolep = me%igflg
+            me%igflg = 1
+            me%iy = 0
+            call zero_step()
+        end subroutine start_zero_search
+
+        subroutine continue_search()
+            !! test if the zero has already been found
+            if (me%iy < 1) then
+                me%igflg = me%itolep
+                ! set kord2i to initial value to avoid a loop
+                me%kord2i = ig
+                call scan()
+            else if (me%iy > 1) then
+                call zero_found()
+            else
+                call zero_step()
+            end if
+        end subroutine continue_search
+
+        subroutine zero_step()
+            !! one step of the zero finder
+            call dzero(me%zs, tspecs(1), gnew(me%ings), me%told, me%gold, me%iy, me%tolg)
+            if (me%iy /= 1) then
+                ! convergence -- choose told to give a change in sign
+                if (gnew(me%ings) == 0.0_wp) then
+                    me%told = tspecs(1)
+                else if (tspecs(1) == me%told) then
+                else if (tspecs(1) > me%told) then
+                    if (.not. (me%g(1,1) <= 0)) me%told = tspecs(1)
+                else
+                    if (me%g(1,1) < 0) me%told = tspecs(1)
+                end if
+                ! check if the sign change is due to noise
+                tspecs(1) = me%told + me%xi(1)
+            end if
+            ! interpolate new y, and go compute G again
+            call interpolate()
+        end subroutine zero_step
+
+        subroutine zero_found()
+            !! the zero finder has converged
+            logical :: noise
+            tspecs(1) = me%told
+            if (gnew(me%ings) == 0) then
+                noise = .true.
+            else if (gnew(me%ings) > 0) then
+                noise = .not. (gt(me%ings) <= 0)
+            else
+                noise = gt(me%ings) < 0
+            end if
+            if (noise) then
+                ! zero was evidently due to noise
+                tspecs(1) = me%tsave
+                me%iy = 0
+            else
+                ! save information about the stop
+                me%igflg = 3
+                me%tgstop(2 - ig) = tspecs(1)
+                me%igtype(2 - ig) = me%iy + 3
+                me%igstop(2 - ig) = nstop
+            end if
+            nstop = 0
+            call interpolate()
+        end subroutine zero_found
+
+        subroutine no_change_at_output_point()
+            !! no sign change at a T output point
+            if (ig == 0) then
+                ! set up for call to output
+                me%kord1i = 7
+                me%kord2i = -2
+                iflag = 3
+                call store_last_g()
+            else
+                ! adjust kexit and set up to give output
+                me%iop(17) = me%iop(17) + 2
+                me%kord1i = min(me%kmark, 5)
+                kord(3) = me%kmark
+                kord(1) = me%kord1i
+                me%igflg = 5
+                iflag = 2
+                call kexit_return()
+            end if
+        end subroutine no_change_at_output_point
+
+        subroutine after_search()
+            !! after the search for a sign change: test if the user has been told of the G-Stop
+            if (me%igflg == 2) then
+                call check_extrapolated()
+                return
+            end if
+            ! a G-Stop has been found
+            if (me%lsc == 7) then
+                ! starting
+                call new_stepsize()
+                return
+            end if
+            iflag = me%igtype(2 - ig)
+            nstop = me%igstop(2 - ig)
+            me%ings = abs(nstop)
+            ! IGSTOP is not cleared when IGTYPE is reset, so it may still hold the
+            ! index of an earlier G-stop.  Ignore it if no G-stop of this type is
+            ! pending, else GT for that G is flipped and a spurious G-stop is
+            ! reported later.  (Bug in original MATH77 code.)
+            if (me%igtype(2 - ig) == 0) me%ings = 0
+            if (me%ings == 0) then
+                ! Only an extrapolating G-stop was found.  Set IGFLG as is done
+                ! below, otherwise the next call (from DIVAF) re-reports the same
+                ! G-stop forever.  (Bug in original MATH77 code.)
+                if (ig /= 0) me%igflg = 2
+                call tell_extrapolated()
+                return
+            end if
+            gt(me%ings) = -gt(me%ings)
+            if (ig == 0) then
+                ! an extrapolated G-Stop was found, set up to check
+                ! interpolated stops (if any)
+                me%ng = me%iop(5 + 1)
+                me%ings = 0
+                iflag = 3
+                nstop = me%igstop(2)
+                call call_output()
+            else
+                me%igflg = 2
+                if (me%igtype(1) /= 0) then
+                    ! an interpolated G-Stop was found: check again in case of
+                    ! multiple stops at exactly the same point
+                    call call_output()
+                else
+                    call tell_extrapolated()
+                end if
+            end if
+        end subroutine after_search
+
+        subroutine tell_extrapolated()
+            !! tell the user of an extrapolated G-Stop
+            iflag = me%igtype(2)
+            nstop = me%igstop(2)
+            me%ings = abs(nstop)
+            call call_derivs()
+        end subroutine tell_extrapolated
+
+        subroutine check_extrapolated()
+            !! check that an extrapolated G-Stop is not missed
+            if ((ig == 0) .or. (me%igtype(2) == 0)) then
+                call to_kexit()
+            else
+                ! set to check for interpolated G's
+                me%tg(1) = tspecs(1)
+                me%igtype(1) = 0
+                tspecs(1) = me%tgstop(2)
+                me%ings = 0
+                me%igflg = 3
+                call interpolate()
+            end if
+        end subroutine check_extrapolated
+
+        ! ********* the ways out *********
+
+        subroutine interpolate()
+            !! interpolate new y, and have the user compute G again
+            call divain(me, tspecs(1:2), y, f, kord)
+            iflag = 4
+            me%kord2i = ig - 3
+        end subroutine interpolate
+
+        subroutine call_derivs()
+            !! set so derivs is called with kord(1) = kpred
+            me%kord1i = me%kpred
+            me%kord2i = -3
+        end subroutine call_derivs
+
+        subroutine call_output()
+            !! set so output is called with kord(1) = 7
+            me%kord1i = 7
+            me%kord2i = -2
+            call store_tg()
+        end subroutine call_output
+
+        subroutine to_kexit()
+            !! set so the integrator goes to the place directed by kexit
+            nstop = 0
+            me%igflg = 5
+            iflag = 3
+            call kexit_return()
+        end subroutine to_kexit
+
+        subroutine kexit_return()
+            me%kord2i = -7
+            call store_last_g()
+        end subroutine kexit_return
+
+        subroutine store_last_g()
+            !! store info. on the last G computed
+            me%igtype(2 - ig) = 0
+            call store_tg()
+        end subroutine store_last_g
+
+        subroutine store_tg()
+            me%tg(2 - ig) = tspecs(1)
+        end subroutine store_tg
+
     end subroutine divag
 !*************************************************************************
 
