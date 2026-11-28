@@ -90,7 +90,7 @@ and each has a regression test in
 | 5 | `double precision` → `real(wp)`; `1.D-3`-style literals → `1.0e-3_wp`. | done |
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
 | 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
-| 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: DIVACO, DIVABU, DIVAIN, DIVAPR, DIVAHC, DIVAOP, DIVAG. | in progress |
+| 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: DIVACO, DIVABU, DIVAIN, DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO. | in progress |
 | 9 | New object-oriented user API. | planned |
 | 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
 
@@ -174,7 +174,7 @@ The original plan for this phase:
 Progress:
 
 - **Restructured, with intents on all arguments:** DIVACO, DIVABU, DIVAIN,
-  DIVAPR, DIVAHC, DIVAOP, DIVAG.
+  DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO.
   - Every GO TO is gone; the routines use `if`/`select case`, `do`
     loops, and internal procedures for shared code.
   - In DIVAG each labelled block became an internal procedure named for
@@ -204,8 +204,41 @@ Progress:
   - G-stops in the first step, just after an output point, and
     interpolating and extrapolating stops at the same `t`;
   - DIVAG called with a bad `KORD`.
+- **DIVACR.**
+  - Each equation now goes through tolerance, then error estimate and
+    noise test, then order selection (with the option 19 grouping as
+    internal procedures), then bookkeeping, then the dump check and
+    correction.
+  - The EQUIVALENCE of `TPS1..TPS4` with `TEMPA` became explicit array
+    assignments.
+  - Removed as unreachable: the `ldt = -5` instability branch (`s` is 0
+    just before the test `s + 0.125 >= 0`) and the zero and negative
+    order branches.
+- **Phase 1 regression found and fixed.** `MACT2` in DIVACR describes a
+  MESS table, and MESS keeps the table's row counter in `MACT2(2)`
+  between calls. Phase 1 had reset it on every call, so with a partial
+  table the header was printed on every step (option 10 with an
+  equation selection, or option 18 groups). It is now the per-solver
+  component `cr_mact2`. Harness scenario 55 covers this.
+- **DZERO** moved to its own module, `dzero_module`.
+  - Its public type `dzero_state` holds the state of one search, so the
+    root finder can also be used on its own.
+  - It was restructured into internal procedures.
+  - `compat/dzerotest.F90` compares it with the original F77 DZERO,
+    printing every iterate, over 97 searches. The functions include
+    simple, multiple and flat roots, a jump discontinuity, a pole, no
+    zero, a zero outside the interval, exact zeros, noise, and
+    staircase and steep functions, each with tolerances > 0, = 0 and
+    < 0. Diagnostic print and misuse are also covered.
+- **More harness scenarios (55--57):** option 10 printing selected
+  equations, and weak discontinuities flagged from DIVAO with
+  `KORD(2) = 2` and `3`.
 - **Coverage:** `COVERAGE=1 compat/run.sh` writes line coverage of
-  `diva_module`, which shows what the harness and tests exercise.
+  `diva_module` and `dzero_module`, which shows what the harness and
+  tests exercise.
+- **Note:** fpm 0.13 does not always rebuild the test programs when only
+  a module they use changes. After changing the layout of `diva_class`,
+  run `fpm clean --all` before `fpm test`.
 
 The original plan for this phase:
 

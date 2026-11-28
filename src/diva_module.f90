@@ -47,33 +47,12 @@
 
     use messages_module
     use diva_constants
+    use dzero_module, only: dzero_state, dzero
 
     implicit none
 
     private
 
-    type :: dzero_state
-        !! Variables saved between the reverse communication calls of [[dzero]].
-        private
-        real(wp) :: div = 0.0_wp
-        real(wp) :: fl = 0.0_wp
-        real(wp) :: flmfb = 0.0_wp
-        real(wp) :: fo = 0.0_wp
-        integer  :: knkp(2) = 0
-        integer  :: ks = 0
-        integer  :: ktyp = 0
-        integer  :: lmode = 2
-        integer  :: lnlp(2) = 0
-        integer  :: mact(5) = [52, 0, 0, 0, 51] !! [MEEMES, 0, 0, 0, MERET]
-        integer  :: np = 0
-        real(wp) :: rnd = 0.0_wp
-        real(wp) :: small = 0.0_wp
-        real(wp) :: xl = 0.0_wp
-        real(wp) :: xlmxb = 0.0_wp
-        real(wp) :: xo = 0.0_wp
-        real(wp) :: xx = 0.0_wp
-        real(wp) :: xxmxol = 0.0_wp
-    end type dzero_state
 
     type, public :: diva_class
         !! The DIVA integrator.  All of the state of an integration is in
@@ -409,6 +388,12 @@
         ! saved in DIVACR
         integer  :: koutko = 0 !! Used in DIVACR to track where output is wanted.
         integer  :: lkqmax = 0 !! Max integration order on last step (DIVACR).
+
+        integer  :: cr_mact2(12) = [55, 1, 0, 14, 0400201, 0300202, 0801503, &
+                                    1507501, 1103504, 0901501, 1002501, 1205501] !! DIVACR
+                                    !! message actions for the table of diagnostic output
+                                    !! (option 10).  `cr_mact2(2)` is the current row of
+                                    !! the table, kept between calls.
 
         ! saved in DIVAHC
         real(wp) :: hc_gg(maxord - 1 + 1/maxord) = 0.0_wp !! Array of length = max. differential
@@ -2883,583 +2868,596 @@
 !  * 1988-08-25 DIVACR Krogh   Fix bug in relative error test.
 !  * 1988-01-15 DIVACR Krogh   Initial code.
 
-    recursive subroutine DIVACR(me, Y, F, KORD, TOL, LGROUP)
+    recursive subroutine divacr(me, y, f, kord, tol, lgroup)
 
-      class(diva_class), intent(inout) :: me
+    class(diva_class), intent(inout) :: me
+    real(wp), intent(inout) :: y(*) !! vector of predicted values on entry, and of corrected
+                                    !! values when the return is made.
+    real(wp), intent(inout) :: f(*) !! derivatives and difference tables
+    integer, intent(inout) :: kord(*) !! `kord(4:nte+3)` are the integration orders
+    real(wp), intent(inout) :: tol(*) !! vector containing error tolerances (and possibly
+                                      !! relative error factors, which are updated).
+    integer, intent(in) :: lgroup(*)  !! vector indicating how error tolerances are to be grouped
+                                      !! (and possibly how integration orders are to be grouped).
 
-      integer :: lgroup(*) !! vector indicating how error tolerances are to be grouped
-                           !! (and possibly how integration orders are to be grouped).
-      integer :: kord(*)
-      real(wp) :: y(*) !! vector of predicted values on entry, and of corrected
-                               !! values when the return is made.
-      real(wp) :: tol(*) !! vector containing error tolerances (and possibly relative
-                                 !! error factors).
-      real(wp) :: f(*)
+    integer :: l, i, kql, kqn, kqd, jlgrep, j, k, ilgror, itolor, jlgror, iord, &
+               kqlord, ll, next
+    real(wp) :: tpp, e, ei, eps, ercoef, rnd, rnoise, s
+    real(wp) :: tp2, tps1, tps2, tps3, tps4, tps5, tps6, tps7
+    real(wp) :: tempao(4)
+    logical :: print_eq
 
-!    KD = VECTOR GIVING ORDERS OF THE DIFFERENTIAL EQUATIONS
-!         (IF EQUATIONS HAVE DIFFERENT ORDERS).
-!    KQ = VECTOR OF INTEGRATION ORDERS.
+    ! what to do after the order selection
+    integer, parameter :: order_increased = 1 !! order increased (3250)
+    integer, parameter :: order_changed   = 2 !! order changed (3260)
+    integer, parameter :: order_same      = 3 !! order not changed (3270)
+    integer, parameter :: in_group        = 4 !! not the last equation in an order group (3290)
 
-      integer L, I, KQL, KQN, KQD, JLGREP, J, K, ILGROR, ITOLOR, JLGROR, IORD, KQLORD, LL
+    real(wp), parameter :: cm8 = -8.0_wp
+    real(wp), parameter :: cm2 = -2.0_wp
+    real(wp), parameter :: cmp5 = -0.5_wp
+    real(wp), parameter :: c0 = 0.0_wp
+    real(wp), parameter :: cq3125 = 0.03125_wp
+    real(wp), parameter :: cp1 = 0.1_wp
+    real(wp), parameter :: cp125 = 0.125_wp
+    real(wp), parameter :: cp25 = 0.25_wp
+    real(wp), parameter :: cp5 = 0.5_wp
+    real(wp), parameter :: cp8 = 0.8_wp
+    real(wp), parameter :: c1 = 1.0_wp
+    real(wp), parameter :: c1p4 = 1.4_wp
+    real(wp), parameter :: c2 = 2.0_wp
+    real(wp), parameter :: c4 = 4.0_wp
+    real(wp), parameter :: c10 = 10.0_wp
+    real(wp), parameter :: c20 = 20.0_wp
+    real(wp), parameter :: c40 = 40.0_wp
+    real(wp), parameter :: c1000 = 1000.0_wp
+    real(wp), parameter :: ref(4) = [c1, 0.9375_wp, 0.75_wp, cp5]
+    real(wp), parameter :: eibnd(kdim-1) = [0.1_wp, 0.1_wp, 0.14_wp, 0.19_wp, 0.26_wp, &
+                                            0.36_wp, 0.50_wp, 0.69_wp, 0.94_wp, &
+                                            (c1, j = 10, kdim-1)]
 
-      real(wp), parameter :: CM8 = -8.0_wp
-      real(wp), parameter :: CM2 = -2.0_wp
-      real(wp), parameter :: CMP5 = -0.5_wp
-      real(wp), parameter :: C0 = 0.0_wp
-      real(wp), parameter :: CQ3125 = 0.03125_wp
-      real(wp), parameter :: CP1 = 0.1_wp
-      real(wp), parameter :: CP125 = 0.125_wp
-      real(wp), parameter :: CP25 = 0.25_wp
-      real(wp), parameter :: CP5 = 0.5_wp
-      real(wp), parameter :: CP75 = 0.75_wp
-      real(wp), parameter :: CP8 = 0.8_wp
-      real(wp), parameter :: CP9375 = 0.9375_wp
-      real(wp), parameter :: C1 = 1.0_wp
-      real(wp), parameter :: C1P4 = 1.4_wp
-      real(wp), parameter :: C2 = 2.0_wp
-      real(wp), parameter :: C4 = 4.0_wp
-      real(wp), parameter :: C10 = 10.0_wp
-      real(wp), parameter :: C20 = 20.0_wp
-      real(wp), parameter :: C40 = 40.0_wp
-      real(wp), parameter :: C1000 = 1000.0_wp
+    ! for the diagnostic output (option 10)
+    integer, parameter :: meret  = 51
+    integer, parameter :: metext = 53
+    integer, parameter :: ltxtaa = 1
+    integer, parameter :: ltxtab = 1
+    character(len=104), parameter :: mtxtaa(1) = [ &
+        'KSTEP=$(I6) T=$(E15.8) H=$(E12.5) LSC=$(I3) EIMIN=$(E8.2) EAVE=$G KSC=$(I2) SIGMA($J)=$G RQ=$(E11.5)$G$E']
+    character(len=88), parameter :: mtxtab(1) = [ &
+        'I$HKQ$HLI$HE$HEI$HEPS$HF$H$H$H$HHIGH ORDER PREDICTED DIFFERENCES$HRNOISE$HSTIFF$HBETA$E']
+    integer, parameter :: mact1(2) = [metext, meret]
 
-      real(wp) TPP, E, EI, EPS, ERCOEF, RND, RNOISE, S !HH
-      real(wp) TP2, TPS1, TPS2, TPS3, TPS4, TPS5, TPS6, TPS7
-      real(wp) REF(4)
-      real(wp) EIBND(KDIM-1)
-!++  Code for INTEGO is active
-      real(wp) TEMPA(4), TEMPAO(4)
-!++  End
-      equivalence (TPS1,TEMPA(1)), (TPS2,TEMPA(2)), (TPS3,TEMPA(3)),    &
-     &   (TPS4, TEMPA(4))
-    !  equivalence (G(1, 1), HH)
-      integer MACT1(2), MACT2(12)
+    l = me%ndtf - 1
+    if (me%ics /= 1) l = l + (me%ics - 1) * me%numdt
+    do i = me%ics, me%icf
+        if (me%nkdko /= 0) me%kordi = kord(me%nkdko + i - 1)
+        me%iy = me%iy + abs(me%kordi)
+        kql = kord(i + 3)
+        kqn = abs(kql)
+        kqd = max(2, kqn)
 
-      ! Parameters for Interface to MESS and DMESS
-      integer, parameter :: MERET  =51
-      integer, parameter :: METEXT =53
-      integer, parameter :: METABL =55
-
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA KSTEP=$(I6) T=$(E15.8) H=$(E12.5) LSC=$(I3) $C
-!   EIMIN=$(E8.2) EAVE=$G KSC=$(I2) SIGMA($J)=$G $C
-!   RQ=$(E11.5)$G$E
-!   $
-!AB I$HKQ$HLI$HE$HEI$HEPS$HF$H$H$H$H
-!   HIGH ORDER PREDICTED DIFFERENCES$HRNOISE$HSTIFF$HBETA$E
-      integer, parameter :: LTXTAA = 1
-      integer, parameter :: LTXTAB = 1
-
-      character MTXTAA(1) * (104)
-      character MTXTAB(1) * (88)
-      data MTXTAA/'KSTEP=$(I6) T=$(E15.8) H=$(E12.5) LSC=$(I3) EIMIN=$(E&
-     &8.2) EAVE=$G KSC=$(I2) SIGMA($J)=$G RQ=$(E11.5)$G$E'/
-      data MTXTAB/'I$HKQ$HLI$HE$HEI$HEPS$HF$H$H$H$HHIGH ORDER PREDICTED$&
-     & DIFFERENCES$HRNOISE$HSTIFF$HBETA$E'/
-!
-      data MACT1 / METEXT, MERET /
-! (rr=repeat, t=3/5 for I/E format)  wwddtrr  wwddtrr  wwddtrr
-      integer, parameter :: MACT2_0(*) = [METABL, 1, 0, 14, 0400201, 0300202, 0801503, &
-          1507501, 1103504, 0901501, 1002501, 1205501]
-!         wwddtrr  wwddtrr  wwddtrr  wwddtrr  wwddtrr
-!          End of stuff for interface to message processor
-!
-      data REF(1), REF(2), REF(3), REF(4) / C1, CP9375, CP75, CP5 /
-!++ Save data by elements if ~.C.
-!++ Of next 20 lines, only the first KDIM-1 are active
-      data EIBND(1) / 0.1_wp /
-      data EIBND(2) / 0.1_wp /
-      data EIBND(3) / 0.14_wp /
-      data EIBND(4) / 0.19_wp /
-      data EIBND(5) / 0.26_wp /
-      data EIBND(6) / 0.36_wp /
-      data EIBND(7) / 0.50_wp /
-      data EIBND(8) / 0.69_wp /
-      data EIBND(9) / 0.94_wp /
-      data EIBND(10) / C1 /
-      data EIBND(11) / C1 /
-      data EIBND(12) / C1 /
-      data EIBND(13) / C1 /
-      data EIBND(14) / C1 /
-      data EIBND(15) / C1 /
-      data EIBND(16) / C1 /
-      data EIBND(17) / C1 /
-      data EIBND(18) / C1 /
-      data EIBND(19) / C1 /
-!     data EIBND(20) / C1 /
-!
-! ********
-! START OF CODE
-! ********
-      ! message action templates (set on each call: no saved state)
-      MACT2 = MACT2_0
-      L = me%ndtf - 1
-      if (me%ics /= 1) L = L + (me%ics - 1) * me%numdt
-      do 3340 I = me%ics, me%icf
-         if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + I - 1)
-         me%iy = me%iy + abs(me%kordi)
-         KQL = KORD(I + 3)
-         KQN = abs(KQL)
-         KQD = max(2, KQN)
-! ********
-! OBTAIN ERROR TOLERANCE SPECIFIED BY THE USER
-! ********
-         if (I <= me%ilgrep) then
-            if (KQL < 0) go to 2600
-            if (KQL == 0) go to 3310
-            go to 2610
-         end if
-         me%itolep = abs(me%itolep) + 1
-         EPS = TOL(me%itolep)
-         me%ilgrep = LGROUP(me%itolep)
-!   TEST IF SIMPLE ABSOLUTE ERROR TEST IS BEING USED
-         if (me%ilgrep > 0) go to 2580
-         JLGREP = me%ilgrep
-!     GET OLD RELATIVE ERROR FACTOR
-         TPS6 = TOL(me%itolep + 1)
-         me%ilgrep = LGROUP(me%itolep + 1)
-         me%itolep = -me%itolep - 1
-!
-         if (JLGREP + 1 < 0) go to 2540
-         if (JLGREP + 1 == 0) go to 2570
-!   NO CHECK ON THE ERROR ESTIMATE IS TO BE MADE
-    2510 if (EPS + C1 == 0) go to 2590
-!   ERROR TOLERANCE IS SPECIFIED IMPROPERLY
- 2520    me%kemax = I
-         me%neptol = me%itolep
-         me%linc = -3
-         me%erep = -abs(me%erep)
-         return
-!   COMPUTE NEW RELATIVE ERROR FACTOR
- 2540    continue
-         TPS1 = C0
-         do 2550 J = I, me%ilgrep
-            TPS1 = TPS1 + abs(F(J))
- 2550       continue
-         TPS1 = abs(me%g(1,1)) * TPS1 / dble(me%ilgrep - I + 1)
-         if (me%lsc <= 2) go to 2560
-!     ON FIRST 3 STEPS INCREASE TPS6 WHEN COMPUTING REL. ERROR FACTOR
-         TPS6 = max(C4 * TPS1, TPS6)
-!     ON 1-ST TIME THROUGH THE FIRST STEP, REL. ERR. FAC. IS NOT STORED
-         if (me%lsc == 7) go to 2570
- 2560    continue
-         TPS6 = max(TPS1, TPS6)
-!   STORE NEW RELATIVE ERROR FACTOR
-         TOL(-me%itolep) = TPS6 * REF(-JLGREP - 1)
-!   COMPUTE ABSOLUTE ERROR TOLERANCE
- 2570    EPS = EPS * TPS6
- 2580    if (EPS <= C0) go to 2520
-    2590 if (KQL == 0) go to 3330
-         if (KQL > 0) go to 2610
-! END OF OBTAINING ERROR TOLERANCE
-! ********
-! OBTAIN INFORMATION USED FOR ERROR ESTIMATION, ORDER SELECTION, ETC.
-! ********
-! EQUATION IS STIFF
- 2600    continue
-!
-! EQUATION IS NOT STIFF
- 2610    TPP = F(I) - F(L + 1)
-         TPS3 = TPP
-         TPS4 = TPP - F(L + KQD + 1)
-         TPS2 = TPP + F(L + KQD)
-         TPS1 = TPP + F(L + KQD - 1)
-         E = abs(TPS3) + abs(TPS4)
-         RND = E
-         EI = E + abs(TPS2)
-         ERCOEF = abs(me%gs(KQN + 1)) / EPS
-         if (KQL >= 4) go to 2710
-!   TEST IF STARTING OR IF INTEGRATION ORDER IS ONE
-         if (me%lsc <= 2) then
-            if (KQL < 2) go to 2660
-            go to 2710
-         end if
-! ********
-! LOGIC ASSOCIATED WITH STARTING THE INTEGRATION
-! ********
-         TPS4 = C0
-         if (me%lsc < 4) go to 2650
-         if (me%lsc == 4) go to 2640
-! FIRST STEP
- 2620    E = E * CQ3125
-         TPS3 = C0
-         F(L + 4) = C0
-         S = C0
-!   TEST IF FIRST TIME THROUGH THE FIRST STEP
-         if (me%lsc == 7) go to 2690
-!   COMPUTE S=ESTIMATE OF H * EIGENVALUE OF JACOBIAN = 2*(F(A)-F(B))/
-!   (F(B)-F(C)) WHERE F(A)=CURRENT F(I), AND F(B) AND F(C) PRECEDING
-!   VALUES OR ESTIMATES OF F(I)
-         TPP = F(I) - F(L + 5)
-         TPS4 = TPP
-         E = C2 * abs(TPS4)
-         if (S /= C0) S = (TPS4 + TPS4) / S
-         if (S + CP125 >= 0) go to 2700
-!     SET LDT=-5  TO INDICATE POSSIBLE PROBLEMS DUE TO INSTABILITY
- 2630    me%ldt = -5
-         go to 2690
-!   ADJUST CORRECTION MADE ON SECOND STEP
- 2640    TPP = CP8 * TPP
-!   ADJUST ESTIMATED ERRORS ON SECOND AND THIRD STEPS
- 2650    E = abs(TPS3)
-         RND = C4 * E
-         go to 2710
-! END OF SPECIAL LOGIC FOR STARTING
-! ********
-! INTEGRATION ORDER =1 IS TREATED AS A SPECIAL CASE
-! ********
- 2660    TPP = TPP + F(L + 2)
-         if (me%beta(2) >= C1P4) EI = EI * C1000
-!   ESTIMATE NEW VALUE FOR S
-         S = F(L + 4)
-         if (S == C0) go to 2680
-         S = max(CM8, C2 * me%beta(2) * (TPS1 - TPS2 - F(L + 5)) / S)
-         if (S >= CMP5) go to 2670
-!   MODIFY TPP (TO GET BETTER STABILITY CHARACTERISTICS)
-         TPP = TPP * max(CP25, (CM2 - C2 * S) / (S * S))
- 2670    TPS4 = TPS4 * abs(S)
- 2680    E = CP25 * (E + abs(TPS4))
-         EI = EI + abs(TPS4 * S)
-!     STORE INFORMATION REQUIRED TO ESTIMATE S ON NEXT STEP
- 2690    F(L + 4) = TPP
- 2700    F(L + 5) = F(I)
-! END OF SPECIAL CODE FOR INTEGRATION ORDER =1
-! ********
-! CODE FOR NOISE TEST AND GETTING ERROR ESTIMATE
-! ********
- 2710    E = E * ERCOEF
-         RNOISE = C0
-         if (EPS < C0) go to 2810
-         TPS5 = abs(F(L + 2)) + abs(F(I))
-         if (TPS5 == C0) go to 2760
- 2720    RNOISE = RND / TPS5
-         if (RNOISE > me%rbq(KQD)) then
-            if (RNOISE < C1) go to 2760
-            go to 2750
-         end if
-!   NOISE IS APPARENTLY SLOWING CONVERGENCE OF THE DIFFERENCES
-!     REDUCE EI
-         EI = RND
-         TPS5 = abs(EEPS2 * Y(me%iy - 1)) / EPS
-         if (TPS5 < abs(E)) then
-            if (me%lsc <= 0) go to 2730
-            go to 2760
-         end if
-         E = TPS5
-         RNOISE = C0
- 2730    E = -abs(E)
-         if (me%eimin > CP1) EI = (C10 * me%eimin) * EI
-!     COMPUTE REDUCTION TO BE MADE IN EI
-         if (RNOISE > (C20 * me%rbq(KQD))) go to 2760
-         K = -6 - me%lsc
- 2740    if (K <= 0) go to 2760
-!     REDUCE EI WHEN NOISE APPARENTLY LIMITS PRECISION
-         K = K - 1
-         EI = CP5 * EI
-         if (EI > me%eimin) go to 2740
-         go to 2760
- 2750    TPS4 = 1.1_wp * RND
-         TPS3 = RND
- 2760    continue
-!   TEST FOR STIFFNESS GOES HERE WHEN IMPLEMENTED
-! *       INGREDIENTS OF TEST MAY INCLUDE --
-! *       RNOISE, WHETHER (ABS(TPS4)>ABS(TPS3)),
-! *       WHETHER EMAX IS INCREASING, RESULT OF TEST ON
-! *       PREVIOUS STEPS, ETC.
-!
-! ********
-! COMPUTE ERROR ESTIMATES AND INFORMATION FOR SELECTING THE STEPSIZE
-! ********
-         if (E >= abs(me%emax)) go to 2770
-         if (-E <= abs(me%emax)) go to 2780
-         me%snoise = RNOISE
-         me%dnoise = RND
-         me%noiseq = KQD
-!   STORE PARAMETERS ASSOCIATED WITH LARGEST VALUE OF E
- 2770    me%emax = E
-         me%kemax = I
-         me%neptol = me%itolep
-!   DETERMINE HOW MUCH STEPSIZE CAN BE INCREASED
- 2780    EI = EI * ERCOEF * me%sigma(KQD)
-         me%eimax = max(me%eimax, EI)
-         if (me%linc <= 0) go to 2810
-         K = 0
- 2790    if (EI >= min(me%eimin, EIBND(KQN))) go to 2800
-         K = K + 1
-         if (K == me%linc) go to 2810
-         EI = EI * me%sigma(KQD)
-         go to 2790
- 2800    me%linc = K
-! END OF COMPUTING ERROR ESTIMATES
- 2810    continue
-!++  Code for INTEGO | ERRSTO is active
-         if (me%iop(19) == 0) go to 3090
-!.********
-!.EQUATIONS ARE GROUPED TO USE SAME INTEGRATION METHOD (OPTIONAL)
-!.********
-!++  Code for INTEGO is active
-         if (I > 1) then
-            if (I <= ILGROR) go to 2900
-            go to 2830
-         end if
-         ITOLOR = me%iop(19)
- 2830    JLGROR = KORD(ITOLOR)
-         ITOLOR = ITOLOR + 1
-         if (JLGROR > 0) go to 2870
-         ILGROR = KORD(ITOLOR)
-         ITOLOR = ITOLOR + 1
-         if (JLGROR + 1 == 0) go to 2850
-         if (JLGROR + 1 > 0) go to 2890
-    2840 if (JLGROR < -2) then
-            if (KQD + JLGROR >= 0) go to 2880
-         end if
-!.INITIALIZE FOR ACCUMULATING VARIABLES USED IN ORDER SELECTION
- 2850    IORD = I
-         KQLORD = KQL
-         do 2860 K = 1, 4
- 2860       TEMPAO(K) = abs(TEMPA(K))
-         go to 2930
-!.ORDERS IN CURRENT GROUP CAN BE DIFFERENT
- 2870    ILGROR = JLGROR
-         go to 3090
-!.ORDER IS NOT GOING TO BE CHANGED
- 2880    JLGROR = 0
-    2890 if (KQL < 0) go to 3240
-         go to 3270
-!.TAKE ACTION FOR EQUATION WHICH IS NOT THE FIRST IN THE GROUP
-    2900 if (JLGROR == 0) go to 2890
-         if (JLGROR > 0) go to 3090
-!.ACCUMULATE VARIABLES USED IN ORDER SELECTION
- 2910    do 2920 K = 1, 4
- 2920       TEMPAO(K) = TEMPAO(K) + abs(TEMPA(K))
-!.    TEST IF THIS IS LAST EQUATION IN THE GROUP
-    2930 if (I /= ILGROR) then
-            if (KQL < 0) go to 3310
-            go to 3290
-         end if
-!.SET UP TO GO SELECT INTEGRATION ORDER
-         KQL = 0
-         do 2940 K = 1, 4
- 2940       TEMPA(K) = TEMPAO(K)
-         go to 3090
-!.INTEGRATION ORDER HAS BEEN SELECTED
-!++  Code for INTEGO | STIFF is active
- 2950    continue
-!++  Code for INTEGO is active
-         KQL = KQLORD
-         if (KQN == abs(KQL)) go to 2980
-         if (KQN > abs(KQL)) go to 3020
-!.  TEST IF ORDER CAN BE DECREASED
-    2960 if (JLGROR >= -2) then
-            if (KQL < 0) go to 3010
-            go to 3040
-         end if
-!.    INTEGRATION ORDER WAS SELECTED OUTSIDE PERMITTED RANGE
- 2970    KQN = abs(KQL)
-!.    INTEGRATION ORDER IS NOT GOING TO BE CHANGED
-    2980 if ((KQL /= 1) .or. (me%lsc > 0)) then
-            if (KQL < 0) go to 3030
-            go to 3040
-         end if
-!.    SET  4-TH ENTRY IN DIFFERENCE TABLES SO THAT STANDARD ADAMS
-!.    METHOD IS USED WHEN KQL=1
- 2990    do 3000 K = IORD, I
- 3000       F(me%ndtf + K*me%numdt - me%numdt + 3) = C0
-         go to 3270
-!.  ORDER FOR STIFF EQUATION WAS REDUCED
- 3010    continue
-!c.  TEST IF ORDER CAN BE INCREASED
-!++  Code for INTEGO is active
- 3020    if (JLGROR == -2) go to 2970
-!c.  STORE RESULTS FOR STIFF EQUATIONS
-!++  Code for INTEGO is active
- 3030    continue
-!c.  STORE RESULTS FOR EQUATIONS WHICH ARE NOT STIFF
-!++  Code for INTEGO is active
- 3040    LL = me%ndtf + me%numdt * IORD - me%numdt
-         do 3080 J = IORD, I
-            KORD(J + 3) = KQN
-            if (KQN == KQL) go to 3070
-            if (KQN > KQL) go to 3060
- 3050       F(LL + KQD - 1) = F(LL + KQD - 1) + (F(J) - F(LL))
-            go to 3080
- 3060       F(LL + KQN) = F(LL + KQD)
- 3070       F(LL + KQD) = C0
- 3080       LL = LL + me%numdt
-         if (KQN == 1) go to 2990
-         go to 3270
-!++  End
-!.********
-!.SELECT INTEGRATION ORDER
-!.********
- 3090    if (me%lsc <= 0) go to 3120
-!. SPECIAL ORDER SELECTION WHEN STARTING
-         if (me%lsc < 3) go to 3110
-         if (me%lsc == 3) go to 3210
-    3100 if (me%lsc == 5) then
-            if (S + 0.125_wp < 0) go to 3160
-            go to 3130
-         end if
-         if (me%lsc <= 6) go to 3130
-         go to 3210
- 3110    if (C40 * min(abs(TPS4), abs(TPS3)) > abs(TPS2)) then
-            if (EPS /= -C1) me%lsc = 2
-         end if
-         if (abs(TPS4) < abs(TPS3)) then
-            if (C4 * abs(TPS4) <= abs(TPS2)) go to 3130
-            go to 3210
-         end if
-!.  CHECK IF ORDER CAN BE INCREASED OR SHOULD BE DECREASED
- 3120    TPS5 = me%robnd * abs(TPS4)
-         TPS6 = me%robnd * (TPS5 + abs(TPS3))
-         TPS7 = abs(TPS1) + abs(TPS2)
-         if (TPS5 >= abs(TPS3)) go to 3140
-         if (TPS6 >= TPS7) go to 3210
- 3130    if (KQN >= me%maxkqi) go to 3210
-!.    INCREASE THE INTEGRATION ORDER
-         KQN = KQN + 1
-!++  Code for INTEGO | STIFF is active
-         if (KQL < 0) go to 3230
-         if (KQL == 0) go to 2950
-         go to 3250
-!.  CHECK IF ORDER SHOULD BE DECREASED
- 3140    if (TPS6 < TPS7) go to 3210
-         if (TPS5 < abs(TPS3 - TPS4)) go to 3210
-         if ((TPS3==TPS4) .and. (me%lsc<=0)) go to 3210
-         if (KQN < 2) go to 3210
-         if (KQN > 2) go to 3180
- 3160    KQN = 1
-!++  Code for INTEGO | STIFF is active
-         if (KQL < 0) go to 3220
-         if (KQL == 0) go to 2950
-!++  End
-!.    WHEN ORDER IS REDUCED TO 1 WITH ADAMS METHOD SET F(L+4)=0
- 3170    F(L + 4) = C0
-         go to 3260
-!.    DECREASE THE INTEGRATION ORDER
- 3180    KQN = KQN - 1
-!++  Code for INTEGO | STIFF is active
-         if (KQL < 0) go to 3220
-         if (KQL == 0) go to 2950
-!++  End
- 3200    F(L+KQD) = F(L+KQD) + TPP
-         go to 3260
-!   NO CHANGE IN INTEGRATION ORDER IS BEING MADE
- 3210    continue
-!++  Code for INTEGO is active
-         if (KQL < 0) go to 3240
-         if (KQL == 0) go to 2950
-         go to 3270
-! END OF SELECTING INTEGRATION ORDER
-! ********
-! COMPUTE MAXIMUM INTEGRATION ORDERS AND SET NEW ONES (IF ANY)
-! ********
-! EQUATION IS STIFF
-!     ORDER WAS DECREASED
-!++  Code for INTEGO | STIFF is active
- 3220    continue
-!c.    ORDER WAS INCREASED
-!++  Code for INTEGO |  STIFF  is active
- 3230    continue
-!++  Code for STIFF |  INTEGO is active
- 3240    continue
-! EQUATION IS NOT STIFF
-!     ORDER INCREASED
- 3250    F(L + KQN + 1) = -F(L + KQD + 1)
-         if (me%lsc > 0) F(L + KQN + 1) = F(L + 1) - F(I)
-!     ORDER CHANGED
- 3260    KORD(I + 3) = KQN
- 3270    me%kqmaxi = max(KQN, me%kqmaxi)
-         if (EPS > C0) me%kqmaxs = max(KQN, me%kqmaxs)
-         F(L + KQD + 1) = C0
- 3290    continue
-         if (KQN > me%kis) go to 3310
-!.********
-!.DETERMINE IF TIME TO STORE SOLUTION (OPTIONAL)
-!.********
-         if (me%kis >= 1000) then
-            TP2 = max(1.5_wp, dble(KQN) * C2 ** (1001 - me%kis)) * abs(TPS4)
- 3295       if (TP2 > abs(F(L+KQN))) then
-               if (KQN <= KQL) then
-                  KQN = KQN - 1
-                  if (KQN > 1) go to 3295
-                  KQN = 1
-               end if
+        ! ********
+        ! obtain the error tolerance specified by the user
+        ! ********
+        if (i > me%ilgrep) then
+            me%itolep = abs(me%itolep) + 1
+            eps = tol(me%itolep)
+            me%ilgrep = lgroup(me%itolep)
+            if (me%ilgrep <= 0) then
+                ! not a simple absolute error test
+                jlgrep = me%ilgrep
+                ! get old relative error factor
+                tps6 = tol(me%itolep + 1)
+                me%ilgrep = lgroup(me%itolep + 1)
+                me%itolep = -me%itolep - 1
+                if (jlgrep == 0) then
+                    ! no check on the error estimate is to be made (eps = -1)
+                    if (eps + c1 /= 0) then
+                        call bad_tolerance(); return
+                    end if
+                else
+                    if (jlgrep < -1) then
+                        ! compute new relative error factor
+                        tps1 = c0
+                        do j = i, me%ilgrep
+                            tps1 = tps1 + abs(f(j))
+                        end do
+                        tps1 = abs(me%g(1,1)) * tps1 / real(me%ilgrep - i + 1, wp)
+                        if (me%lsc > 2) then
+                            ! on first 3 steps increase tps6 when computing rel. error factor
+                            tps6 = max(c4 * tps1, tps6)
+                        end if
+                        ! on the first time through the first step, the
+                        ! relative error factor is not stored
+                        if (me%lsc /= 7) then
+                            tps6 = max(tps1, tps6)
+                            tol(-me%itolep) = tps6 * ref(-jlgrep - 1)
+                        end if
+                    end if
+                    ! compute absolute error tolerance
+                    eps = eps * tps6
+                    if (eps <= c0) then
+                        call bad_tolerance(); return
+                    end if
+                end if
+            else if (eps <= c0) then
+                call bad_tolerance(); return
             end if
-            KORD(I+3) = KQN
-            if (I == 1) me%lkqmax = 0
-            me%lkqmax = max(KQN, me%lkqmax)
-            me%kqmaxi = me%lkqmax
-            if (me%kis == 1000) then
-               if (I == me%kemax) me%emax = dble(8 + KQN**2) * abs(me%emax)
-               go to 3325
-            end if
-!++  Code for DUMP is active
-         else if ((E /= C0) .and. (EPS > C0)) then
-            if (me%iop(9) > 0) then
-               if (abs(E)*dble(me%kis-KQN+2)**(KQN+1) <= 1.0e-2_wp) go to 3310
-            end if
- 3300       me%kis = -1
-!++  End
-         end if
- 3310    continue
-! ********
-! CORRECT
-! ********
-         do 3320 K = 1, me%kordi
-!++  Code for ~{p,x} is active
-            Y(me%iy - K) = Y(me%iy - K) + me%g(KQL + 1, K) * TPP
- 3320    continue
-! END OF CORRECTING
- 3325 continue
-!++  Code for OUTPUT is active
-      if (me%iop(10) > 0) then
-         if (I == 1) then
-            me%idat(1) = me%kstep
-            me%idat(2) = me%lsc
-            me%idat(3) = me%ksc
-            me%idat(4) = me%iop(11)
-            me%fdat(1) = me%tn
-            me%fdat(2) = me%g(1,1)
-            me%fdat(3) = me%eimin
-            me%fdat(4) = me%eave
-            me%fdat(5) = me%sigma(me%iop(11))
-            me%fdat(6) = me%robnd
-            MACT2(3) = me%nte
-            call DMESS(MACT1, MTXTAA, me%idat, me%fdat)
-            me%koutko = me%noutko
-         end if
-         if (me%koutko /= 0) then
-            if (KORD(me%koutko) > 0) then
-               if (I < KORD(me%koutko)) go to 3328
-               me%koutko = me%koutko + 1
+        end if
+
+        ! ********
+        ! obtain information used for error estimation, order selection, etc.
+        ! ********
+        tpp = f(i) - f(l + 1)
+        tps3 = tpp
+        tps4 = tpp - f(l + kqd + 1)
+        tps2 = tpp + f(l + kqd)
+        tps1 = tpp + f(l + kqd - 1)
+        e = abs(tps3) + abs(tps4)
+        rnd = e
+        ei = e + abs(tps2)
+        ercoef = abs(me%gs(kqn + 1)) / eps
+        if (kql < 4) then
+            if (me%lsc <= 2) then
+                if (kql < 2) call order_one()
             else
-               if (I >= abs(KORD(me%koutko))) me%koutko = me%koutko + 1
+                ! logic associated with starting the integration
+                tps4 = c0
+                if (me%lsc < 5) then
+                    ! second and third steps
+                    if (me%lsc == 4) tpp = cp8 * tpp  ! adjust correction made on second step
+                    ! adjust estimated errors
+                    e = abs(tps3)
+                    rnd = c4 * e
+                else
+                    ! first step
+                    e = e * cq3125
+                    tps3 = c0
+                    f(l + 4) = c0
+                    s = c0
+                    if (me%lsc == 7) then
+                        ! first time through the first step
+                        f(l + 4) = tpp
+                    else
+                        tpp = f(i) - f(l + 5)
+                        tps4 = tpp
+                        e = c2 * abs(tps4)
+                    end if
+                    f(l + 5) = f(i)
+                end if
             end if
-         end if
-         me%idat(1) = I
-         me%idat(2) = KQL
-         me%idat(3) = me%linc
-         me%fdat(1) = E
-         me%fdat(2) = EI
-         me%fdat(3) = EPS
-         me%fdat(4) = F(I)
-         me%fdat(5) = TPS1
-         me%fdat(6) = TPS2
-         me%fdat(7) = TPS3
-         me%fdat(8) = TPS4
-         me%fdat(9) = RNOISE
-         me%fdat(10) = 0.0_wp
-         if (KQL == 1) me%fdat(10) = S
-         me%fdat(11) = me%beta(KQD)
-         call DMESS(MACT2, MTXTAB, me%idat, me%fdat)
- 3328    if (I == me%nte) me%iop(10) = me%iop(10) - 1
-      end if
-!++  End
- 3330    L = L + me%numdt
- 3340    continue
-      return
+        end if
+
+        ! ********
+        ! noise test and error estimate
+        ! ********
+        e = e * ercoef
+        rnoise = c0
+        if (.not. (eps < c0)) then
+            tps5 = abs(f(l + 2)) + abs(f(i))
+            if (tps5 /= c0) call noise_test()
+            ! ********
+            ! compute error estimates and information for selecting the stepsize
+            ! ********
+            if (e >= abs(me%emax)) then
+                call store_emax()
+            else if (.not. (-e <= abs(me%emax))) then
+                me%snoise = rnoise
+                me%dnoise = rnd
+                me%noiseq = kqd
+                call store_emax()
+            end if
+            ! determine how much stepsize can be increased
+            ei = ei * ercoef * me%sigma(kqd)
+            me%eimax = max(me%eimax, ei)
+            if (me%linc > 0) then
+                k = 0
+                do
+                    if (ei >= min(me%eimin, eibnd(kqn))) then
+                        me%linc = k
+                        exit
+                    end if
+                    k = k + 1
+                    if (k == me%linc) exit
+                    ei = ei * me%sigma(kqd)
+                end do
+            end if
+        end if
+
+        ! ********
+        ! select the integration order
+        ! ********
+        if (me%iop(19) == 0) then
+            next = select_order()
+        else
+            next = grouped_order()
+        end if
+        select case (next)
+        case (order_increased)
+            f(l + kqn + 1) = -f(l + kqd + 1)
+            if (me%lsc > 0) f(l + kqn + 1) = f(l + 1) - f(i)
+            kord(i + 3) = kqn
+            call order_bookkeeping()
+        case (order_changed)
+            kord(i + 3) = kqn
+            call order_bookkeeping()
+        case (order_same)
+            call order_bookkeeping()
+        end select
+
+        ! ********
+        ! determine if time to store the solution (optional), and correct
+        ! ********
+        if (store_solution()) then
+            do k = 1, me%kordi
+                y(me%iy - k) = y(me%iy - k) + me%g(kql + 1, k) * tpp
+            end do
+        end if
+
+        ! ********
+        ! diagnostic output (option 10)
+        ! ********
+        if (me%iop(10) > 0) then
+            if (i == 1) then
+                me%idat(1) = me%kstep
+                me%idat(2) = me%lsc
+                me%idat(3) = me%ksc
+                me%idat(4) = me%iop(11)
+                me%fdat(1) = me%tn
+                me%fdat(2) = me%g(1,1)
+                me%fdat(3) = me%eimin
+                me%fdat(4) = me%eave
+                me%fdat(5) = me%sigma(me%iop(11))
+                me%fdat(6) = me%robnd
+                me%cr_mact2(3) = me%nte
+                call dmess(mact1, mtxtaa, me%idat, me%fdat)
+                me%koutko = me%noutko
+            end if
+            print_eq = .true.
+            if (me%koutko /= 0) then
+                if (kord(me%koutko) > 0) then
+                    if (i < kord(me%koutko)) then
+                        print_eq = .false.
+                    else
+                        me%koutko = me%koutko + 1
+                    end if
+                else
+                    if (i >= abs(kord(me%koutko))) me%koutko = me%koutko + 1
+                end if
+            end if
+            if (print_eq) then
+                me%idat(1) = i
+                me%idat(2) = kql
+                me%idat(3) = me%linc
+                me%fdat(1) = e
+                me%fdat(2) = ei
+                me%fdat(3) = eps
+                me%fdat(4) = f(i)
+                me%fdat(5) = tps1
+                me%fdat(6) = tps2
+                me%fdat(7) = tps3
+                me%fdat(8) = tps4
+                me%fdat(9) = rnoise
+                me%fdat(10) = 0.0_wp
+                if (kql == 1) me%fdat(10) = s
+                me%fdat(11) = me%beta(kqd)
+                ! (me%cr_mact2 holds the row count of the table between calls)
+                call dmess(me%cr_mact2, mtxtab, me%idat, me%fdat)
+            end if
+            if (i == me%nte) me%iop(10) = me%iop(10) - 1
+        end if
+        l = l + me%numdt
+    end do
+
+    contains
+
+        subroutine store_emax()
+            !! store parameters associated with the largest value of e
+            me%emax = e
+            me%kemax = i
+            me%neptol = me%itolep
+        end subroutine store_emax
+
+        subroutine bad_tolerance()
+            !! error tolerance is specified improperly
+            me%kemax = i
+            me%neptol = me%itolep
+            me%linc = -3
+            me%erep = -abs(me%erep)
+        end subroutine bad_tolerance
+
+        subroutine order_one()
+            !! integration order = 1 is treated as a special case
+            tpp = tpp + f(l + 2)
+            if (me%beta(2) >= c1p4) ei = ei * c1000
+            ! estimate new value for s
+            s = f(l + 4)
+            if (s /= c0) then
+                s = max(cm8, c2 * me%beta(2) * (tps1 - tps2 - f(l + 5)) / s)
+                ! modify tpp (to get better stability characteristics)
+                if (.not. (s >= cmp5)) tpp = tpp * max(cp25, (cm2 - c2 * s) / (s * s))
+                tps4 = tps4 * abs(s)
+            end if
+            e = cp25 * (e + abs(tps4))
+            ei = ei + abs(tps4 * s)
+            ! store information required to estimate s on next step
+            f(l + 4) = tpp
+            f(l + 5) = f(i)
+        end subroutine order_one
+
+        subroutine noise_test()
+            !! noise test (`tps5 /= 0`)
+            rnoise = rnd / tps5
+            if (rnoise > me%rbq(kqd)) then
+                if (.not. (rnoise < c1)) then
+                    tps4 = 1.1_wp * rnd
+                    tps3 = rnd
+                end if
+                return
+            end if
+            ! noise is apparently slowing convergence of the differences.  reduce ei
+            ei = rnd
+            tps5 = abs(eeps2 * y(me%iy - 1)) / eps
+            if (tps5 < abs(e)) then
+                if (me%lsc > 0) return
+            else
+                e = tps5
+                rnoise = c0
+            end if
+            e = -abs(e)
+            if (me%eimin > cp1) ei = (c10 * me%eimin) * ei
+            ! compute reduction to be made in ei
+            if (rnoise > (c20 * me%rbq(kqd))) return
+            k = -6 - me%lsc
+            ! reduce ei when noise apparently limits precision
+            do
+                if (k <= 0) exit
+                k = k - 1
+                ei = cp5 * ei
+                if (.not. (ei > me%eimin)) exit
+            end do
+        end subroutine noise_test
+
+        integer function select_order() result(next)
+            !! select the integration order: sets `kqn`, and
+            !! returns what is to be done next.
+            integer, parameter :: increase = 1, to_one = 2, decrease = 3, no_change = 4
+            integer :: action
+            if (me%lsc <= 0) then
+                action = check_order()
+            else if (me%lsc < 3) then
+                ! special order selection when starting
+                if (c40 * min(abs(tps4), abs(tps3)) > abs(tps2)) then
+                    if (eps /= -c1) me%lsc = 2
+                end if
+                if (abs(tps4) < abs(tps3)) then
+                    if (c4 * abs(tps4) <= abs(tps2)) then
+                        action = try_increase()
+                    else
+                        action = no_change
+                    end if
+                else
+                    action = check_order()
+                end if
+            else if (me%lsc == 3) then
+                action = no_change
+            else if (me%lsc == 5) then
+                if (s + 0.125_wp < 0) then
+                    action = to_one
+                else
+                    action = try_increase()
+                end if
+            else if (me%lsc <= 6) then
+                action = try_increase()
+            else
+                action = no_change
+            end if
+
+            select case (action)
+            case (increase)
+                kqn = kqn + 1
+            case (to_one)
+                kqn = 1
+            case (decrease)
+                kqn = kqn - 1
+            end select
+            if (kql == 0) then
+                call group_order_selected()
+                next = order_same
+                return
+            end if
+            select case (action)
+            case (increase)
+                next = order_increased
+            case (to_one)
+                ! when order is reduced to 1 with adams method set f(l+4)=0
+                f(l + 4) = c0
+                next = order_changed
+            case (decrease)
+                f(l + kqd) = f(l + kqd) + tpp
+                next = order_changed
+            case default
+                next = order_same
+            end select
+        end function select_order
+
+        integer function check_order() result(action)
+            !! check if order can be increased or should be decreased
+            integer, parameter :: to_one = 2, decrease = 3, no_change = 4
+            tps5 = me%robnd * abs(tps4)
+            tps6 = me%robnd * (tps5 + abs(tps3))
+            tps7 = abs(tps1) + abs(tps2)
+            if (tps5 >= abs(tps3)) then
+                ! check if order should be decreased
+                if (tps6 < tps7 .or. tps5 < abs(tps3 - tps4) .or. &
+                    ((tps3 == tps4) .and. (me%lsc <= 0)) .or. kqn < 2) then
+                    action = no_change
+                else if (kqn > 2) then
+                    action = decrease
+                else
+                    action = to_one
+                end if
+            else if (tps6 >= tps7) then
+                action = no_change
+            else
+                action = try_increase()
+            end if
+        end function check_order
+
+        integer function try_increase() result(action)
+            !! increase the order, if allowed
+            integer, parameter :: increase = 1, no_change = 4
+            if (kqn >= me%maxkqi) then
+                action = no_change
+            else
+                action = increase
+            end if
+        end function try_increase
+
+        integer function grouped_order() result(next)
+            !! equations are grouped to use the same integration order (option 19)
+            if (i > 1 .and. i <= ilgror) then
+                ! not the first equation in the group
+                if (jlgror == 0) then
+                    next = order_same
+                    return
+                else if (jlgror > 0) then
+                    next = select_order()
+                    return
+                end if
+                ! accumulate variables used in order selection
+                tempao = tempao + abs([tps1, tps2, tps3, tps4])
+            else
+                if (i <= 1) itolor = me%iop(19)
+                jlgror = kord(itolor)
+                itolor = itolor + 1
+                if (jlgror > 0) then
+                    ! orders in current group can be different
+                    ilgror = jlgror
+                    next = select_order()
+                    return
+                end if
+                ilgror = kord(itolor)
+                itolor = itolor + 1
+                if (jlgror == 0 .or. (jlgror < -2 .and. kqd + jlgror >= 0)) then
+                    ! order is not going to be changed
+                    jlgror = 0
+                    next = order_same
+                    return
+                end if
+                ! initialize for accumulating variables used in order selection
+                iord = i
+                kqlord = kql
+                tempao = abs([tps1, tps2, tps3, tps4])
+            end if
+            if (i /= ilgror) then
+                next = in_group
+            else
+                ! last equation in the group: go select the integration order
+                kql = 0
+                tps1 = tempao(1)
+                tps2 = tempao(2)
+                tps3 = tempao(3)
+                tps4 = tempao(4)
+                next = select_order()
+            end if
+        end function grouped_order
+
+        subroutine group_order_selected()
+            !! the integration order for a group of equations has been selected
+            kql = kqlord
+            if (kqn == abs(kql)) then
+                call order_unchanged()
+            else if (kqn > abs(kql)) then
+                if (jlgror == -2) then
+                    kqn = abs(kql)
+                    call order_unchanged()
+                else
+                    call store_group_order()
+                end if
+            else
+                if (jlgror >= -2) then
+                    call store_group_order()
+                else
+                    ! integration order was selected outside permitted range
+                    kqn = abs(kql)
+                    call order_unchanged()
+                end if
+            end if
+        end subroutine group_order_selected
+
+        subroutine order_unchanged()
+            !! integration order of a group is not going to be changed
+            if ((kql /= 1) .or. (me%lsc > 0)) then
+                call store_group_order()
+            else
+                call adams_order_one()
+            end if
+        end subroutine order_unchanged
+
+        subroutine adams_order_one()
+            !! set 4-th entry in difference tables so that standard
+            !! adams method is used when kql=1
+            do k = iord, i
+                f(me%ndtf + k*me%numdt - me%numdt + 3) = c0
+            end do
+        end subroutine adams_order_one
+
+        subroutine store_group_order()
+            !! store results for the equations in the group
+            ll = me%ndtf + me%numdt * iord - me%numdt
+            do j = iord, i
+                kord(j + 3) = kqn
+                if (kqn < kql) then
+                    f(ll + kqd - 1) = f(ll + kqd - 1) + (f(j) - f(ll))
+                else
+                    if (kqn > kql) f(ll + kqn) = f(ll + kqd)
+                    f(ll + kqd) = c0
+                end if
+                ll = ll + me%numdt
+            end do
+            if (kqn == 1) call adams_order_one()
+        end subroutine store_group_order
+
+        subroutine order_bookkeeping()
+            !! maximum integration orders
+            me%kqmaxi = max(kqn, me%kqmaxi)
+            if (eps > c0) me%kqmaxs = max(kqn, me%kqmaxs)
+            f(l + kqd + 1) = c0
+        end subroutine order_bookkeeping
+
+        logical function store_solution() result(correct)
+            !! determine if it is time to store the solution (optional).
+            !! returns false if the correction is not to be done.
+            correct = .true.
+            if (kqn > me%kis) return
+            if (me%kis >= 1000) then
+                tp2 = max(1.5_wp, real(kqn, wp) * c2 ** (1001 - me%kis)) * abs(tps4)
+                do
+                    if (.not. (tp2 > abs(f(l + kqn)))) exit
+                    if (kqn > kql) exit
+                    kqn = kqn - 1
+                    if (kqn <= 1) then
+                        kqn = 1
+                        exit
+                    end if
+                end do
+                kord(i + 3) = kqn
+                if (i == 1) me%lkqmax = 0
+                me%lkqmax = max(kqn, me%lkqmax)
+                me%kqmaxi = me%lkqmax
+                if (me%kis == 1000) then
+                    if (i == me%kemax) me%emax = real(8 + kqn**2, wp) * abs(me%emax)
+                    correct = .false.
+                end if
+            else if ((e /= c0) .and. (eps > c0)) then
+                if (me%iop(9) > 0) then
+                    if (abs(e)*real(me%kis - kqn + 2, wp)**(kqn + 1) <= 1.0e-2_wp) return
+                end if
+                me%kis = -1
+            end if
+        end function store_solution
+
     end subroutine divacr
 !*************************************************************************
 
@@ -4952,557 +4950,6 @@
     end subroutine divag
 !*************************************************************************
 
-!*************************************************************************
-!>
-! Subroutine to find a bounded zero
-!
-!### Usage
-!  Usage is as follows (of course, variations are possible.)
-!  Somehow one has available X1, F1, X2, and F2 such
-!  that F1 = F(X1), F2 = F(X2) and F1*F2 <= 0.
-!  In addition, one should assign a value to TOL.
-!
-!```fortran
-!     MODE = 0
-! XXX call DZERO(X1,F1,X2,F2,MODE,TOL)
-!     go to  (N1,N2,N3,N4,N5,N6), MODE
-!  N1 COMPUTE  F1=F(X1)
-!     go to XXX
-!
-!  N4 continue
-!  N5 continue
-!  N6 stop
-!  N3 If you want to -- print results to note that error
-!                       is too big.
-!  N2 zero is found, do whatever you want to with it.
-!```
-!
-!### History
-!
-!  * 2010-04-14 DZERO  Krogh  No discontinuity message if |F1-F2| small.
-!  * 2010-04-12 DZERO  Krogh  Fixed KNKP to get discontinuity diagnostic.
-!  * 2010-02-20 DZERO  Krogh  $G => $F for print out of iterations
-!  * 2008-03-01 DZERO  Krogh  Minor change in diagnostic print.
-!  * 2000-12-01 DZERO  Krogh  Removed unused variable C1P01.
-!  * 1998-11-01 DZERO  Krogh  Set so errors stop less easily.
-!  * 1998-11-01 DZERO  Krogh  For "mangle", INDIC replaced with MACT(3).
-!  * 1996-03-30 DZERO  Krogh  Added external statement.
-!  * 1995-11-09 DZERO  Krogh  Fixed so char. data at col. 72 is not ' '.
-!  * 1994-11-11 DZERO  Krogh  Declared all vars.
-!  * 1994-10-20 DZERO  Krogh  Changes to use M77CON
-!  * 1994-09-08 DZERO  Krogh  Added CHGTYP code.
-!  * 1993-04-27 DZERO  Krogh  Additions for Conversion to C.
-!  * 1993-04-13 DZERO  Krogh  Minor change for new MESS.
-!  * 1992-04-08 DZERO  Krogh  Unused label 400 removed.
-!  * 1992-01-09 DZERO  Krogh  Moved calc. of XXMXO up (for error msg.)
-!  * 1991-11-26 DZERO  Krogh  Converted to new error processor.
-!  * 1988-08-14 DZERO  Krogh  Labels runumbered.
-!  * 1988-03-07 DZERO  Krogh  Initial code.
-!  * Algorithmic changes, vars. added to save stmt., Sept. 1987 by Krogh
-!  * Modified for portability, April 1984 by Krogh.
-!  * analysis and coding by Fred T.Krogh at the Jet Propulsion
-!    Laboratory, Pasadena, Calif.  April 25, 1972.
-
-    recursive subroutine DZERO(me, X1, F1, X2, F2, MODE, TOL)
-      type(dzero_state), intent(inout) :: me
-
-      integer :: MODE !! is a parameter used for communication between this
-                      !! subroutine and the user. (The user should set MODE
-                      !! only to initialize it to 0 before the first call)
-                      !!
-                      !! * `=1` compute F(X1) and call $ZERO
-                      !! * `=2` F(X1) is approximately 0, the iteration is finished
-                      !!   and the error criterion is satisfied.
-                      !! * `=3` same as MODE=2, except the error criterion can
-                      !!   not be satisfied.
-                      !! * `=4` apparently the function has a discontinuity
-                      !!   between X1 and X2 -- No zero can be found
-                      !! * `=5` F1*F2 was greater than zero on the first call, and an attempt
-                      !!   to bound the zero on both sides have failed.
-                      !! * `=6` fatal error -- $ZERO was called after mode was set >=2.
-                      !!   If $ZERO is called again, the program will be stopped.
-                      !!   (Unless MODE is set to 0)
-                      !! * `<0` If MODE is set <0 and $ZERO is called, no action is taken
-                      !!   except that print is turned on for -MODE calls to $ZERO.
-                      !!   This print gives all values of X and F used in the iteration.
-      real(wp) :: X1 !! independent variable
-      real(wp) :: X2 !! second value of independent variable
-      real(wp) :: F1 !! dependent variable --  initially   F1=F(X1).
-                             !! When MODE=1 (or 5) the user is to compute F(X1) given X1
-      real(wp) :: F2 !! F(X2) on the initial entry.  When MODE = 2-4, F2=F(X2) and
-                             !! F1*F2 <= 0.
-      real(wp) :: TOL !! is the error tolerance:
-                              !!
-                              !! * `TOL>0` Iterate until values of X1 and X2 are known
-                              !!   for which abs(X1-X2) <= tol and F1*F2 <= 0.
-                              !! * `TOL<0` Iterate until a value of X1 is found for which
-                              !!   abs(F1) <= abs(TOL).
-                              !! * `TOL=0` Iterate until the zero is determined as
-                              !!   precisely as possible.  MODE = 3 is impossible
-                              !!   in this case.
-
-    ! ************************* Usage of internal variables ****************
-    !
-    ! C0     Parameter = 0.
-    ! C1     Parameter = 1.
-    ! C1P25  Parameter = 1.25
-    ! C2     Parameter = 2.
-    ! C4     Parameter = 4.
-    ! CP01   Parameter = 0.01
-    ! CP125  Parameter = 1.25
-    ! CP25   Parameter = 0.25
-    ! CP5    Parameter = 0.5
-    ! CP75   Parameter = 0.75
-    ! CP99   Parameter = 0.99
-    ! D1MACH Gets constants associated with floating point arithmetic.
-    ! DFDXXX = (XXMXL/FFMFL) * (est. deriv. of f w.r.t. x at x = XX).  All
-    !   derivatives are base on a second degree polynonial that interpolates
-    !   the last three points generated.
-    ! DFDXXX = (XXMXO/FFMFL) * (est. deriv. of f w.r.t. x at x = X0).
-    ! DIV    If artificial subdivision of the interval is used, determines
-    !   the amount of the sudivision.  (-XXMXOO * DIV / (1. + DIV))
-    ! DMESS  Prints error messages.
-    ! DXDFFF = (FFMFL/XXMXL) * (est. deriv. of x w.r.t. f at f = FF).
-    ! DXDFFO = (FFMFO/XXMXL) * (est. deriv. of x w.r.t. f at f = FO).
-    ! F1     (formal arg.) The last value of F computed, on return the value
-    !   of F(X1).
-    ! F2     (formal arg.) The other initial value provided for F.  Set to
-    !   the value of F(X2) on returns.
-    ! FDAT   Temporary storage for floating point values for messages.
-    ! FF     Value of F1 after F is computed.
-    ! FFDFO  FF / FO
-    ! FFMFB  FFMFL + FLMFB = FF - value of FF 2 iterations back.
-    ! FFMFL  FF - FL
-    ! FL     Value of FF from the previous iteration.
-    ! FLMFB  Value of FFMFL from the previous iteration
-    ! FO     F(XO)
-    ! I      Comments for LCHNG define how I is set.
-    ! IDAT   Temporary storage for integer values for messages.
-    ! J      This is 1 if FF <= 0., and is 2 if FF > 0.
-    ! KNKP   KNKP(J) (see J above) is decreased by 3 when there are signs of
-    !   decent convergence.  It is counted up when convergence is slow.
-    ! KS     =-1  initially,
-    !        = 0  whenever F changes sign, otherwise
-    !        = number of times the sign of F has remained the same
-    ! KTYP   = 1 if interpolation was used to get the last iterate, = 0 if
-    !   an artificial subdivision was used.
-    ! LCHG  the J-th continuation in the data statement for LCHG below gives
-    ! new states for the case when the state number is J-1.  State 0 is the
-    ! initial state.  The I-th entry on a row gives the state for case on I
-    ! as follows:  (TP is the ratio (new f) / (last f of same sign)
-    !    I = 1   TP < 0.01
-    !    I = 2   .01 <= TP < 1
-    !    I = 3   TP = 1
-    !    I = 4   1 < TP <= 4
-    !    I = 5   TP > 4.
-    ! States are as follows:
-    !    0   initial state, or big increase, or small increase in state 0
-    !    1   after big decrease, perhaps followed by small decreases
-    !    2   after one or more small decreases from state 0
-    !    3   one or more small increases from state 2
-    !    4   one or more small decreases from state 3
-    !    5   decision made that noise is a problem on this side of zero.
-    ! LINIT  - the maximum number of iterations that can be taken with out
-    !   getting a sign change in F.
-    ! LMODE  The value of MODE the last time in this routine.
-    ! LNLP
-    ! LTXTxx Names of this form are used in setting up data statements for
-    !   error messages.  These names are generated automatically by PMESS,
-    !   the program that makes up these messages.
-    ! MACT   This array difines the actions to be taken by the error message
-    !   program.  See comments in MESS for details.  MODE is set to MACT(3)
-    !   on exit.
-    ! MACT1  As for MACT except used for the diagnostic print.
-    ! MExxxx Parameters defining constants used for interaction with the
-    !   error message program MESS.  See comments there for definitions.
-    ! MLOC   Contains locations in MTXTAA for error messages.
-    ! MODE   (formal) See comments above.
-    ! MTXTAA Text for error messages.
-    ! MTXTAB Text for diagnostic message.
-    ! MTXTAC Text for diagnostic message.
-    ! NP     If > 0, gives number of iterations till diagnostic print stops.
-    ! QFM
-    ! QXM
-    ! RND    Largest relative difference between succesive floating point
-    !   numbers.
-    ! SMALL  .5 / (RND * largest floating point number)
-    ! TOL    (Formal) See description above.
-    ! TOLX   Actually tolerance required for accuracy in X.  Usually =
-    !   max(TOL, XRND).  It can be cut by a factor of 2 for use in setting
-    !   bounds on an acceptable interval.
-    ! TP     Ordinarily the ratio (FF / prev. FF of the same sign.
-    ! TP1    Used for temporary storage.
-    ! X1     (Formal) Value of x where F is to be computed, and value
-    !   returned for the zero after convergence.
-    ! X2     (Formal) Initially other value of x where F is given.  After
-    !   convergence gives the other closest x which gives an F of opposite
-    !   sign from that given by x1.
-    ! XL     Value of XX from the previous iteration.
-    ! XLMXB  Value of XXMXL from the previous iteration.
-    ! XO     Value of x on opposite side of the zero from the current x.
-    ! XRND   Best accuracy that one could hope for based on the finite
-    !   precision of floating point numbers.
-    ! XX     Current x, the last value of X1 where F was computed.
-    ! XXMXL  XX - XL
-    ! XXMXO  XX - XO = length of interval in which 0 lies.
-    ! XXMXOL Value of XXMXO from a previous iteration.
-
-      integer J, I
-
-      integer, parameter :: LINIT = -40
-
-      integer LCHG(30)
-      real(wp) FF, FFDFO
-      real(wp) QFM, QXM, TP, TP1, XXMXO
-      real(wp) XRND, TOLX
-      real(wp) XXMXL, FFMFL, FFMFB
-      real(wp) DXDFFF, DXDFFO, DFDXXX, DFDXXO
-
-      real(wp), parameter :: C0 = 0.0_wp
-      real(wp), parameter :: C1 = 1.0_wp
-      real(wp), parameter :: C2 = 2.0_wp
-      real(wp), parameter :: C4 = 4.0_wp
-      real(wp), parameter :: C8 = 8.0_wp
-      real(wp), parameter :: CP125 = 0.125_wp
-      real(wp), parameter :: CP25 = 0.25_wp
-      real(wp), parameter :: CP75 = 0.75_wp
-      real(wp), parameter :: CP5 = 0.5_wp
-      real(wp), parameter :: C1P25 = 1.25_wp
-      real(wp), parameter :: CP01 = 0.01_wp
-      real(wp), parameter :: CP001 = 0.001_wp
-      real(wp), parameter :: CP99 = 0.99_wp
-      real(wp), parameter :: C1P031 = 1.03125_wp
-!
-!                      Declarations for error message processing.
-!
-
-      real(wp) FDAT(4)
-      integer MACT1(2), MLOC(4), IDAT(2)
-
-      integer, parameter :: MERET  = 51
-      integer, parameter :: MEEMES = 52
-      integer, parameter :: METEXT = 53
-
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA DZERO$B
-!AB Best bound for zero is [$F, $F], but tolerance is $F.$E
-!AC Apparent discontinuity in function near X = $F.$E
-!AD Can not find a sign change: X1=$F, X2=$F, F1=$F, F2=$F$E
-!AE Called with MODE = $I.$E
-!   $
-!AF In DZERO -- X1=$F F1=$F KTYP=$I DIV=$G KS=$I$E
-!   $
-!AG             X2=$F F2=$F$E
-
-      integer, parameter :: LTXTAA =   1
-      integer, parameter :: LTXTAB =   8
-      integer, parameter :: LTXTAC =  63
-      integer, parameter :: LTXTAD = 112
-      integer, parameter :: LTXTAE = 169
-      integer, parameter :: LTXTAF =   1
-      integer, parameter :: LTXTAG =   1
-
-      character MTXTAA(1) * (193)
-      character MTXTAB(1) * (46)
-      character MTXTAC(1) * (25)
-      data MTXTAA/'DZERO$BBest bound for zero is [$F, $F], but tolerance&
-     & is $F.$EApparent discontinuity in function near X = $F.$ECan not$&
-     & find a sign change: X1=$F, X2=$F, F1=$F, F2=$F$ECalled with MODE$&
-     & = $I.$E'/
-      data MTXTAB/'In DZERO -- X1=$F F1=$F KTYP=$I DIV=$F KS=$I$E'/
-      data MTXTAC/'            X2=$F F2=$F$E'/
-! **** End of automatically generated text
-!                      1  2  3  4      5
-      data MACT1 / METEXT, MERET /
-      data MLOC / LTXTAB, LTXTAC, LTXTAD, LTXTAE /
-!
-      data LCHG /                                                       &
-     &   1, 2, 0, 0, 0,                                                 &
-     &   1, 1, 4, 5, 0,                                                 &
-     &   1, 2, 3, 3, 0,                                                 &
-     &   1, 4, 4, 3, 0,                                                 &
-     &   1, 4, 5, 5, 0,                                                 &
-     &   1, 5, 5, 5, 0 /
-
-!
-! INITIALIZE
-!
-      if (MODE < 0) then
-         me%np = -1 - MODE
-         return
-      end if
-      if (me%np > 0) then
-         me%np = me%np - 1
-         FDAT(1) = X1
-         FDAT(2) = F1
-         FDAT(3) = me%div
-         IDAT(1) = me%ktyp
-         IDAT(2) = me%ks
-         call DMESS(MACT1, MTXTAB, IDAT, FDAT)
-         if (MODE /= 0) then
-            if (me%lmode < 1) go to 70
-            if (me%lmode == 1) go to 80
-            go to 450
-         end if
-         FDAT(1) = X2
-         FDAT(2) = F2
-         call DMESS(MACT1, MTXTAC, IDAT, FDAT)
-      else if (MODE /= 0) then
-         if (me%lmode < 1) go to 70
-         if (me%lmode == 1) go to 80
-         go to 450
-      end if
-!
-      if (me%rnd == C0) then
-         me%rnd = epsilon(1.0_wp)
-         me%small = CP5 / (me%rnd * huge(1.0_wp))
-      end if
-      me%xl = X2
-      me%fl = F2
-   30 TP = C1
-      MODE = 1
-      me%mact(3) = 2
-      me%xxmxol = C0
-      me%knkp(1) = 0
-      me%knkp(2) = 0
-      me%lnlp(1) = 0
-      me%lnlp(2) = 0
-      me%ks = -1
-      me%xx = X1
-      FF = F1
-      if (me%fl == 0) go to 75
-      if (me%fl > 0) go to 50
-   40 if (FF < 0) go to 60
-      if (FF == 0) go to 230
-      go to 100
-   50 if (FF < 0) go to 100
-      if (FF == 0) go to 230
-   60 me%lmode = 0
-!             Take care of points on same side of zero.
-   70 FF = F1
-      me%xx = X1
-      TP = FF / me%fl
-      if (TP < C0) go to 30
-      me%lmode = me%lmode - 1
-      if (me%lmode < LINIT) then
-         me%mact(3) = 5
-         FDAT(1) = me%xx
-         FDAT(2) = me%xl
-         FDAT(3) = FF
-         FDAT(4) = me%fl
-         go to 250
-      end if
-      if (TP > C1) then
-         FF = me%fl
-         me%xx = me%xl
-         me%fl = F1
-         me%xl = X1
-      end if
-      if (abs(FF) >= C8 * abs(me%fl-FF)) then
-         TP = C8
-      else
-         TP = max(-CP25*dble(me%lmode), FF / (me%fl - FF))
-      end if
-      me%fl = FF
-      me%xo = me%xl
-      me%xl = me%xx
-      if (me%xx == me%xo) me%xo = C1P031 * me%xx + sign(CP001, me%xx)
-      me%xx = me%xx + TP * (me%xx - me%xo)
-      X1 = me%xx
-      MODE = 1
-      return
-!
-   75 X1 = me%xl
-      F1 = me%fl
-      go to 250
-! END OF INITIALIZATION
-!
-!
-! ENTRY AFTER COMPUTING F FOR THE LAST ITERATE
-   80 FF = F1
-      TP = FF / me%fl
-      if (TP == 0) go to 230
-      if (TP > 0) go to 110
-   90 TP = FF / me%fo
-      me%ks = 0
-  100 me%fo = me%fl
-      me%xo = me%xl
-      go to 120
-  110 me%ks = me%ks + 1
-  120 J = 1
-      if (FF > C0) J = 2
-      if (TP < C1) go to 150
-      if (TP == C1) go to 140
-  130 I = 4
-      if (TP > C4) I = 5
-      go to 160
-  140 I = 3
-      go to 160
-  150 I = 2
-      if (TP < CP01) I = 1
-      if (TP < CP99) go to 170
-  160 me%knkp(J) = me%knkp(J) + 1
-      go to 180
-  170 me%knkp(J) = 0
-  180 XXMXO = me%xx - me%xo
-      me%lnlp(J) = LCHG(5*me%lnlp(J) + I)
-      if (me%lnlp(J) >= 4) then
-         if (me%lnlp(3 - J) >= 4) go to 210
-      end if
-! XXMXO GIVES THE LENGTH OF THE INTERVAL INSIDE WHICH
-! THE ZERO IS KNOWN TO LIE.
-      if (C2 * abs(XXMXO) < abs(me%xxmxol)) then
-         me%knkp(J) = max(0, me%knkp(1) - 3)
-      end if
-      me%xxmxol = XXMXO
-      XRND = me%rnd * (abs(me%xx) + abs(me%xo) + me%small)
-!
-! TEST FOR CONVERGENCE
-      if (TOL >= 0) go to 200
-  190 continue
-      if (abs(FF) <= abs(TOL)) go to 220
-  200 continue
-      TOLX = max(TOL, XRND)
-      if (abs(XXMXO) > TOLX) go to 310
-!
-! CONVERGENCE -- PREPARE FOR FINAL EXIT
-  210 if ((abs(XXMXO) > TOL) .and. (TOL /= C0)) then
-         me%mact(3) = 3
-         FDAT(3) = TOL
-         if (XXMXO > 0) then
-            FDAT(2) = me%xx
-            FDAT(1) = me%xo
-         else
-            FDAT(1) = me%xx
-            FDAT(2) = me%xo
-         end if
-      end if
-! SET FINAL VALUES FOR X1,F1,X2,AND F2
-  220 continue
-      if (abs(FF) <= abs(me%fo)) go to 240
-      F1 = me%fo
-      X1 = me%xo
-  230 me%fo = FF
-      me%xo = me%xx
-  240 X2 = me%xo
-      F2 = me%fo
-! TEST FOR DISCONTINUITY
-      if ((me%knkp(1) > 5) .or. (me%knkp(2) > 5)) then
-        if (abs(F1 - F2) > me%rnd * max(X1, 1.0_wp)) then
-          me%mact(3) = 4
-          FDAT(1) = me%xx
-        end if
-      end if
-  250 MODE = me%mact(3)
-      if (me%mact(3) <= 2) go to 420
-      go to 430
-! END OF CODE FOR FINAL EXIT
-!
-! F NOT DECREASING (OR THE FIRST ITERATE)
-! PREPARE TO DIVIDE THE INTERVAL
-  260 TP = C1
-      if (me%ks < 0) go to 370
-      if (me%ks == 0) go to 280
-  270 if (me%ktyp == 0) go to 290
-  280 me%div = C2
-  290 continue
-      me%div = max(me%div, FFDFO)
-! KTYP=0 IF AND ONLY IF THE INTERVAL WAS DIVIDED (USING DIV)
-! ON THE LAST ITERATION
-      if (me%ktyp == 0) me%div = me%div * (C1P25 / (C1P25 - TP))
-! DIVIDE THE INTERVAL AS SPECIFIED BY DIV
-  300 TP1 = -XXMXO * (me%div/(me%div+C1))
-      me%ktyp = 0
-      go to 410
-!
-  310 continue
-      XXMXL = me%xx - me%xl
-      FFMFL = FF - me%fl
-      FFDFO = abs(FF / me%fo)
-      TOLX = CP5 * TOLX
-      if (TP >= C1) go to 260
-! DIVIDE THE INTERVAL IF F HAS HAD THE SAME SIGN FOR
-! FOUR OR MORE TIMES IN SUCCESSION
-      if (me%ks == 4) go to 340
-      if (me%ks > 4) go to 290
-  320 continue
-      if (me%flmfb == C0) go to 340
-! BEGINNING OF CODE TO DETERMINE IF INVERSE QUADRATIC
-! INTERPOLATION IS TO BE USED.
-      FFMFB = FFMFL + me%flmfb
-      if (FFMFB == C0) go to 330
-      QFM = C1 - (FFMFL / me%flmfb) * (me%xlmxb / XXMXL)
-      QXM = C1 - (XXMXL / me%xlmxb) * (me%flmfb / FFMFL)
-      DXDFFF = C1 + (FFMFL / FFMFB) * QFM
-      DXDFFO = DXDFFF + C2 * ((me%fo - FF) / FFMFB) * QFM
-      TP1 = XXMXL + me%xlmxb
-      DFDXXX = C1 + (XXMXL / TP1) * QXM
-      DFDXXO = DFDXXX + C2 * ((me%xo - me%xx) / TP1) * QXM
-      TP1 = DXDFFF * DFDXXX
-      if ((TP1 <= CP25) .or. (TP1 >= C4)) go to 330
-      TP1 = DXDFFO * DFDXXO
-      if ((TP1 > CP25) .and. (TP1 < C4)) go to 380
-!
-! DERIVATIVES DO NOT MATCH WELL ENOUGH
-  330 continue
-      if (me%ks == 0) then
-         if (FFDFO < C1) go to 350
-         if (FFDFO == C1) go to 370
-         go to 360
-      end if
-  340 continue
-      if ((me%ktyp == 0) .and. (TP >= CP75)) go to 290
-      continue
-      TP = C1 - TP
-      if (TP <= FFDFO) go to 280
-      FFDFO = FFDFO / TP
-      me%div = CP125
-      go to 290
-  350 continue
-      me%div = CP5 * max(max(CP25, FFDFO), TP / (C1P25 - min(TP, C1)))
-      go to 300
-  360 continue
-      me%div = min(C4, CP5 * FFDFO)
-      go to 300
-! INTERPOLATE WITH SECANT METHOD
-  370 TP1 = -XXMXL
-      go to 390
-!
-! DERIVATIVES MATCH UP PRETTY WELL.
-  380 continue
-! INTERPOLATE USING THE INVERSE QUADRATIC
-      TP1 = XXMXL * (QFM * (me%fl / FFMFB) - C1)
-  390 TP1 = (FF/FFMFL) * TP1
-      me%ktyp = 1
-!
-! EXIT TO GET F(X)
-  410 continue
-      me%fl = FF
-      me%flmfb = FFMFL
-      me%xlmxb = XXMXL
-      me%xl = me%xx
-! COMPUTE X1, INSURING THAT IT IS NOT TOO CLOSE TO THE
-! ENDS OF THE INTERVAL
-      me%xx = min(max(me%xl + TP1, min(me%xl, me%xo) + TOLX), max(me%xl, me%xo) - TOLX)
-      X1 = me%xx
-  420 me%lmode = MODE
-      return
-!
-  430 me%mact(2) = 11*me%mact(3)  - 19
-  440 me%mact(4) = MLOC(me%mact(3)-2)
-      call DMESS(me%mact, MTXTAA, IDAT, FDAT)
-      go to 420
-!
-! A CALL TO THE SUBROUTINE HAS BEEN MADE WITH MODE/=1
-  450 IDAT(1) = MODE
-      me%mact(3) = 6
-      MODE = 6
-      if (me%lmode /= 6) go to 430
-      me%mact(2) = 99
-      go to 440
-    end subroutine dzero
-!*************************************************************************
 
 !*************************************************************************
 !>

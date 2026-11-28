@@ -156,6 +156,18 @@ contains
             write (*, '(A,1P,5E25.16)') ' x', tint(1), yy(1:nyout)
         end if
         if (istop_at > 0 .and. nocall == istop_at) kord(1) = -1
+        if ((isc == 56 .or. isc == 57) .and. nocall == 3) then
+            ! signal a weak discontinuity (in f only, or also in y)
+            kord(1) = 0
+            if (isc == 56) then
+                kord(2) = 2
+            else
+                kord(2) = 3
+                y(1:nyout) = 0.0_wp
+                y(1) = 1.0e-3_wp   ! the jump in y(1)
+            end if
+            return
+        end if
         if (isc == 32 .and. nocall == 3) then
             fopt(1:4) = [1.25_wp, 0.75_wp, 0.0_wp, 0.3_wp]
             iop2(1:4) = [-1111, 12, 1, 0]
@@ -392,6 +404,14 @@ program difftest
         iprob = 2; neq = 2; neqp = 2; ngx = 1; t7 = 2.5_wp; t6 = 2.5_wp
         iopt(1:10) = [16, 50, 300, 17, 2, 7, 1, 6, 2, 0]; kord(50) = 2; f(300) = 1.0e-10_wp
     case (54) ! error: DIVAG called with bad KORD (after the integration)
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (55) ! diagnostics option 10, printing only some equations
+        tspecs(4) = 0.5_wp
+        kord(40:41) = [3, 4]
+        iopt(1:7) = [16, 50, 300, 10, 6, 40, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (56) ! weak discontinuity in the derivatives (KORD(2) = 2 in DIVAO)
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (57) ! weak discontinuity, also in y (KORD(2) = 3 in DIVAO)
         iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
     case default
         stop 'bad scenario'
