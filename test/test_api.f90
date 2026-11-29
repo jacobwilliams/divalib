@@ -150,7 +150,7 @@
     subroutine test_advance()
         type(diva_solver) :: s
         integer :: event, n_initial, n_output, n_point, n_final, n_finished, ipts(2)
-        real(wp) :: err, tq, yq(4)
+        real(wp) :: err, tq, yq(4), fq(2)
         logical :: ordered
         real(wp) :: tlast
         write (*, '(A)') 'advance: event loop with output interval and extra points:'
@@ -178,9 +178,11 @@
             err = max(err, maxval(abs(s%y() - [cos(s%t()), -sin(s%t()), sin(s%t()), cos(s%t())])))
             if (event == DIVA_OUTPUT .and. n_output == 2) then
                 tq = s%t() - 0.01_wp
-                call s%interpolate(tq, yq)
+                call s%interpolate(tq, yq, fq)
                 call check(maxval(abs(yq - [cos(tq), -sin(tq), sin(tq), cos(tq)])) < 1.0e-8_wp, &
                            'interpolate() within the last step')
+                call check(maxval(abs(fq - [-cos(tq), -sin(tq)])) < 1.0e-8_wp, &
+                           'interpolate() gives the derivatives (x, y)')
             end if
         end do
         call check(n_initial == 1, 'one initial output')
@@ -384,6 +386,71 @@
         call check(event == DIVA_ERROR, 'advance after a fatal error is rejected')
     end subroutine test_engine_errors
 
+    subroutine test_fixed_step()
+        !! fixed step size (no error control), and changing it
+        type(diva_solver) :: s
+        integer :: event, nsteps, nbad
+        real(wp) :: y(2)
+        integer :: istat
+        write (*, '(A)') 'fixed step size:'
+        call s%initialize(neq=2, derivs=oscillator1)
+        call s%set_step(h0=0.01_wp, fixed=.true.)
+        call s%start(0.0_wp, [1.0_wp, 0.0_wp], tf=1.0_wp, report_step_changes=.true.)
+        nsteps = 0
+        nbad = 0
+        do
+            call s%advance(event)
+            if (event == DIVA_STEP_CHANGE) then
+                nsteps = nsteps + 1
+                if (abs(s%h() - 0.01_wp) > 1.0e-12_wp) nbad = nbad + 1
+            end if
+            if (event == DIVA_FINISHED .or. event == DIVA_ERROR) exit
+        end do
+        y = s%y()
+        call check(event == DIVA_FINISHED, 'integration finished')
+        call check(nbad == 0, 'every step has h = 0.01 (to rounding)')
+        call check(abs(s%step_count() - 100) <= 1, 'about 100 steps for t in [0, 1]')
+        call check(maxval(abs(y - [cos(1.0_wp), -sin(1.0_wp)])) < 1.0e-8_wp, 'solution accurate')
+
+        ! h = 0.01 to t = 0.5, then 0.02: about 50 + 25 steps
+        call s%initialize(neq=2, derivs=oscillator1)
+        call s%set_step(h0=0.01_wp, fixed=.true.)
+        call s%start(0.0_wp, [1.0_wp, 0.0_wp])
+        call s%integrate(0.5_wp, y, istat)
+        call s%change_step(0.02_wp)
+        call s%integrate(1.0_wp, y, istat)
+        call check(istat == 0, 'integration with a changed step size succeeded')
+        call check(abs(s%step_count() - 75) <= 2, 'about 75 steps after changing h to 0.02 at t = 0.5')
+        call check(abs(s%h() - 0.02_wp) < 1.0e-15_wp, 'h() is the new step size')
+        call check(maxval(abs(y - [cos(1.0_wp), -sin(1.0_wp)])) < 1.0e-7_wp, 'solution accurate')
+        call s%initialize(neq=2, derivs=oscillator1)
+        call s%change_step(0.1_wp)
+        call check(s%status() == DIVA_ERROR, 'change_step without a fixed step rejected')
+    end subroutine test_fixed_step
+
+    subroutine test_stats()
+        !! statistics of an integration
+        type(diva_solver) :: s
+        type(diva_stats) :: st
+        real(wp) :: y(4)
+        integer :: istat
+        write (*, '(A)') 'statistics:'
+        call s%initialize(neq=2, order=2, derivs=two_body)
+        call s%set_tolerance(1.0e-10_wp)
+        call s%start(0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp])
+        call s%integrate(5.0_wp, y, istat)
+        st = s%stats()
+        call check(st%steps == s%step_count() .and. st%steps > 0, 'steps')
+        call check(st%evaluations == s%derivative_evaluations() .and. &
+                   st%evaluations >= st%steps, 'derivative evaluations')
+        call check(st%h == s%h(), 'step size')
+        call check(size(st%orders) == 2, 'an order for each equation')
+        if (size(st%orders) == 2) call check(all(st%orders >= 1 .and. st%orders < st%max_differences), &
+                                             'orders in [1, max_differences)')
+        call check(st%error_ratio > 0.0_wp .and. st%error_ratio <= 1.0_wp, 'error ratio in (0, 1]')
+        call check(st%worst_equation >= 1 .and. st%worst_equation <= 2, 'equation with the largest error ratio')
+    end subroutine test_stats
+
     subroutine test_errors()
         type(diva_solver) :: s
         integer :: istat, event
@@ -424,6 +491,8 @@
     call test_equation_groups()
     call test_errors()
     call test_engine_errors()
+    call test_fixed_step()
+    call test_stats()
 
     if (n_failed > 0) then
         write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'

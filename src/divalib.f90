@@ -75,6 +75,19 @@
     integer, parameter, public :: DIVA_INTEGRATE = 1    !! integrate exactly to it
     integer, parameter, public :: DIVA_EXTRAPOLATE = -1 !! extrapolate from the last step
 
+    type, public :: diva_stats
+        !! Statistics of an integration (see [[diva_solver:stats]]).
+        integer :: steps = 0             !! number of steps taken
+        integer :: evaluations = 0       !! number of calls of the derivative routine
+        real(wp) :: h = 0.0_wp           !! the current step size
+        integer, allocatable :: orders(:) !! the current integration order of each equation
+        integer :: max_differences = 0   !! number of differences kept for each equation
+                                         !! (the integration orders are less than this)
+        real(wp) :: error_ratio = 0.0_wp !! largest (estimated error) / (requested error)
+                                         !! for an equation on the last step
+        integer :: worst_equation = 0    !! the equation with that ratio
+    end type diva_stats
+
     type, public :: diva_solver
         !! The DIVA solver.  Extend this type to give the user routines
         !! access to problem data.
@@ -96,6 +109,9 @@
         real(wp), allocatable :: tol_values(:)  !! F values for option 16
         real(wp) :: step(5) = 0.0_wp            !! h0, hinc, hdec, hmin, hmax
         logical :: step_control = .false.       !! option 12 is used
+        logical :: fixed_step = .false.         !! the user controls the step size (option 12 < 0)
+        real(wp) :: new_h = 0.0_wp              !! new step size for the next step (fixed step), or 0
+        logical :: report_steps = .false.       !! step size changes are reported as events
         integer :: n_interp = 0, n_extrap = 0   !! number of event functions of each kind
         real(wp) :: event_tol = 0.0_wp          !! tolerance for locating the events
         integer, allocatable :: eq_groups(:)    !! option 18
@@ -139,6 +155,8 @@
         procedure, public :: y => solver_y
         procedure, public :: h => solver_h
         procedure, public :: step_count
+        procedure, public :: stats
+        procedure, public :: change_step
         procedure, public :: derivative_evaluations
         procedure, public :: local_error => solver_local_error
         procedure, public :: event_index
@@ -217,6 +235,8 @@
         me%tol_values = [real(wp) ::]
         me%step = 0.0_wp
         me%step_control = .false.
+        me%fixed_step = .false.
+        me%new_h = 0.0_wp
         me%n_interp = 0
         me%n_extrap = 0
         me%event_tol = 0.0_wp
@@ -279,14 +299,20 @@
         end select
     end subroutine add_tolerance_group
 
-    subroutine set_step(me, h0, hinc, hdec, hmin, hmax)
+    subroutine set_step(me, h0, hinc, hdec, hmin, hmax, fixed)
         !! Step size settings (0 or absent: DIVA's default).
         class(diva_solver), intent(inout) :: me
-        real(wp), intent(in), optional :: h0    !! initial step size (not critical)
+        real(wp), intent(in), optional :: h0    !! initial step size (not critical), or the
+                                                !! step size with `fixed`
         real(wp), intent(in), optional :: hinc  !! factor for increasing the step size (1.125 to 4, default 2)
         real(wp), intent(in), optional :: hdec  !! factor for decreasing it (0.25 to 0.875, default 0.5)
         real(wp), intent(in), optional :: hmin  !! smallest step size allowed
         real(wp), intent(in), optional :: hmax  !! largest step size allowed
+        logical, intent(in), optional :: fixed  !! use the step size `h0` for every step, with no
+                                                !! error control (DIVA's option 12 < 0).  It can
+                                                !! be changed with [[diva_solver:change_step]].
+                                                !! `hinc`, `hdec`, `hmin` and `hmax` are not used.
+        if (present(fixed)) me%fixed_step = fixed
         if (present(h0)) me%step(1) = h0
         if (present(hinc)) me%step(2) = hinc
         if (present(hdec)) me%step(3) = hdec
@@ -362,6 +388,11 @@
         if (.not. me%initialized) call me%set_error('start: initialize has not been called')
         if (me%istat == 0) then
             if (size(y0) /= me%ny) call me%set_error('start: size(y0) must be the sum of the equation orders')
+            if (me%fixed_step) then
+                if (me%step(1) == 0.0_wp) call me%set_error('start: a fixed step needs the step size h0')
+                ! DIVA requires error control to be set, but does not use it
+                if (size(me%tol_codes) == 0) call me%set_tolerance(1.0_wp)
+            end if
             if (size(me%tol_codes) == 0) call me%set_error('start: no error tolerance was set')
             if (me%n_interp + me%n_extrap > 0 .and. .not. associated(me%g)) &
                 call me%set_error('start: no event function')
@@ -443,7 +474,7 @@
         me%f(k:k+size(me%tol_values)-1) = me%tol_values
         k = k + size(me%tol_values)
         me%m12 = 0
-        if (me%step_control) then
+        if (me%step_control .and. .not. me%fixed_step) then
             me%m12 = k
             me%f(k:k+3) = me%step(2:5)
             k = k + 4
@@ -485,10 +516,12 @@
             call add([6, -1])
         end if
         if (me%n_extrap > 0) call add([7, me%n_extrap])
-        if (present(report_step_changes)) then
-            if (report_step_changes) call add([8])
-        end if
+        me%report_steps = .false.
+        if (present(report_step_changes)) me%report_steps = report_step_changes
+        if (me%report_steps) call add([8])
+        me%new_h = 0.0_wp
         if (me%m12 > 0) call add([12, me%m12])
+        if (me%fixed_step) call add([12, -1])
         if (me%k18 > 0) call add([18, me%k18])
         if (me%k19 > 0) call add([19, me%k19])
         if (me%m20 > 0) call add([20, me%m20])
@@ -594,6 +627,14 @@
                     k = me%kord(1)
                 end if
                 if (k == 7) cycle                       ! internal G-stop processing
+                if (k == 8) then
+                    ! end of a step (fixed step), or a step size change
+                    if (me%fixed_step .and. me%new_h /= 0.0_wp) then
+                        me%tspecs(2) = me%new_h
+                        me%new_h = 0.0_wp
+                    end if
+                    if (.not. me%report_steps) cycle
+                end if
                 if (k == 6 .and. .not. me%every_step) cycle
                 if (k == 5) me%point_k = me%kord(3) - 4
                 if (k == 9) cycle                       ! solution dump (not used)
@@ -679,7 +720,7 @@
         end if
     end subroutine discontinuity
 
-    subroutine interpolate(me, t, y, status)
+    subroutine interpolate(me, t, y, f, status)
         !! The solution at `t` by interpolation (allowed after an output or
         !! event).  `t` should be in the integrator's last step, which
         !! contains [[diva_solver:t]]; otherwise a warning is given and the
@@ -687,6 +728,8 @@
         class(diva_solver), intent(inout) :: me
         real(wp), intent(in) :: t                  !! where the solution is wanted
         real(wp), intent(out) :: y(:)              !! the solution at `t`
+        real(wp), intent(out), optional :: f(:)    !! the highest derivative of each equation at `t`
+                                                   !! (`f` of the derivative routine)
         integer, intent(out), optional :: status   !! 0, or `DIVA_ERROR`
         real(wp), allocatable :: yy(:), ff(:)
         real(wp) :: tt(2)
@@ -700,6 +743,7 @@
         tt = [t, me%tspecs(2)]
         call me%core%divain(tt, yy, ff, me%kord)
         y = yy(1:me%ny)
+        if (present(f)) f = ff(1:me%neq)
         if (present(status)) status = 0
     end subroutine interpolate
 
@@ -736,6 +780,43 @@
         call me%core%divaco(id, rd)
         step_count = id(2)
     end function step_count
+
+    function stats(me) result(st)
+        !! Statistics of the integration so far.
+        class(diva_solver), intent(inout) :: me
+        type(diva_stats) :: st  !! the statistics
+        integer :: id(5)
+        real(wp) :: rd(3)
+        call me%core%divaco(id, rd)
+        st%steps = id(2)
+        st%evaluations = me%nfe
+        st%h = me%h()
+        st%max_differences = id(3)
+        st%error_ratio = abs(rd(1))
+        st%worst_equation = id(1)
+        if (allocated(me%kord)) then
+            st%orders = me%kord(4:me%neq+3)
+        else
+            allocate (st%orders(0))
+        end if
+    end function stats
+
+    subroutine change_step(me, h)
+        !! With a fixed step size ([[diva_solver:set_step]] with `fixed`): use
+        !! the step size `h` from the end of the current step on.  (After a
+        !! `DIVA_STEP_CHANGE` event it is used for the next step.)
+        class(diva_solver), intent(inout) :: me
+        real(wp), intent(in) :: h  !! the new step size
+        if (.not. me%fixed_step) then
+            call me%set_error('change_step: only with a fixed step size')
+            return
+        end if
+        if (me%started .and. me%kord(2) == 1 .and. me%kord(1) == 8) then
+            me%tspecs(2) = h
+        else
+            me%new_h = h
+        end if
+    end subroutine change_step
 
     integer function derivative_evaluations(me)
         !! the number of calls of the derivative routine

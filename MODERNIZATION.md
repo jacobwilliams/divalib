@@ -390,7 +390,7 @@ call s%set_order_groups(...)         ! option 19
 **Queries.**
 
 - `s%t()`, `s%y()`, `s%h()`, `s%step_count()`;
-- `s%interpolate(t, y, yp)`;
+- `s%interpolate(t, y, f)` (`f`: the highest derivatives);
 - `s%local_error()` (option 20);
 - `s%stats()`, `s%dump(unit, level)`;
 - `s%status()`, `s%message()`.
@@ -440,6 +440,24 @@ Option 9 (saving the solution) is left out at first.
 - **Benchmarks:** the DIVA runs now go through `divalib`; the results
   are identical.
 - **Writing the API found MATH77 bug 6** (restart at an event).
+
+**Additions after step 1.**
+
+- **Fixed step size** (option 12 with a negative argument):
+  `s%set_step(h0=h, fixed=.true.)` integrates with step size `h` and no
+  error control (DIVA may round `h` slightly so that whole steps reach
+  `tf`). `s%change_step(h)` changes it from the end of the current step,
+  or at a `DIVA_STEP_CHANGE` event for the next step. If no tolerance is
+  set, a fixed step uses a tolerance of 1, so the error test does not
+  reject steps.
+- **Interpolated derivatives:** `s%interpolate(t, y, f)` also returns the
+  highest derivative of each equation at `t`.
+- **Statistics:** `s%stats()` returns a `diva_stats`: steps, derivative
+  evaluations, the current step size, the integration order of each
+  equation, the number of differences kept, and the largest error ratio
+  on the last step with its equation (DIVACO).
+- `test_api` checks them: every step of a fixed step run, a change of the
+  step size, the derivatives of the two-body problem, and the statistics.
 
 **Step 2 -- done.** DIVAA's state machine is now split into the twelve
 sections that the MATH77 code marks with banner comments:

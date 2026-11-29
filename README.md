@@ -59,7 +59,7 @@ Other settings are made with type-bound procedures, all optional:
 | procedure | sets |
 |---|---|
 | `add_tolerance_group` | absolute, relative or no error control for groups of equations |
-| `set_step` | initial step size, step size limits and change factors |
+| `set_step` | initial step size, step size limits and change factors, or a fixed step size |
 | `set_events` | event functions whose zeros are located (G-stops) |
 | `set_equation_groups` | equation groups, e.g. for variational equations |
 | `set_order_groups` | control of the integration orders |
@@ -67,7 +67,13 @@ Other settings are made with type-bound procedures, all optional:
 `start` also takes output options: extra output points, output every step
 or every n steps, output on step size changes, and how the final point is
 reached. After an output or event the integration can be restarted, or
-told about a discontinuity. See `src/divalib.f90`.
+told about a discontinuity. With a fixed step size, `change_step` changes
+it during the integration.
+
+Queries: `t()`, `y()`, `h()`, `interpolate(t, y, f)` (the solution and
+highest derivatives anywhere in the last step), `stats()` (steps,
+derivative evaluations, step size, orders, error ratio), `local_error()`.
+See `src/divalib.f90`.
 
 Each `diva_solver` holds all of its own state, so any number of solvers
 can be used at the same time: interleaved, nested (an integration inside
