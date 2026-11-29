@@ -596,8 +596,10 @@
                                            !! user; KORD(4:NEQ+3): integration orders; then
                                            !! option data
       integer, intent(in) :: NEQ           !! the number of differential equations
-      procedure(diva_func) :: DIVAF        !! the user's derivative routine
-      procedure(diva_func) :: DIVAO        !! the user's output routine
+      procedure(diva_func), optional :: DIVAF !! the user's derivative routine (not needed
+                                              !! with reverse communication, option 13)
+      procedure(diva_func), optional :: DIVAO !! the user's output routine (not needed
+                                              !! with reverse communication, option 14)
       integer, intent(in) :: IDIMT         !! dimension of TSPECS
       integer, intent(in) :: IDIMY         !! dimension of Y
       integer, intent(in) :: IDIMF         !! dimension of F
@@ -656,6 +658,14 @@
          call check_kord()
          call check_y()
          call check_f()
+      end if
+
+      ! DIVAF and DIVAO are needed unless reverse communication is used
+      if (((me%iop(13) == 0) .and. .not. present(DIVAF)) .or. &
+          ((me%iop(14) == 0) .and. .not. present(DIVAO))) then
+         call me%report('DIVA', 'the derivative routine DIVAF (or option 13) and the ' // &
+                        'output routine DIVAO (or option 14) are needed.', fatal=.true.)
+         me%kord2i = -4
       end if
 
       if ((me%kord2i == -4) .or. (me%iop(10) /= 0)) then
@@ -1075,9 +1085,16 @@
       real(wp), intent(inout) :: Y(*)      !! as for [[DIVA]]
       real(wp), intent(inout) :: F(*)      !! as for [[DIVA]]
       integer, intent(inout) :: KORD(*)    !! as for [[DIVA]]
-      procedure(diva_func) :: DIVAF        !! the user's derivative routine
-      procedure(diva_func) :: DIVAO        !! the user's output routine
+      procedure(diva_func), optional :: DIVAF !! the user's derivative routine (not needed
+                                              !! with reverse communication, option 13)
+      procedure(diva_func), optional :: DIVAO !! the user's output routine (not needed
+                                              !! with reverse communication, option 14)
 
+      ! the user's routines, or null with reverse communication (pointers, since the
+      ! sections can't call an optional dummy procedure through host association;
+      ! not initialized in the declaration, which would make them SAVEd)
+      procedure(diva_func), pointer :: user_derivs !! DIVAF, if present
+      procedure(diva_func), pointer :: user_output !! DIVAO, if present
       real(wp), parameter :: CMP75 = -0.75_wp
       real(wp), parameter :: C0 = 0.0_wp
       real(wp), parameter :: C1M5 = 1.0e-5_wp
@@ -1234,6 +1251,10 @@
          me%usrret = .false.
          if (KORD(1) < 0) KORD(1) = me%kord1i
       end if
+
+      nullify (user_derivs, user_output)
+      if (present(DIVAF)) user_derivs => DIVAF
+      if (present(DIVAO)) user_output => DIVAO
 
       RESTRT = .false.
       next = continue_after_return
@@ -1980,11 +2001,11 @@
             case (call_divaf)
                   KORD(1) = me%kord1i
                   KORD(2) = 0
-                  if (me%iop(13) /= 0) then
+                  if ((me%iop(13) /= 0) .or. .not. associated(user_derivs)) then
                      next = return_to_caller
                      return
                   end if
-                  call DIVAF(me, TSPECS(1), Y, F, KORD(1))
+                  call user_derivs(me, TSPECS(1), Y, F, KORD(1))
                   next = after_derivatives
             case (after_derivatives)
                   ! TEST FOR SPECIAL USER RETURN
@@ -2426,11 +2447,11 @@
             case (call_divao)
                   KORD(1) = me%kord1i
                   KORD(2) = 1
-                  if (me%iop(14) /= 0) then
+                  if ((me%iop(14) /= 0) .or. .not. associated(user_output)) then
                      next = return_to_caller
                      return
                   end if
-                  call DIVAO(me, TSPECS(1), Y, F, KORD(1))
+                  call user_output(me, TSPECS(1), Y, F, KORD(1))
                   next = after_output
             case (after_output)
                   ! TEST FOR SPECIAL USER RETURN OR FOR A RESTART

@@ -231,6 +231,39 @@
                    what // ': DIVAA called again')
     end subroutine called_again
 
+    subroutine missing_routines()
+        !! DIVAF and DIVAO are optional: needed only without reverse communication
+        type(diva_class) :: solver
+        integer :: n
+        write (*, '(A)') 'the user routines are optional with reverse communication:'
+        call setup(0)
+        call solver%set_message_options(print=.false.)
+        call solver%diva(tspecs, y, f, kord, neq, divao=output, idimt=itdim, idimy=ny, &
+                         idimf=idf, idimk=nk, iopt=iopt)
+        call check(kord(1) == 24 .and. index(solver%last_message(), 'DIVAF') > 0, &
+                   'no DIVAF and no option 13: an error')
+        call setup(0)
+        call solver%diva(tspecs, y, f, kord, neq, derivs, idimt=itdim, idimy=ny, &
+                         idimf=idf, idimk=nk, iopt=iopt)
+        call check(kord(1) == 24 .and. index(solver%last_message(), 'DIVAO') > 0, &
+                   'no DIVAO and no option 14: an error')
+        ! options 13 and 14, and neither routine: reverse communication
+        call setup(0)
+        iopt(1:6) = [16, 50, 300, 13, 14, 0]
+        call solver%diva(tspecs, y, f, kord, neq, idimt=itdim, idimy=ny, idimf=idf, &
+                         idimk=nk, iopt=iopt)
+        do n = 1, 100000
+            if (kord(2) == 0) then
+                call derivs(solver, tspecs, y, f, kord)     ! derivatives wanted
+            else if (kord(2) < 0 .and. kord(1) /= 0) then
+                exit                                        ! finished (1), or an error
+            end if                                          ! (kord(2) > 0: output, none here)
+            call solver%divaa(tspecs, y, f, kord)
+        end do
+        call check(kord(1) == 1 .and. on_orbit(tspecs(1)), &
+                   'options 13 and 14 without the routines: the integration is right')
+    end subroutine missing_routines
+
     subroutine fatal_interpolation()
         !! interpolation (DIVAIN) while the derivatives are computed: a fatal
         !! error in DIVAIN, which does nothing; the integration goes on
@@ -273,6 +306,8 @@
     call error_case(20, 24, 'option', 'option 7 with K7 = -1')
     call error_case(21, 24, 'option', 'option 6 with K6 > 500')
     call error_case(22, 24, 'TSPECS', 'TSPECS too small for option 5')
+
+    call missing_routines()
 
     write (*, '(A)') 'errors and warnings during the integration:'
     call fatal_interpolation()

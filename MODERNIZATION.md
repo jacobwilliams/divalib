@@ -500,6 +500,13 @@ Option 9 (saving the solution) is left out at first.
 - `test_api` checks them: every step of a fixed step run, a change of the
   step size, the derivatives of the two-body problem, and the statistics.
 
+- **DIVAF and DIVAO are optional** in `DIVA` and `DIVAA`: they are not
+  needed with reverse communication (options 13 and 14), and a missing
+  one without its option is a setup error (`KORD(1) = 24`). `divalib` no
+  longer passes a placeholder routine. (DIVAA calls them through local
+  procedure pointers: gfortran can't call an optional dummy procedure
+  from the internal procedures through host association.)
+
 **Step 2 -- done.** DIVAA's state machine is now split into the twelve
 sections that the MATH77 code marks with banner comments:
 

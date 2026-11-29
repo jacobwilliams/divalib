@@ -536,8 +536,8 @@
         ! printed if wanted, and available from message()
         me%core = fresh_core
         call me%core%set_message_options(print=me%print_messages, stop_on_fatal=.false.)
-        call me%core%diva(me%tspecs, me%yv, me%f, me%kord, me%neq, unused, unused, &
-                          size(me%tspecs), size(me%yv), size(me%f), size(me%kord), me%iopt)
+        call me%core%diva(me%tspecs, me%yv, me%f, me%kord, me%neq, idimt=size(me%tspecs), &
+                          idimy=size(me%yv), idimf=size(me%f), idimk=size(me%kord), iopt=me%iopt)
         if (me%kord(1) /= 0 .and. me%kord(2) == -1 .and. me%kord(1) > 1) then
             call me%set_error('start: DIVA found an error in the setup: ' // me%core%last_message())
         else
@@ -557,15 +557,6 @@
 
     end subroutine start
 
-    subroutine unused(me, tspecs, y, f, kord)
-        !! the engine is used with reverse communication: never called
-        use diva_core, only: diva_class
-        class(diva_class), intent(inout) :: me
-        real(wp) :: tspecs(*), y(*), f(*)  !! (not used)
-        integer :: kord(*)                 !! (not used)
-        error stop 'divalib: internal error (callback used with reverse communication)'
-    end subroutine unused
-
     subroutine advance(me, event)
         !! Integrate to the next output point or event.
         class(diva_solver), intent(inout) :: me
@@ -579,7 +570,7 @@
         end if
         me%event_k = 0
         do
-            if (me%resume) call me%core%divaa(me%tspecs, me%yv, me%f, me%kord, unused, unused)
+            if (me%resume) call me%core%divaa(me%tspecs, me%yv, me%f, me%kord)
             me%resume = .true.
             select case (me%kord(2))
             case (0)
