@@ -42,3 +42,5 @@ Options, set as environment variables:
 - **Refactoring that should not change behavior** (restructuring, renaming, kind changes, and so on): `run.sh` must still pass.
 - **A bug fix:** make the same fix in `patches/math77-bugfixes.patch`, so the comparison is still like for like. Add a regression test to `test/` and record the bug in `MODERNIZATION.md`.
 - **A new feature:** add a scenario to `difftest.F90` only if the F77 code can run it too.
+- **No Inf or NaN in the tests.** The F77 code still has arithmetic IFs, and where an arithmetic IF sends a NaN depends on the processor (ARM and x86-64 differ). So no scenario may produce Inf or NaN; the DZERO pole function is kept finite for this reason.
+- **Platform differences** can be checked on Apple Silicon by running the suite as x86-64 builds under Rosetta: `pixi exec --platform osx-64 -s "gfortran=16.*" -- bash compat/run.sh`.

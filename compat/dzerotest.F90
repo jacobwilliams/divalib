@@ -56,7 +56,9 @@ contains
         case (2);  f = exp(x) - 2.0_wp
         case (3);  f = (x - 1.0_wp)**3                     ! triple root
         case (4);  f = sign(1.0_wp, x - 0.37_wp)           ! jump discontinuity
-        case (5);  f = 1.0_wp / (x - 0.55_wp)              ! pole
+        case (5);  f = 1.0_wp / sign(max(abs(x - 0.55_wp), 1.0e-300_wp), x - 0.55_wp) ! pole
+                   ! (finite: with Inf/NaN the original's arithmetic IFs branch
+                   ! differently on different processors)
         case (6);  f = x**2 + 1.0_wp                       ! no zero
         case (7);  f = x - 3.0_wp                          ! zero outside [a, b]
         case (8);  f = (x - 0.3_wp)**9                     ! very flat
