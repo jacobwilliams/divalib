@@ -62,21 +62,96 @@ the highest derivative of each equation. `integrate` can be called again
 with a later `tout` to continue. To extend the solver with problem data,
 extend the `diva_solver` type; the derivative routine receives it as `me`.
 
-To handle the output points and events one at a time, use `advance`:
+### Printing the solution during the integration
+
+There is no output callback. Instead, `advance` integrates to the next
+output point (or event) and returns, so the solution can be printed, or
+anything else done, in the calling loop. This prints the time and the
+state every 10 seconds:
 
 ```fortran
-call s%set_events(g, n_interpolating=1)           ! zeros of g(1) are events
-call s%start(0.0_wp, y0, tf=10.0_wp, output_interval=1.0_wp)
+program every_10_seconds
+    use divalib
+    implicit none
+    type(diva_solver) :: s
+    integer :: event
+
+    ! a damped oscillator, x'' = -w^2 x - c x', as one second order equation
+    call s%initialize(neq=1, order=2, derivs=oscillator)
+    call s%set_tolerance(1.0e-10_wp)
+    call s%start(0.0_wp, [1.0_wp, 0.0_wp], tf=60.0_wp, output_interval=10.0_wp)  ! [x, x']
+
+    write (*, '(A8, 2A16)') 't (s)', 'x', "x'"
+    do
+        call s%advance(event)
+        select case (event)
+        case (DIVA_INITIAL, DIVA_OUTPUT)   ! t = 0, 10, 20, ..., 60
+            write (*, '(F8.1, 2ES16.7)') s%t(), s%y()
+        case (DIVA_FINISHED)
+            exit
+        case (DIVA_ERROR)
+            error stop s%message()
+        end select
+    end do
+
+contains
+
+    subroutine oscillator(me, t, y, f)
+        class(diva_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:)   ! y = [x, x']
+        real(wp), intent(out) :: f(:)     ! f = [x'']
+        real(wp), parameter :: w = 0.5_wp, c = 0.05_wp
+        f(1) = -w**2 * y(1) - c * y(2)
+    end subroutine oscillator
+
+end program every_10_seconds
+```
+
+```text
+   t (s)               x              x'
+     0.0   1.0000000E+00   0.0000000E+00
+    10.0   1.7878581E-01   3.7455747E-01
+    20.0  -5.2920882E-01   1.6198978E-01
+    30.0  -3.3731295E-01  -1.5712275E-01
+    40.0   1.7509922E-01  -1.6620470E-01
+    50.0   2.8031810E-01   2.3419038E-02
+    60.0   1.5029795E-02   1.1093658E-01
+```
+
+The output points are interpolated, so they do not limit the step size.
+Here `tf` is also an output point; otherwise add `DIVA_FINAL`, the event
+at `tf`, to the printed cases. Other output options of `start`:
+
+| option | event returned by `advance` |
+|---|---|
+| `output_interval=dt` | `DIVA_OUTPUT` at `t0 + k*dt` |
+| `output_points=[...]` | `DIVA_POINT` at each of the points (`point_index()` says which) |
+| `every_step=.true.` | `DIVA_STEP` at the end of every step |
+| `every_n_steps=n` | `DIVA_N_STEPS` every n steps |
+| `report_step_changes=.true.` | `DIVA_STEP_CHANGE` when the step size changes |
+
+At any of these, `interpolate(t, y)` gives the solution anywhere in the
+last step.
+
+### Events
+
+Event functions are given with `set_events`; `advance` stops at their
+zeros:
+
+```fortran
+call s%set_events(g, n_interpolating=1)        ! zeros of g(1) are events
+call s%start(0.0_wp, y0, tf=100.0_wp)
 do
     call s%advance(event)
     select case (event)
-    case (DIVA_INITIAL, DIVA_OUTPUT, DIVA_FINAL); print *, s%t(), s%y()
-    case (DIVA_EVENT);    print *, 'zero of g', s%event_index(), ' at', s%t()
+    case (DIVA_EVENT);    print *, 'zero of g', s%event_index(), ' at t =', s%t()
     case (DIVA_FINISHED); exit
     case (DIVA_ERROR);    error stop s%message()
     end select
 end do
 ```
+
+where `g(me, t, y, g)` computes the event functions.
 
 ### Settings
 
