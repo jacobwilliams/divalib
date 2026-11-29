@@ -8,8 +8,9 @@
 !  Also shows extending `diva_class` to carry problem data into the
 !  user's derivative routine.
 
-    program test_instances
-
+    module test_instances_data
+    !! the data and the user routines of [[test_instances]] (a module, so that no
+    !! internal procedure is passed as an argument)
     use diva_core
     use iso_fortran_env, only: wp => real64, error_unit
 
@@ -47,35 +48,7 @@
     logical :: nest = .false.  !! run a full integration of B in A's output
     type(vdp_solver) :: sb3
 
-    ! 1. each problem alone
-    rec_a => ra1; rec_b => rb1
-    call setup_a(a1); call run_alone(a1, 1)
-    call setup_b(b1); call run_alone(b1, 2)
-    write (*, '(A,2I5)') 'outputs (alone): ', ra1%nout, rb1%nout
-
-    ! 2. interleaved, one reverse communication call at a time
-    rec_a => ra2; rec_b => rb2
-    call setup_a(a2); call setup_b(b2)
-    call run_interleaved(a2, b2)
-    call compare(ra1, ra2, 'A interleaved with B gives the same results as A alone')
-    call compare(rb1, rb2, 'B interleaved with A gives the same results as B alone')
-
-    ! 3. B integrated completely inside each output call of A
-    rec_a => ra3; rec_b => rb3
-    call setup_a(a3)
-    nest = .true.
-    call run_alone(a3, 1)
-    nest = .false.
-    call compare(ra1, ra3, 'A with B nested in its output gives the same results')
-    call compare(rb1, rb3, 'B nested in the output of A gives the same results as B alone')
-
-    if (n_failed > 0) then
-        write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
-        error stop 1
-    end if
-    write (*, '(A)') 'All instance tests PASSED'
-
-contains
+    contains
 
     subroutine setup_a(p)
         !! circular two body orbit, as two second order equations
@@ -240,6 +213,42 @@ contains
             p%yout(:, p%nout) = y(1:2)
         end if
     end subroutine record_t
+
+    end module test_instances_data
+
+    program test_instances
+    use test_instances_data
+    use iso_fortran_env, only: wp => real64, error_unit
+
+    implicit none
+
+    ! 1. each problem alone
+    rec_a => ra1; rec_b => rb1
+    call setup_a(a1); call run_alone(a1, 1)
+    call setup_b(b1); call run_alone(b1, 2)
+    write (*, '(A,2I5)') 'outputs (alone): ', ra1%nout, rb1%nout
+
+    ! 2. interleaved, one reverse communication call at a time
+    rec_a => ra2; rec_b => rb2
+    call setup_a(a2); call setup_b(b2)
+    call run_interleaved(a2, b2)
+    call compare(ra1, ra2, 'A interleaved with B gives the same results as A alone')
+    call compare(rb1, rb2, 'B interleaved with A gives the same results as B alone')
+
+    ! 3. B integrated completely inside each output call of A
+    rec_a => ra3; rec_b => rb3
+    call setup_a(a3)
+    nest = .true.
+    call run_alone(a3, 1)
+    nest = .false.
+    call compare(ra1, ra3, 'A with B nested in its output gives the same results')
+    call compare(rb1, rb3, 'B nested in the output of A gives the same results as B alone')
+
+    if (n_failed > 0) then
+        write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
+        error stop 1
+    end if
+    write (*, '(A)') 'All instance tests PASSED'
 
     end program test_instances
 !*************************************************************************

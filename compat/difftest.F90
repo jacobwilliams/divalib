@@ -25,6 +25,7 @@ module prob
 #endif
     implicit none
     integer, parameter :: wp = kind(1.0d0)
+    integer, parameter :: nf = 400, nk = 60, nt = 20, ny = 64  !! array sizes
     integer :: isc = 0      !! scenario
     integer :: iprob = 1    !! problem
     integer :: neqp = 4     !! number of equations
@@ -52,7 +53,7 @@ contains
         integer :: kord(*)
         real(wp) :: r, tp, mu
         integer :: k3, iflag, nstop
-        real(wp) :: g7(2), gt7(2), tint(2), yy(64), ff(64)
+        real(wp) :: g7(2), gt7(2), tint(2), yy(ny), ff(nf)
         save g7, gt7
         nfcall = nfcall + 1
         if (ngx > 0) then
@@ -72,7 +73,7 @@ contains
         if (isc == 38 .and. nfcall == 12) then
             ! interpolation is not allowed while computing derivatives
             tint(1) = t(1); tint(2) = 0.0_wp
-            yy(1:64) = y(1:64); ff(1:64) = f(1:64)
+            yy = y(1:ny); ff = f(1:nf)   ! (all of F: DIVAIN reads the differences)
             MECALL(divain)(tint, yy, ff, kord)
         end if
         select case (iprob)
@@ -124,7 +125,7 @@ contains
 #endif
         real(wp) :: tspecs(*), y(*), f(*)
         integer :: kord(*)
-        real(wp) :: g(4), gt(4), tint(2), yy(64), ff(64)
+        real(wp) :: g(4), gt(4), tint(2), yy(ny), ff(nf)
         integer :: iflag, nstop, iop2(4)
         real(wp) :: fopt(4)
         save g, gt
@@ -150,7 +151,7 @@ contains
             ! interpolate halfway back over the last step
             tint(1) = tspecs(1) - 0.25_wp*tspecs(2)
             tint(2) = tspecs(2)
-            yy(1:64) = y(1:64); ff(1:64) = f(1:64)
+            yy = y(1:ny); ff = f(1:nf)   ! (all of F: DIVAIN reads the differences)
             MECALL(divain)(tint, yy, ff, kord)
             write (*, '(A,1P,5E25.16)') ' i', tint(1), yy(1:nyout)
         end if
@@ -158,7 +159,7 @@ contains
             ! extrapolate too far: gives a warning, then the values
             tint(1) = tspecs(1) + 5.0_wp*tspecs(2)
             tint(2) = 0.0_wp
-            yy(1:64) = y(1:64); ff(1:64) = f(1:64)
+            yy = y(1:ny); ff = f(1:nf)   ! (all of F: DIVAIN reads the differences)
             MECALL(divain)(tint, yy, ff, kord)
             write (*, '(A,1P,5E25.16)') ' x', tint(1), yy(1:nyout)
         end if
@@ -216,7 +217,6 @@ program difftest
 #else
     external diva, divaa, divaco, divadb
 #endif
-    integer, parameter :: nf = 400, nk = 60, nt = 20, ny = 64
     real(wp) :: tspecs(nt), y(ny), f(nf), rd(3)
     integer :: kord(nk), iopt(60), id(5), neq, i, ncall, itdim, idf
     character(len=16) :: arg

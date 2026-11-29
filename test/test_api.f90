@@ -99,8 +99,9 @@
     end module test_api_problems
 !*************************************************************************
 
-    program test_api
-
+    module test_api_data
+    !! the data and the user routines of [[test_api]] (a module, so that no
+    !! internal procedure is passed as an argument)
     use divalib
     use diva_core, only: diva_class
     use test_api_problems
@@ -110,25 +111,7 @@
 
     integer :: n_failed = 0
 
-    call test_integrate()
-    call test_advance()
-    call test_engine_identical()
-    call test_events()
-    call test_extrapolating_event()
-    call test_tolerance_groups()
-    call test_mixed_orders()
-    call test_extended_type()
-    call test_equation_groups()
-    call test_errors()
-    call test_engine_errors()
-
-    if (n_failed > 0) then
-        write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
-        error stop 1
-    end if
-    write (*, '(A)') 'All API tests PASSED'
-
-contains
+    contains
 
     subroutine check(ok, msg)
         logical, intent(in) :: ok
@@ -421,6 +404,32 @@ contains
         call s%integrate(1.0_wp, y, istat)
         call check(istat == DIVA_ERROR, 'integrate before a successful start rejected')
     end subroutine test_errors
+
+    end module test_api_data
+
+    program test_api
+    use test_api_data
+    use iso_fortran_env, only: error_unit
+
+    implicit none
+
+    call test_integrate()
+    call test_advance()
+    call test_engine_identical()
+    call test_events()
+    call test_extrapolating_event()
+    call test_tolerance_groups()
+    call test_mixed_orders()
+    call test_extended_type()
+    call test_equation_groups()
+    call test_errors()
+    call test_engine_errors()
+
+    if (n_failed > 0) then
+        write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
+        error stop 1
+    end if
+    write (*, '(A)') 'All API tests PASSED'
 
     end program test_api
 !*************************************************************************

@@ -13,8 +13,9 @@
 !  * 1994-11-02 DRDIVA  Krogh  Changes to use M77CON
 !  * 1994-07-18 DRDIVA  Krogh   Last change.
 
-    program drdiva
-
+    module drdiva_data
+    !! the data and the user routines of [[drdiva]] (a module, so that no
+    !! internal procedure is passed as an argument)
     use diva_core
     use iso_fortran_env, only: wp => real64, error_unit
 
@@ -37,46 +38,8 @@
     real(wp) :: max_err
     integer :: n_out
 
-    max_err = 0.0_wp
-    n_out   = 0
-
-    neq         = 2
-    y(1:4)      = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp]
-    tspecs(1:4) = [0.0_wp, 1.0_wp, 6.283185307179586477_wp, 20.0_wp]  ! t, h, delt, tfinal
-
-    ! set option for error control, local absolute error < tol.
-    iopt(1) = 16
-    iopt(2) = 6;    kord(6) = 2
-    iopt(3) = 3;    f(3) = tol
-
-    ! group the system to be treated as a single unit, set tolerance value
-    ! set option for second order equations
-    iopt(4) = 17
-    iopt(5) = 2
-
-    ! flag end of options
-    iopt(6) = 0
-
-    ! do the integration
-    kord(1) = 0
-    do
-        call solver%diva(tspecs, y, f, kord, neq, divaf, divao, &
-                  itdim, iydim, ifdim, ikdim, iopt)
-        if (kord(1) == 1) exit
-    end do
-
-    write(*,'(A,I0,A,1P,E10.3)') 'output points: ', n_out, '   max error: ', max_err
-    if (abs(tspecs(1) - 20.0_wp) > 0.0_wp) then
-        write(error_unit,*) 'FAILED: did not reach tfinal: ', tspecs(1)
-        error stop 1
-    end if
-    if (n_out /= 5 .or. max_err > check_tol) then
-        write(error_unit,*) 'FAILED'
-        error stop 1
-    end if
-    write(*,'(A)') 'PASSED'
-
     contains
+
 !*************************************************************************
 
     !*************************************************************************
@@ -133,6 +96,53 @@
 
         end subroutine divao
     !*************************************************************************
+
+    end module drdiva_data
+
+    program drdiva
+    use drdiva_data
+    use iso_fortran_env, only: wp => real64, error_unit
+
+    implicit none
+
+    max_err = 0.0_wp
+    n_out   = 0
+
+    neq         = 2
+    y(1:4)      = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp]
+    tspecs(1:4) = [0.0_wp, 1.0_wp, 6.283185307179586477_wp, 20.0_wp]  ! t, h, delt, tfinal
+
+    ! set option for error control, local absolute error < tol.
+    iopt(1) = 16
+    iopt(2) = 6;    kord(6) = 2
+    iopt(3) = 3;    f(3) = tol
+
+    ! group the system to be treated as a single unit, set tolerance value
+    ! set option for second order equations
+    iopt(4) = 17
+    iopt(5) = 2
+
+    ! flag end of options
+    iopt(6) = 0
+
+    ! do the integration
+    kord(1) = 0
+    do
+        call solver%diva(tspecs, y, f, kord, neq, divaf, divao, &
+                  itdim, iydim, ifdim, ikdim, iopt)
+        if (kord(1) == 1) exit
+    end do
+
+    write(*,'(A,I0,A,1P,E10.3)') 'output points: ', n_out, '   max error: ', max_err
+    if (abs(tspecs(1) - 20.0_wp) > 0.0_wp) then
+        write(error_unit,*) 'FAILED: did not reach tfinal: ', tspecs(1)
+        error stop 1
+    end if
+    if (n_out /= 5 .or. max_err > check_tol) then
+        write(error_unit,*) 'FAILED'
+        error stop 1
+    end if
+    write(*,'(A)') 'PASSED'
 
     end program drdiva
 !*************************************************************************

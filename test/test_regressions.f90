@@ -17,8 +17,9 @@
 !     the previous call, which only worked when locals were static.  With
 !     automatic (stack) storage the integration hung or gave wrong results.
 
-    program test_regressions
-
+    module test_regressions_data
+    !! the data and the user routines of [[test_regressions]] (a module, so that no
+    !! internal procedure is passed as an argument)
     use diva_core
     use iso_fortran_env, only: wp => real64, error_unit
 
@@ -43,18 +44,7 @@
     real(wp) :: tout5(20)
     real(wp) :: g6(2), gt6(2), g7(2), gt7(2)
 
-    call case_option5_blocks()
-    call case_user_return()
-    call case_extrapolating_gstops()
-    call case_equation_groups()
-
-    if (n_failed > 0) then
-        write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
-        error stop 1
-    end if
-    write (*, '(A)') 'All regression tests PASSED'
-
-contains
+    contains
 
     subroutine init()
         tspecs = 0.0_wp; y = 0.0_wp; f = 0.0_wp; kord = 0; iopt = 0
@@ -211,6 +201,25 @@ contains
         max_err = max(max_err, abs(y(1) - cos(t)), abs(y(3) - sin(t)))
         if (nocall == istop_at) kord(1) = -1
     end subroutine output
+
+    end module test_regressions_data
+
+    program test_regressions
+    use test_regressions_data
+    use iso_fortran_env, only: wp => real64, error_unit
+
+    implicit none
+
+    call case_option5_blocks()
+    call case_user_return()
+    call case_extrapolating_gstops()
+    call case_equation_groups()
+
+    if (n_failed > 0) then
+        write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
+        error stop 1
+    end if
+    write (*, '(A)') 'All regression tests PASSED'
 
     end program test_regressions
 !*************************************************************************

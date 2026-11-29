@@ -1,5 +1,5 @@
 project: diva
-project_dir: ./src
+src_dir: ./src
 output_dir: ./doc
 project_github: https://github.com/jacobwilliams/divalib
 summary: Modern Fortran Edition of DIVA
@@ -14,7 +14,6 @@ display: public
          protected
 source: true
 graph: true
-exclude_dir: ./src/tests
 extra_mods: iso_fortran_env:https://gcc.gnu.org/onlinedocs/gfortran/ISO_005fFORTRAN_005fENV.html
 
 {!README.md!}

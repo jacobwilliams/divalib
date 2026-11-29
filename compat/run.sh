@@ -77,6 +77,7 @@ for i in $(seq 1 "$NSC"); do
         echo "scenario $i: same"
     else
         echo "scenario $i: DIFFERENT (rc=$r1/$r2)  diff $B/out/$i.orig $B/out/$i.new"
+        diff <(results "$B/out/$i.orig") <(results "$B/out/$i.new") | head -20
         fail=1
     fi
 done
@@ -92,6 +93,7 @@ if same zresults "$B/out/dzero.orig" "$B/out/dzero.new" "$r1" "$r2"; then
     echo "dzero: same  ($(grep -c '^case' "$B/out/dzero.new") searches)"
 else
     echo "dzero: DIFFERENT (rc=$r1/$r2)  diff $B/out/dzero.orig $B/out/dzero.new"
+    diff <(zresults "$B/out/dzero.orig") <(zresults "$B/out/dzero.new") | head -20
     fail=1
 fi
 

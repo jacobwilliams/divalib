@@ -16,8 +16,9 @@
 !  * 1993-05-05 DRDIVX  Krogh   Adjusted to simplify conversion to C.
 !  * 1992-03-10 DRDIVX Fred T. Krogh
 
-    program drdivx
-
+    module drdivx_data
+    !! the data and the user routines of [[drdivx]] (a module, so that no
+    !! internal procedure is passed as an argument)
     use diva_core
     use iso_fortran_env, only: wp => real64, error_unit
 
@@ -42,52 +43,6 @@
     real(wp) :: g6(1), gt6(1)
     integer  :: n_gstop
     logical  :: gstop_ok
-
-    n_gstop  = 0
-    gstop_ok = .true.
-
-
-    neq         = 2
-    tspecs(1:4) = [0.0_wp, 1.0_wp, 100.0_wp, 4.0_wp]
-    y(1:4)      = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp]
-
-    ! Set option for error control, local absolute error < 1.D-10.
-    iopt(1) = 16
-    iopt(2) = 6;  kord(6) = 2
-    iopt(3) = 3;  f(3) = tol
-    ! Group the system to be treated as a single unit, set tolerance value
-    ! Set option for second order equations
-    iopt(4) = 17
-    iopt(5) = 2
-    ! Set option for a G-Stop
-    iopt(6) = 6
-    iopt(7) = 1
-    ! Get diagnostic output for 5 steps to test MESS
-    iopt(8)  = 10
-    iopt(9)  = 5
-    iopt(10) = 0
-    ! Set option to initialize some space to 0, and end of options.
-    iopt(11) = 11
-    iopt(12) = 0
-
-
-    ! Do the integration
-    kord(1) = 0
-    do
-        call solver%diva(tspecs, y, f, kord, neq, divaf, divao, 4, iydim, ifdim, 6, iopt)
-        if (kord(1) == 1) exit
-    end do
-    call solver%divadb(45, tspecs, y, f, kord, '0Sample of DIVA Debug')
-    call solver%divaco(id, rd)
-    write(*,'(A,I1,A,I4,A,I2,A,1P,E14.7)') &
-        ' KEMAX=', id(1), '  KSTEP=', id(2), '  NUMDT=', id(3), '  EMAX=', rd(1)
-
-    ! the G-stop at t = pi should have been found exactly once in [0,4]
-    if (n_gstop /= 1 .or. .not. gstop_ok) then
-        write(error_unit,*) 'FAILED: G-stop check. n_gstop=', n_gstop
-        error stop 1
-    end if
-    write(*,'(A)') 'PASSED'
 
     contains
 
@@ -132,6 +87,58 @@
         write (*, '(1P,SP,4E15.6 / 8X,I3, 4X, 3E15.6/A)') &
             tspecs(1), y(1), y(2), f(1), iflag, y(3), y(4), f(2), ' '
     end subroutine divao
+
+    end module drdivx_data
+
+    program drdivx
+    use drdivx_data
+    use iso_fortran_env, only: wp => real64, error_unit
+
+    implicit none
+
+    n_gstop  = 0
+    gstop_ok = .true.
+
+    neq         = 2
+    tspecs(1:4) = [0.0_wp, 1.0_wp, 100.0_wp, 4.0_wp]
+    y(1:4)      = [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp]
+
+    ! Set option for error control, local absolute error < 1.D-10.
+    iopt(1) = 16
+    iopt(2) = 6;  kord(6) = 2
+    iopt(3) = 3;  f(3) = tol
+    ! Group the system to be treated as a single unit, set tolerance value
+    ! Set option for second order equations
+    iopt(4) = 17
+    iopt(5) = 2
+    ! Set option for a G-Stop
+    iopt(6) = 6
+    iopt(7) = 1
+    ! Get diagnostic output for 5 steps to test MESS
+    iopt(8)  = 10
+    iopt(9)  = 5
+    iopt(10) = 0
+    ! Set option to initialize some space to 0, and end of options.
+    iopt(11) = 11
+    iopt(12) = 0
+
+    ! Do the integration
+    kord(1) = 0
+    do
+        call solver%diva(tspecs, y, f, kord, neq, divaf, divao, 4, iydim, ifdim, 6, iopt)
+        if (kord(1) == 1) exit
+    end do
+    call solver%divadb(45, tspecs, y, f, kord, '0Sample of DIVA Debug')
+    call solver%divaco(id, rd)
+    write(*,'(A,I1,A,I4,A,I2,A,1P,E14.7)') &
+        ' KEMAX=', id(1), '  KSTEP=', id(2), '  NUMDT=', id(3), '  EMAX=', rd(1)
+
+    ! the G-stop at t = pi should have been found exactly once in [0,4]
+    if (n_gstop /= 1 .or. .not. gstop_ok) then
+        write(error_unit,*) 'FAILED: G-stop check. n_gstop=', n_gstop
+        error stop 1
+    end if
+    write(*,'(A)') 'PASSED'
 
     end program drdivx
 !*************************************************************************

@@ -13,8 +13,9 @@
 !  * 1993-05-05 DRDIVDB  Krogh  Adjusted to simplify conversion to C.
 !  * 1989-05-04 Fred T. Krogh
 
-    program drdivdb
-
+    module drdivdb_data
+    !! the data and the user routines of [[drdivdb]] (a module, so that no
+    !! internal procedure is passed as an argument)
     use diva_core
     use iso_fortran_env, only: wp => real64, error_unit
 
@@ -31,6 +32,43 @@
     integer  :: neq, kord(6), iopt(7)
     real(wp) :: tspecs(4)
     real(wp) :: f(ifdim), y(iydim)
+
+    contains
+
+    subroutine divaf(me, t, y, f, kord)
+        !! Sample derivative subroutine for use with DIVA
+        !! This evaluates derivatives for a simple two body problem.
+        class(diva_class), intent(inout) :: me
+        real(wp) :: t(*), y(*), f(*)
+        integer  :: kord(*)
+        real(wp) :: tp
+        tp = y(1)*y(1) + y(3)*y(3)
+        tp = 1.0_wp / (tp * sqrt(tp))
+        f(1) = -y(1) * tp
+        f(2) = -y(3) * tp
+    end subroutine divaf
+
+    subroutine divao(me, tspecs, y, f, kord)
+        !! Sample output subroutine for use with DIVA.
+        !! This subroutine gives output for a simple two body problem.
+        class(diva_class), intent(inout) :: me
+        real(wp) :: tspecs(*), y(*), f(*)
+        integer  :: kord(*)
+        if (kord(1) == 1) then
+            write (*, '(12X,A//,8X,A,13X,A,11X,A,9X,A)') &
+                'RESULTS FOR A SIMPLE 2-BODY PROBLEM', 'T', 'U/V', 'UP/VP', 'UPP/VPP'
+        end if
+        write (*, '(1P,SP,4E15.6 / 15X, 3E15.6/A)') &
+            tspecs(1), y(1), y(2), f(1), y(3), y(4), f(2), ' '
+    end subroutine divao
+
+    end module drdivdb_data
+
+    program drdivdb
+    use drdivdb_data
+    use iso_fortran_env, only: wp => real64, error_unit
+
+    implicit none
 
     neq         = 2
     tspecs(1:4) = [0.0_wp, 1.0_wp, 6.283185307179586477_wp, 20.0_wp]
@@ -61,35 +99,6 @@
         error stop 1
     end if
     write(*,'(A)') 'PASSED'
-
-    contains
-
-    subroutine divaf(me, t, y, f, kord)
-        !! Sample derivative subroutine for use with DIVA
-        !! This evaluates derivatives for a simple two body problem.
-        class(diva_class), intent(inout) :: me
-        real(wp) :: t(*), y(*), f(*)
-        integer  :: kord(*)
-        real(wp) :: tp
-        tp = y(1)*y(1) + y(3)*y(3)
-        tp = 1.0_wp / (tp * sqrt(tp))
-        f(1) = -y(1) * tp
-        f(2) = -y(3) * tp
-    end subroutine divaf
-
-    subroutine divao(me, tspecs, y, f, kord)
-        !! Sample output subroutine for use with DIVA.
-        !! This subroutine gives output for a simple two body problem.
-        class(diva_class), intent(inout) :: me
-        real(wp) :: tspecs(*), y(*), f(*)
-        integer  :: kord(*)
-        if (kord(1) == 1) then
-            write (*, '(12X,A//,8X,A,13X,A,11X,A,9X,A)') &
-                'RESULTS FOR A SIMPLE 2-BODY PROBLEM', 'T', 'U/V', 'UP/VP', 'UPP/VPP'
-        end if
-        write (*, '(1P,SP,4E15.6 / 15X, 3E15.6/A)') &
-            tspecs(1), y(1), y(2), f(1), y(3), y(4), f(2), ' '
-    end subroutine divao
 
     end program drdivdb
 !*************************************************************************
