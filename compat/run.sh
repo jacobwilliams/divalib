@@ -23,7 +23,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
 FC=${FC:-gfortran}
-NSC=${NSC:-72}
+NSC=${NSC:-78}
 FL=(-g -O0 -fno-range-check)
 B="$here/build"
 
@@ -35,7 +35,9 @@ cp "$here"/math77/* "$B/orig/"
 if [ -z "${UNPATCHED:-}" ]; then
     (cd "$B/orig" && patch -s -p1 < "$here/patches/math77-bugfixes.patch") || exit 1
 fi
-(cd "$B/orig" && "$FC" -std=legacy -w "${FL[@]}" -c d1mach.f90 diva.f divadb.f \
+# MATH77 relies on local variables keeping their values between calls (static
+# storage, as most F77 compilers of its time did), so compile it that way.
+(cd "$B/orig" && "$FC" -std=legacy -w -fno-automatic "${FL[@]}" -c d1mach.f90 diva.f divadb.f \
     divag.f dmess.f dzero.f mess.f optchk.f) || exit 1
 orig_objs=(d1mach.o diva.o divadb.o divag.o dmess.o dzero.o mess.o optchk.o)
 
@@ -85,7 +87,7 @@ fi
 
 # --- demo drivers ----------------------------------------------------------
 for d in drdiva drdivdb drdivx; do
-    (cd "$B/orig" && "$FC" -std=legacy -w "${FL[@]}" $d.f "${orig_objs[@]}" -o $d) || exit 1
+    (cd "$B/orig" && "$FC" -std=legacy -w -fno-automatic "${FL[@]}" $d.f "${orig_objs[@]}" -o $d) || exit 1
     (cd "$B/new" && "$FC" "${NFL[@]}" "$root/test/$d.f90" "${new_objs[@]}" -o $d) || exit 1
     run "$B/orig/$d" > "$B/out/$d.orig" 2>&1
     run "$B/new/$d" 2>&1 | grep -v -e '^PASSED' -e '^output points' > "$B/out/$d.new"

@@ -108,6 +108,12 @@ contains
             f(1) = y(1)
             f(2) = -10.0_wp*y(2)
             f(3) = cos(t(1))*y(3)
+        case (8)   ! 2-body, first order, with (deterministic) noise in f
+            r = y(1)**2 + y(2)**2
+            tp = 1.0_wp/(r*sqrt(r))
+            f(1) = y(3); f(2) = y(4)
+            f(3) = -y(1)*tp*(1.0_wp + 1.0e-12_wp*sin(1.0e9_wp*t(1)))
+            f(4) = -y(2)*tp
         end select
     end subroutine derivs
 
@@ -461,6 +467,31 @@ program difftest
     case (72) ! error: option 10 equation selection out of order
         kord(40:41) = [3, 2]
         iopt(1:7) = [16, 50, 300, 10, 6, 40, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (73) ! noise limits the precision (very tight tolerance)
+        iprob = 8
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-15_wp
+    case (74) ! noise, relative error test
+        iprob = 8
+        kord(50:51) = [-2, 4]; f(300:301) = [1.0e-15_wp, 1.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]
+    case (75) ! error: step size needed < HMIN (option 12)
+        f(320:323) = [0.0_wp, 0.0_wp, 0.05_wp, 0.0_wp]
+        iopt(1:6) = [16, 50, 300, 12, 320, 0]; kord(50) = 4; f(300) = 1.0e-12_wp
+    case (76) ! error: H so small that TN + H = TN
+        tspecs(1:4) = [1.0e17_wp, 1.0e-3_wp, 1.0_wp, 1.0e17_wp + 64.0_wp]
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (77) ! option 18 (variational equation groups) with option 19 (order groups)
+        iprob = 6
+        y(1:4) = [1.0_wp, 0.0_wp, 1.0_wp, 0.0_wp]
+        kord(45:46) = [2, 4]
+        kord(40:42) = [-1, 4, 0]
+        iopt(1:8) = [16, 50, 300, 18, 45, 19, 40, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (78) ! option 18 with one tolerance group (relative) over both groups
+        iprob = 6
+        y(1:4) = [1.0_wp, 0.0_wp, 1.0_wp, 0.0_wp]
+        kord(45:46) = [2, 4]
+        kord(50:51) = [-2, 4]; f(300:301) = [1.0e-9_wp, 1.0_wp]
+        iopt(1:6) = [16, 50, 300, 18, 45, 0]
     case default
         stop 'bad scenario'
     end select

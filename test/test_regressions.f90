@@ -12,6 +12,10 @@
 !  3. Extrapolating G-stops (option 7): the same G-stop was reported
 !     forever, and an extrapolating G-stop after an interpolating one
 !     produced a spurious interpolating G-stop.
+!  4. Option 18 (groups of equations, e.g. variational equations) with a
+!     tolerance group that spans the groups: DIVACR used its local EPS from
+!     the previous call, which only worked when locals were static.  With
+!     automatic (stack) storage the integration hung or gave wrong results.
 
     program test_regressions
 
@@ -42,6 +46,7 @@
     call case_option5_blocks()
     call case_user_return()
     call case_extrapolating_gstops()
+    call case_equation_groups()
 
     if (n_failed > 0) then
         write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
@@ -141,6 +146,20 @@ contains
             write (*, '(A,I3,A,F14.10)') '          nstop=', ifound(i), '  t=', tfound(i)
         end do
     end subroutine case_extrapolating_gstops
+
+    subroutine case_equation_groups()
+        !! x'' = -x/r^3, y'' = -y/r^3 as two groups of one equation each
+        !! (option 18), with one absolute tolerance for both.
+        write (*, '(A)') 'Option 18 groups with one tolerance group:'
+        icase = 4
+        call init()
+        kord(45:46) = [1, 2]
+        kord(50) = 2; f(100) = tol
+        iopt(1:8) = [16, 50, 100, 17, 2, 18, 45, 0]
+        call run(4)
+        call check(kord(1) == 1 .and. tspecs(1) == 6.0_wp, 'integration completed')
+        call check(max_err < 1.0e-7_wp, 'solution accurate at output points')
+    end subroutine case_equation_groups
 
     subroutine derivs(me, t, y, f, kord)
         class(diva_class), intent(inout) :: me

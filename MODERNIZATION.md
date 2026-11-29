@@ -57,7 +57,28 @@ and each has a regression test in
    - **Fix:** ignore `IGSTOP` unless `IGTYPE` says a stop of that type is
      pending.
 
-5. **`drdivx.f` demo driver segfaulted.**
+5. **Results depended on stale local values in DIVACR.**
+   - **Cause:** MATH77 assumes that local variables keep their values
+     between calls (static storage, as most F77 compilers of its time
+     did) without declaring them `SAVE`. With option 18 (groups of
+     equations, e.g. variational equations), DIVACR is called once per
+     group. When a tolerance group spans two equation groups, the second
+     call uses the `EPS` left over from the first; the option 19 order
+     grouping variables carry over in the same way.
+   - **Symptom:** with today's default stack storage the value is
+     whatever happens to be on the stack. The integration hung (scenario
+     19 with zero-initialized locals) or gave different results.
+   - **Fix:** these variables are now components of `diva_class`
+     (`cr_eps`, `cr_ilgror`, ...).
+   - **Reference build:** the compat harness compiles the F77 code with
+     `-fno-automatic`, the storage model MATH77 was written for.
+   - **Check:** the modern library gives identical results for all
+     scenarios whether locals start as zero, NaN or garbage
+     (`-finit-local-zero` / `-finit-real=snan` / `-finit-integer=...`).
+   - **Test:** regression test 4 (option 18 groups sharing one tolerance
+     group).
+
+6. **`drdivx.f` demo driver segfaulted.**
    - **Symptom:** the driver crashed when run.
    - **Cause:** it passes `DIVAF` and `DIVAO` as arguments but does not
      declare them `EXTERNAL`, so the compiler treated them as variables.
@@ -66,7 +87,7 @@ and each has a regression test in
 
 ### In the earlier f90 refactor in this repository
 
-6. **`DIVADB` printed zeros instead of about 20 internal variables.**
+7. **`DIVADB` printed zeros instead of about 20 internal variables.**
    - **Cause:** commit `307f4ad` commented out the `EQUIVALENCE` statements
      in `divamc_module` (`rvc2`↔`dnoise`, `dvc1`↔`tg`, `dvc2`↔`hc`). The
      debug dump relies on them.
@@ -90,7 +111,7 @@ and each has a regression test in
 | 5 | `double precision` → `real(wp)`; `1.D-3`-style literals → `1.0e-3_wp`. | done |
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
 | 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
-| 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: all routines except DIVAA. | in progress |
+| 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: every routine; no GO TO is left. | done |
 | 9 | New object-oriented user API. | planned |
 | 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
 
@@ -174,8 +195,9 @@ The original plan for this phase:
 Progress:
 
 - **Restructured, with intents on all arguments:** DIVACO, DIVABU, DIVAIN,
-  DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO, OPTCHK, DIVADB, DIVA.
-  Remaining: DIVAA.
+  DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO, OPTCHK, DIVADB, DIVA,
+  DIVAA. No GO TO, arithmetic IF, computed GO TO or labelled DO is left
+  in the library.
   - Every GO TO is gone; the routines use `if`/`select case`, `do`
     loops, and internal procedures for shared code.
   - In DIVAG each labelled block became an internal procedure named for
@@ -265,6 +287,25 @@ Progress:
   - DIVA's input errors: NTE = 0, bad option 5 settings and blocks, bad
     equation orders (options 17 and -17), no option 16, bad tolerance
     groups, and bad option 18/19/10 vectors.
+- **DIVAA**, the main integration loop, is now an explicit state machine:
+  `machine: do` / `select case (next)`.
+  - Each original statement label that was a jump target is a state
+    named after it (`s1110` is label 1110), so the code can still be
+    compared with MATH77 and its comments. There are 121 states.
+  - A GO TO became `next = sNNNN; cycle machine`, and a computed GO TO
+    became a `select case`.
+  - The translation was done by a script after hand-restructuring the
+    local loops at labels 710--715 (discontinuity adjustment) and
+    1990--2060 (selecting the next output point).
+  - DIVAA cannot simply be split into procedures that call each other:
+    its jump graph has cycles, including the step loop itself, so the
+    call stack would grow on every step. Breaking it into higher-level
+    procedures (start, step, stepsize selection, output) belongs with the
+    new API (Phase 3).
+- **More harness scenarios (73--78):** noise limiting the precision
+  (absolute and relative error), step size < HMIN, TN + H = TN,
+  options 18 + 19, and option 18 with a tolerance group spanning the
+  equation groups.
 - **Note:** fpm 0.13 does not always rebuild the test programs when only
   a module they use changes. After changing the layout of `diva_class`,
   run `fpm clean --all` before `fpm test`.
