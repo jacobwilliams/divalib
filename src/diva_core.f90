@@ -618,17 +618,17 @@
 
       real(wp), parameter :: CM1 = -1.0_wp
 
-!
-! ************** START OF EXECUTABLE CODE ******************
-!
-!     **** TEST IF CONTINUING AN INTEGRATION
+      !
+      ! ************** START OF EXECUTABLE CODE ******************
+      !
+      ! **** TEST IF CONTINUING AN INTEGRATION
       if (KORD(1) /= 0) then
          ! continue an integration
          call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
          return
       end if
 
-!     **** INITIALIZE VARIOUS SCALARS
+      ! **** INITIALIZE VARIOUS SCALARS
       IHI = 0
       me%kstep = 0
       me%kqmxis = 0
@@ -638,7 +638,7 @@
       me%nte = NEQ
       me%ne = me%nte
       me%tolg = 0.0_wp
-!     **** SET UP OPTIONS
+      ! **** SET UP OPTIONS
       if (IOPT(1) /= 0) call DIVAOP(me, IOPT, F)
       IOPIVA = [1111, 0]
       call DIVAOP(me, IOPIVA, F)
@@ -669,7 +669,7 @@
       me%tmarka(1) = TSPECS(1)
       me%tmarka(2) = TSPECS(4) + TSPECS(2)
 
-!     **** DONE WITH INITIALIZATION AND CHECKING INPUTS
+      ! **** DONE WITH INITIALIZATION AND CHECKING INPUTS
       if (me%iop(13) + me%iop(14) + me%iop(15) /= 0) return
       call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
 
@@ -1104,13 +1104,13 @@
       real(wp), parameter :: C10 = 10.0_wp
       real(wp), parameter :: C16 = 16.0_wp
       real(wp), parameter :: C4096 = 4096.0_wp
-!
+      !
       integer I, J, K, J1, J2, L, LX
       real(wp) XP, XP1
 
-!
-!                      Declarations for error message processing.
-!
+      !
+      ! Declarations for error message processing.
+      !
       integer :: next !! the current state of DIVAA (named by the label in the
                       !! original code: s0660 is label 660, etc.)
       logical :: SKIPCK
@@ -1145,9 +1145,9 @@
                                     !! for the errors with KORD1I = 1 to 8 on entry to the
                                     !! error processing (state 2240)
       character(len=:), allocatable :: ERRTXT
-!
-! ************** START OF EXECUTABLE CODE ******************************
-!
+      !
+      ! ************** START OF EXECUTABLE CODE ******************************
+      !
       ! Continuing after a user requested return (KORD(1) < 0 set in DIVAF
       ! or DIVAO): continue as if KORD(1) had not been changed.
       if (me%usrret) then
@@ -1254,7 +1254,7 @@
                   end if
                   next = s1840
             case (s0680)
-!     **** SPECIAL OUTPUT CASE (EXTRAPOLATION OR GSTOP)
+                  ! **** SPECIAL OUTPUT CASE (EXTRAPOLATION OR GSTOP)
                   select case (me%iop(17))
                   case (1)
                      next = s1220
@@ -1277,11 +1277,11 @@
                   end select
                   next = s0690
             case (s0690)
-!     **** RESET TMARK BEFORE GOING WHERE DIRECTED BY KEXIT
+                  ! **** RESET TMARK BEFORE GOING WHERE DIRECTED BY KEXIT
                   me%iop(17) = me%iop(17) - 2
                   next = s1890
             case (s0700)
-!     **** USER HAS REQUESTED A RESTART
+                  ! **** USER HAS REQUESTED A RESTART
                   me%kord2i = -5
                   me%igflg = 0
                   RESTRT = .true.
@@ -1299,10 +1299,10 @@
                   next = s0710
             case (s0710)
                   RESTRT = .false.
-!                Set up for a discontinuity
+                  ! Set up for a discontinuity
                   XP = TSPECS(1)
                   if (KORD(2) == 3) then
-!                Adjust for discontinuity in Y
+                     ! Adjust for discontinuity in Y
                      call jump_base_values()
                   else
                      me%igflg = -3
@@ -1318,7 +1318,7 @@
                      do J = 1, me%ny
                         Y(me%nyny + J - 1) = Y(J)
                      end do
-!          Move difference tables back one step
+                     ! Move difference tables back one step
                      me%tn = TSPECS(1)
                      do
                         call DIVABU(me, F, KORD)
@@ -1330,7 +1330,7 @@
                         K = 0
                      end do
                   end if
-!      Take step to discontinuity.
+                  ! Take step to discontinuity.
                   me%g(1,1) = (XP - me%tn)
                   me%erep = -abs(me%erep)
                   me%kis = 1000
@@ -1353,9 +1353,9 @@
             select case (next)
             case (s0720)
                   RESTRT = .false.
-! ********
-! INITIALIZE FOR STARTING AN INTEGRATION
-! ********
+                  ! ********
+                  ! INITIALIZE FOR STARTING AN INTEGRATION
+                  ! ********
                   me%g(1,1) = TSPECS(2)
                   me%lsc = 8
                   me%linc = -5
@@ -1373,27 +1373,27 @@
             case (s0730)
 
 
-! GO COMPUTE INITIAL DERIVATIVES
+                  ! GO COMPUTE INITIAL DERIVATIVES
                   me%kord2i = -6
-!++  Code for VAREQ is active
+                  ! ++  Code for VAREQ is active
                   me%ics = 0
                   me%icf = me%ne
                   next = s0740
             case (s0740)
-!++  End
+                  ! ++  End
                   me%kord1i = me%kpred
                   next = s1360
             case (s0750)
-!   RETURN AFTER COMPUTING INITIAL (OR NOISE TEST) DERIVATIVES
+                  ! RETURN AFTER COMPUTING INITIAL (OR NOISE TEST) DERIVATIVES
                   continue
-!++  Code for VAREQ is active
+                  ! ++  Code for VAREQ is active
                   if (me%iop(18) == 0) then
                      next = s0790
                      cycle section
                   end if
                   next = s0760
             case (s0760)
-!.    **** SPECIAL LOGIC TO COMPUTE VARIATIONAL DERIVATIVES
+                  ! .    **** SPECIAL LOGIC TO COMPUTE VARIATIONAL DERIVATIVES
                   if (me%kord1i == 3) then
                      next = s0770
                      cycle section
@@ -1424,10 +1424,10 @@
                   end if
                   next = s1360
             case (s0790)
-!++  End
+                  ! ++  End
                   me%ics = 1
                   me%icf = me%ne
-!++  Code for VAREQ is active
+                  ! ++  Code for VAREQ is active
                   if (me%kord2i == 0) then
                      if (me%erep <= 0) then
                         next = s2220
@@ -1436,12 +1436,12 @@
                      next = s1430
                      cycle section
                   end if
-!++  End
+                  ! ++  End
                   if (me%linc + 5 == 0) then
                      next = s0810
                      cycle section
                   end if
-!     **** SOLUTION HAS BEEN INTERPOLATED AND F COMPUTED
+                  ! **** SOLUTION HAS BEEN INTERPOLATED AND F COMPUTED
                   continue
                   me%kord1i = 0
                   me%linc = me%linc - 1
@@ -1469,10 +1469,10 @@
             section: do
             select case (next)
             case (s0800)
-! END OF SPECIAL CODE FOR INITIALIZATION AT THE START
-! ********
-! UPDATE VARIABLES TO PREPARE FOR NEXT STEP
-! ********
+                  ! END OF SPECIAL CODE FOR INITIALIZATION AT THE START
+                  ! ********
+                  ! UPDATE VARIABLES TO PREPARE FOR NEXT STEP
+                  ! ********
                   me%ldt = 0
                   me%eimin = C2P5M3+me%eimin*(C6*me%eave+me%eimax)/((me%eimin+C1)*(C6*me%eimax+me%eave))
                   next = s0810
@@ -1481,28 +1481,28 @@
                      Y(me%nyny + J - 1) = Y(J)
                   end do
                   me%tn = TSPECS(1)
-! ********
-! TEST FOR VARIOUS TYPES OF OUTPUT
-! ********
-!     TEST FOR END OF STEP OUTPUT (OR IF DUMP OUTPUT TO BE TESTED FOR)
+                  ! ********
+                  ! TEST FOR VARIOUS TYPES OF OUTPUT
+                  ! ********
+                  ! TEST FOR END OF STEP OUTPUT (OR IF DUMP OUTPUT TO BE TESTED FOR)
                   if (me%iop(6) == 0) then
                      next = s0840
                      cycle section
                   end if
-!   SET UP FOR END OF STEP OUTPUT
+                  ! SET UP FOR END OF STEP OUTPUT
                   me%kord1i = 6
                   next = s1810
             case (s0830)
-!     SET UP AFTER OTHER COMPUTATIONS HAVE BEEN MADE (TSPECS(1)/=TN)
+                  ! SET UP AFTER OTHER COMPUTATIONS HAVE BEEN MADE (TSPECS(1)/=TN)
                   me%kord1i = 6
                   next = s0860
             case (s0840)
-!     TEST FOR AN OUTPUT POINT
+                  ! TEST FOR AN OUTPUT POINT
                   if (me%g(1,1) * (me%tmarka(1) - me%tn) <= 0) then
                      next = s1760
                      cycle section
                   end if
-!     TEST FOR TOO MANY STEPS OUTPUT
+                  ! TEST FOR TOO MANY STEPS OUTPUT
                   continue
                   if (me%ksout > me%kstep) then
                      next = s0890
@@ -1517,22 +1517,22 @@
                   end if
                   next = s0870
             case (s0870)
-!     GO INTERPOLATE VALUES AT END OF LAST STEP
+                  ! GO INTERPOLATE VALUES AT END OF LAST STEP
                   TSPECS(1) = me%tn
                   next = s1780
             case (s0880)
-!     CONTINUE AFTER TOO MANY STEPS OUTPUT
+                  ! CONTINUE AFTER TOO MANY STEPS OUTPUT
                   continue
                   me%ksout = me%kstep + me%iop(4)
                   next = s0890
             case (s0890)
                   continue
-!++  Code for DUMP is active
+                  ! ++  Code for DUMP is active
                   if (me%iop(9) == 0) then
                      next = s0920
                      cycle section
                   end if
-!++  Code for DUMP is active
+                  ! ++  Code for DUMP is active
                   me%kqmxis = me%kqmaxi
                   me%kis = me%kis + 1
                   if (me%kis /= 0) then
@@ -1541,22 +1541,22 @@
                   end if
                   next = s0900
             case (s0900)
-!.   TIME TO DUMP THE SOLUTION
+                  ! .   TIME TO DUMP THE SOLUTION
                   me%kord1i = 9
-!.    SET TO UPDATE THE DIFFERENCE TABLE
+                  ! .    SET TO UPDATE THE DIFFERENCE TABLE
                   if (me%ldt == 1) then
                      next = s1810
                      cycle section
                   end if
-! Note that doing this update can lead to very small differences in the
-! results because of round off differences.
+                  ! Note that doing this update can lead to very small differences in the
+                  ! results because of round off differences.
                   me%ldt = -2
                   next = s1780
             case (s0920)
-!++  End
-! END OF TESTING FOR VARIOUS TYPES OF OUTPUT
-!   TEST IF STEPSIZE MAY BE INCREASED OR IF TESTS SHOULD BE MADE
-!   FOR DECREASING THE STEPSIZE (OR IF STARTING OR USER SELECTING H)
+                  ! ++  End
+                  ! END OF TESTING FOR VARIOUS TYPES OF OUTPUT
+                  ! TEST IF STEPSIZE MAY BE INCREASED OR IF TESTS SHOULD BE MADE
+                  ! FOR DECREASING THE STEPSIZE (OR IF STARTING OR USER SELECTING H)
                   me%kstep = me%kstep + 1
                   if (me%linc == 0) then
                      next = s0980
@@ -1567,8 +1567,8 @@
                      cycle section
                   end if
                   continue
-!     **** ONLY POSSIBLE VALUES AT THIS POINT ARE
-!          LINC = -2 OR -5
+                  ! **** ONLY POSSIBLE VALUES AT THIS POINT ARE
+                  ! LINC = -2 OR -5
                   if (me%linc + 5 == 0) then
                      next = s1110
                      cycle section
@@ -1586,13 +1586,13 @@
             section: do
             select case (next)
             case (s0940)
-! ********
-! ERROR ESTIMATES INDICATE STEPSIZE CAN BE INCREASED
-! ********
+                  ! ********
+                  ! ERROR ESTIMATES INDICATE STEPSIZE CAN BE INCREASED
+                  ! ********
                   me%hc = me%hincc
                   if (me%linc > 1) me%hc = me%hc ** me%linc
                   me%g(1,1) = me%hc * me%g(1,1)
-!     TEST IF NEW STEPSIZE IS TOO BIG
+                  ! TEST IF NEW STEPSIZE IS TOO BIG
                   if (abs(me%g(1,1)) > me%hmax) then
                      if (me%hmax <= 0) then
                         next = s0970
@@ -1607,7 +1607,7 @@
                   me%robnd = CP3 + me%hincc
                   next = s1110
             case (s0960)
-!     NEW STEPSIZE IS TOO BIG
+                  ! NEW STEPSIZE IS TOO BIG
                   if (abs(me%xi(1)) >= me%hmaxp9) then
                      next = s0970
                      cycle section
@@ -1615,15 +1615,15 @@
                   me%g(1,1) = sign(me%hmax, me%g(1,1))
                   next = s0950
             case (s0970)
-!     RESTORE THE OLD STEPSIZE
+                  ! RESTORE THE OLD STEPSIZE
                   me%g(1,1) = me%xi(1)
                   me%linc = 0
                   next = s1150
             case (s0980)
-! END OF CODE FOR CASE WHEN ERROR ESTIMATES INDICATE STEPSIZE INCREASE
-! ********
-! TEST IF ESTIMATED ERRORS INDICATE STEPSIZE SHOULD BE DECREASED
-! ********
+                  ! END OF CODE FOR CASE WHEN ERROR ESTIMATES INDICATE STEPSIZE INCREASE
+                  ! ********
+                  ! TEST IF ESTIMATED ERRORS INDICATE STEPSIZE SHOULD BE DECREASED
+                  ! ********
                   me%robnd = C1P3
                   if (me%eimax <= me%eave) then
                      next = s0990
@@ -1646,14 +1646,14 @@
                   me%robnd = CP3 + (me%sigma(me%kqmaxs)/me%sigma(me%kqmaxs-1))
                   next = s1180
             case (s1010)
-!     TEST IF STEPSIZE SHOULD BE REDUCED
+                  ! TEST IF STEPSIZE SHOULD BE REDUCED
                   if (me%emax * me%eimax < EXR * me%eave) then
                      next = s1180
                      cycle section
                   end if
-! ********
-! ERROR ESTIMATES INDICATE STEPSIZE SHOULD BE REDUCED
-! ********
+                  ! ********
+                  ! ERROR ESTIMATES INDICATE STEPSIZE SHOULD BE REDUCED
+                  ! ********
                   me%hc = me%hdec
                   if (me%eimin <= EIMINO) then
                      next = s1030
@@ -1689,12 +1689,12 @@
                   me%g(1,1) = sign(me%hmin, me%g(1,1))
                   next = s1090
             case (s1050)
-!     STEPSIZE IS TOO SMALL TO BE REDUCED
-!     SET UP ERROR INDICATORS AND PREPARE FOR RETURN TO USER
+                  ! STEPSIZE IS TOO SMALL TO BE REDUCED
+                  ! SET UP ERROR INDICATORS AND PREPARE FOR RETURN TO USER
                   me%kord1i = 8
                   next = s2240
             case (s1070)
-!     PROCEED WITH CURRENT STEPSIZE DESPITE ERROR BEING TOO BIG
+                  ! PROCEED WITH CURRENT STEPSIZE DESPITE ERROR BEING TOO BIG
                   me%g(1,1) = me%xi(1)
                   TSPECS(2) = me%g(1,1)
                   me%emax = C0
@@ -1705,21 +1705,21 @@
                   end if
                   next = s1430
             case (s1080)
-!     SET LSC TO END STARTING PHASE
+                  ! SET LSC TO END STARTING PHASE
                   me%lsc = 2
                   next = s1090
             case (s1090)
-!     CHECK IF REPEATING A STEP
+                  ! CHECK IF REPEATING A STEP
                   if (me%linc /= -1) then
                      next = s1110
                      cycle section
                   end if
                   next = s1100
             case (s1100)
-!   WHEN REPEATING A STEP, BACK UP THE DIFFERENCES AND STEPSIZE INFO.
+                  ! WHEN REPEATING A STEP, BACK UP THE DIFFERENCES AND STEPSIZE INFO.
                   call DIVABU(me, F, KORD)
-!   TEST IF NOISE TEST (LINC = -7) OR IF H IS NOT
-!     BEING CHANGED (LINC = -4)
+                  ! TEST IF NOISE TEST (LINC = -7) OR IF H IS NOT
+                  ! BEING CHANGED (LINC = -4)
                   if (me%linc + 4 < 0) then
                      next = s1780
                      cycle section
@@ -1730,15 +1730,15 @@
                   end if
                   next = s1110
             case (s1110)
-! ********
-! STEPSIZE IS TO BE CHANGED
-! ********
+                  ! ********
+                  ! STEPSIZE IS TO BE CHANGED
+                  ! ********
                   continue
-! MODIFY STEPSIZE TO REDUCE ROUNDOFF ERROR IN ACCUMULATING INDEP. VAR.
+                  ! MODIFY STEPSIZE TO REDUCE ROUNDOFF ERROR IN ACCUMULATING INDEP. VAR.
                   me%aa_tp = C2 * abs(me%tn) + C4096 * abs(me%g(1,1))
                   me%aa_tp = (me%aa_tp + abs(me%g(1,1))) - me%aa_tp
                   if (me%aa_tp /= C0) me%g(1,1) = sign(me%aa_tp, me%g(1,1))
-!     TEST IF NEW STEPSIZE SELECTED ACTUALLY GIVES A CHANGE
+                  ! TEST IF NEW STEPSIZE SELECTED ACTUALLY GIVES A CHANGE
                   if (me%g(1,1) == TSPECS(2)) then
                      next = s1140
                      cycle section
@@ -1752,11 +1752,11 @@
                   end if
                   next = s1120
             case (s1120)
-!     SETUP TO TELL USER ABOUT STEPSIZE CHANGE (OR TO CHANGE STEPSIZE)
+                  ! SETUP TO TELL USER ABOUT STEPSIZE CHANGE (OR TO CHANGE STEPSIZE)
                   me%kord1i = 8
                   next = s0860
             case (s1130)
-!     RETURN AFTER TELLING USER ABOUT STEPSIZE CHANGE
+                  ! RETURN AFTER TELLING USER ABOUT STEPSIZE CHANGE
                   me%g(1,1) = TSPECS(2)
                   next = s1140
             case (s1140)
@@ -1764,9 +1764,9 @@
                   next = s1150
             case (s1150)
                   me%hc = min(EOVEP2, abs(me%g(1,1))) / EEPS2
-! ********
-! PREPARE FOR BEGINNING A NEW STEP
-! ********
+                  ! ********
+                  ! PREPARE FOR BEGINNING A NEW STEP
+                  ! ********
                   if (me%linc > 0) then
                      me%linc = min(me%linc, me%lincq) + me%lincq
                      next = s1190
@@ -1781,7 +1781,7 @@
                      next = s1200
                      cycle section
                   end if
-!     **** GIVE SINGULARITY DIAGNOSTIC
+                  ! **** GIVE SINGULARITY DIAGNOSTIC
                   me%kord1i = 5
                   next = s2240
             case default
@@ -1821,24 +1821,24 @@
                   me%g(1,1) = CP875 * me%g(1,1)
                   next = s1110
             case (s1230)
-!     **** GIVE OUTPUT AT CURRENT TMARK (WITH EXTRAPOLATION)
+                  ! **** GIVE OUTPUT AT CURRENT TMARK (WITH EXTRAPOLATION)
                   me%kord1i = -me%kmark
                   next = s1770
             case (s1240)
-!     **** INTEGRATE TO TMARKX
+                  ! **** INTEGRATE TO TMARKX
                   me%kqicon = -1
                   next = s1250
             case (s1250)
-!   TEST IF SUBROUTINE FOR COMPUTING INTEGRATION COEFF. SHOULD BE CALLED
+                  ! TEST IF SUBROUTINE FOR COMPUTING INTEGRATION COEFF. SHOULD BE CALLED
                   continue
-!++  Code for ~STIFF is active
+                  ! ++  Code for ~STIFF is active
                   if (me%kqmaxi < me%kqicon) then
                      next = s1320
                      cycle section
                   end if
-!++  End
-!   GO COMPUTE COEFFICIENTS REQUIRED FOR THE INTEGRATION
-!     TEST IF STARTING
+                  ! ++  End
+                  ! GO COMPUTE COEFFICIENTS REQUIRED FOR THE INTEGRATION
+                  ! TEST IF STARTING
                   if (me%lsc < 7) then
                      next = s1310
                      cycle section
@@ -1846,13 +1846,13 @@
                   next = s1260
             case (s1260)
                   me%kqmaxi = 2
-!   INITIALIZE FOR EQUATIONS WHICH ARE NOT STIFF
+                  ! INITIALIZE FOR EQUATIONS WHICH ARE NOT STIFF
                   me%kqmaxd = 0
                   call DIVAHC(me)
                   J = me%ndtf
                   do I = 1, me%nte
                      KORD(I + 3) = 1
-!     INITIALIZE THE DIFFERENCE TABLE
+                     ! INITIALIZE THE DIFFERENCE TABLE
                      if (me%ldt == -4) F(J) = F(I)
                      F(J + 1) = C0
                      F(J + 2) = C0
@@ -1867,31 +1867,31 @@
                   me%ldt = 1
                   next = s1330
             case (s1310)
-!   INTEGRATION IS NOT BEING STARTED
+                  ! INTEGRATION IS NOT BEING STARTED
                   K = KORD(me%kemax + 3)
                   me%sigmas = me%sigma(K)
                   call DIVAHC(me)
-!     **** ADJUST EAVE
+                  ! **** ADJUST EAVE
                   me%aa_tps1 = me%beta(K)
                   if (me%aa_tps1 > C1) me%aa_tps1 = CP5 * me%aa_tps1 + CP5
                   me%eave = me%eave * me%aa_tps1 * (me%sigma(K) / me%sigmas)
-!     TEST BELOW USED TO GET SAME RESULTS WITH/WITHOUT EXTRA EQUATIONS
+                  ! TEST BELOW USED TO GET SAME RESULTS WITH/WITHOUT EXTRA EQUATIONS
                   if (K > me%kqicon) me%lsc = max(me%lsc, -3)
                   next = s1320
             case (s1320)
-! END OF SPECIAL LOGIC FOR CASE WHEN INTEG. COEFF. ROUTINE IS CALLED
+                  ! END OF SPECIAL LOGIC FOR CASE WHEN INTEG. COEFF. ROUTINE IS CALLED
                   continue
                   next = s1330
             case (s1330)
-! ********
-! PREDICT Y
-! ********
+                  ! ********
+                  ! PREDICT Y
+                  ! ********
                   continue
-!++  Code for ~ARGM is active
+                  ! ++  Code for ~ARGM is active
                   call DIVAPR(me, Y, Y(me%nyny), F, KORD)
                   next = s1340
             case (s1340)
-!     GO GET PREDICTED DERIVATIVES
+                  ! GO GET PREDICTED DERIVATIVES
                   me%kord1i = me%kpred
                   next = s1350
             case default
@@ -1906,9 +1906,9 @@
             section: do
             select case (next)
             case (s1350)
-! ********
-! CALL DIVAF  (OR RETURN)
-! ********
+                  ! ********
+                  ! CALL DIVAF  (OR RETURN)
+                  ! ********
                   me%kord2i = 0
                   next = s1360
             case (s1360)
@@ -1921,19 +1921,19 @@
                   call DIVAF(me, TSPECS(1), Y, F, KORD(1))
                   next = s1380
             case (s1380)
-!     TEST FOR SPECIAL USER RETURN
+                  ! TEST FOR SPECIAL USER RETURN
                   if (KORD(1) < 0) then
                      next = s2120
                      cycle section
                   end if
-!     TEST FOR SPECIAL CASE
+                  ! TEST FOR SPECIAL CASE
                   if (me%kord2i /= 0) then
                      next = s0660
                      cycle section
                   end if
-! ********
-! TRANSFER CONTROL TO PROPER PLACE AFTER COMPUTING DERIVATIVES
-! ********
+                  ! ********
+                  ! TRANSFER CONTROL TO PROPER PLACE AFTER COMPUTING DERIVATIVES
+                  ! ********
                   if (me%kord1i < 2) then
                      next = s1400
                      cycle section
@@ -1943,17 +1943,17 @@
                      cycle section
                   end if
                   continue
-!++  Code for VAREQ is active
+                  ! ++  Code for VAREQ is active
                   if (me%ics <= me%icf) then
                      next = s1410
                      cycle section
                   end if
                   next = s0760
             case (s1400)
-!++  End
-! ********
-! PREPARE FOR CORRECTING, AND CORRECT Y
-! ********
+                  ! ++  End
+                  ! ********
+                  ! PREPARE FOR CORRECTING, AND CORRECT Y
+                  ! ********
                   me%itolep = 0
                   me%ilgrep = 0
                   me%iy = 1
@@ -1964,9 +1964,9 @@
                   next = s1410
             case (s1410)
                   continue
-!++  Code for ~ARGM is active
+                  ! ++  Code for ~ARGM is active
                   call DIVACR(me, Y, F, KORD, F(me%ntolf), KORD(me%iop(16)))
-!     TEST IF ESTIMATED ERROR IS TOO BIG (OR IF DIAGNOSTIC CALLED FOR)
+                  ! TEST IF ESTIMATED ERROR IS TOO BIG (OR IF DIAGNOSTIC CALLED FOR)
                   if (me%emax > me%erep) then
                      if (me%erep <= 0) then
                         next = s2210
@@ -1978,21 +1978,21 @@
                   next = s1420
             case (s1420)
                   continue
-!++  Code for VAREQ is active
+                  ! ++  Code for VAREQ is active
                   if (me%iop(18) /= 0) then
                      next = s0760
                      cycle section
                   end if
                   next = s1430
             case (s1430)
-!++  End
+                  ! ++  End
                   me%kord1i = 2
-!     TEST IF NOISE APPEARS TO LIMIT PRECISION
+                  ! TEST IF NOISE APPEARS TO LIMIT PRECISION
                   if (me%emax < C0) then
                      next = s1470
                      cycle section
                   end if
-!++  Code for ~STIFF is active
+                  ! ++  Code for ~STIFF is active
                   if (me%lsc == 0) then
                      next = s1360
                      cycle section
@@ -2003,8 +2003,8 @@
                   end if
                   next = s1450
             case (s1450)
-!     SET LSC=0 IF NOISE NO LONGER APPEARS TO LIMIT PRECISION
-!     OR IF THE END OF THE STARTING PHASE HAS BEEN REACHED
+                  ! SET LSC=0 IF NOISE NO LONGER APPEARS TO LIMIT PRECISION
+                  ! OR IF THE END OF THE STARTING PHASE HAS BEEN REACHED
                   me%lsc = 0
                   next = s1460
             case (s1460)
@@ -2025,9 +2025,9 @@
             section: do
             select case (next)
             case (s1470)
-! ********
-! NOISE APPEARS TO BE LIMITING PRECISION
-! ********
+                  ! ********
+                  ! NOISE APPEARS TO BE LIMITING PRECISION
+                  ! ********
                   continue
                   if (me%lsc <= 0) me%lsc = max(me%lsc - 1, -me%kqmaxs)
                   if (me%lsc == -1) then
@@ -2051,10 +2051,10 @@
                   end if
                   TSPECS(1) = me%tn + me%aa_tp
                   me%kord1i = 0
-!     **** GO TO BACK UP THE DIFFERENCES AND GET F(TSPECS(1))
+                  ! **** GO TO BACK UP THE DIFFERENCES AND GET F(TSPECS(1))
                   next = s1100
             case (s1510)
-!     **** COMPUTE 2-ND DIFFERENCE AT CLOSE SPACED T VALUES
+                  ! **** COMPUTE 2-ND DIFFERENCE AT CLOSE SPACED T VALUES
                   me%aa_tp2 = me%aa_tp3
                   next = s1520
             case (s1520)
@@ -2078,31 +2078,31 @@
                   end do
                   me%linc = 0
 
-!FTK Next two lines added 2009-10-15
+                  ! FTK Next two lines added 2009-10-15
                   if (abs(me%emax) < me%erep) then
                      next = s1460
                      cycle section
                   end if
-!FTK  LINC = -1  And then on 2015-03-14 commented out this line
+                  ! FTK  LINC = -1  And then on 2015-03-14 commented out this line
 
                   me%g(1,1) = CP875 * me%g(1,1)
                   next = s1040
             case (s1550)
-!     **** SET UP TO GIVE NOISE DIAGNOSTIC
+                  ! **** SET UP TO GIVE NOISE DIAGNOSTIC
                   me%kord1i = 6
                   next = s2240
             case (s1560)
-!     **** AFTER GIVING NOISE DIAGNOSTIC
+                  ! **** AFTER GIVING NOISE DIAGNOSTIC
                   me%kord1i = 2
                   if (KORD(2) >= 0) then
                      me%aa_tps1 = EEPS10
-!FTK Next line added 2009-10-15
+                     ! FTK Next line added 2009-10-15
                      if (me%aa_tps1 < 0.49_wp * me%rbq(2)) then
                         next = s1530
                         cycle section
                      end if
                   end if
-!     **** SET NEW VALUE FOR OFFENDING TOL
+                  ! **** SET NEW VALUE FOR OFFENDING TOL
                   F(me%ntolf + me%itolep - 1) = me%fdat(7)
                   if (me%linc + 7 /= 0) then
                      next = s1180
@@ -2117,7 +2117,7 @@
                   end if
                   next = s1610
             case (s1590)
-!     **** CHANGE HINCC AND ADJUST SIGMA( )
+                  ! **** CHANGE HINCC AND ADJUST SIGMA( )
                   if (me%lsc /= -4) then
                      next = s1580
                      cycle section
@@ -2148,10 +2148,10 @@
             section: do
             select case (next)
             case (s1610)
-!   END OF CODE FOR CASE WHEN NOISE APPEARS TO LIMIT PRECISION
-! ********
-! SPECIAL LOGIC FOR STARTING THE INTEGRATION
-! ********
+                  ! END OF CODE FOR CASE WHEN NOISE APPEARS TO LIMIT PRECISION
+                  ! ********
+                  ! SPECIAL LOGIC FOR STARTING THE INTEGRATION
+                  ! ********
                   if (me%lsc == 1) then
                      next = s0800
                      cycle section
@@ -2172,25 +2172,25 @@
                   next = s1630
             case (s1630)
                   me%ksstrt = me%kstep + 2
-!   TEST IF STEPSIZE IS TOO SMALL BEFORE ENDING STARTING PHASE
+                  ! TEST IF STEPSIZE IS TOO SMALL BEFORE ENDING STARTING PHASE
                   if (abs(me%g(1,1)) >= me%hmin) then
                      next = s1450
                      cycle section
                   end if
-!     GIVE DIAGNOSTIC FOR STEPSIZE TOO SMALL AT END OF START
+                  ! GIVE DIAGNOSTIC FOR STEPSIZE TOO SMALL AT END OF START
                   me%kord1i = 7
                   next = s2240
             case (s1640)
-!   SET LSC TO DO ONE DERIVATIVE EVAL. PER STEP
+                  ! SET LSC TO DO ONE DERIVATIVE EVAL. PER STEP
                   me%lsc = 1
                   next = s0800
             case (s1650)
-!     TEST IF FIRST TIME THROUGH THE FIRST STEP
+                  ! TEST IF FIRST TIME THROUGH THE FIRST STEP
                   if (me%lsc == 6) then
                      next = s1340
                      cycle section
                   end if
-!     END STARTING PHASE IF CONVERGENCE OF CORRECTOR ITERATES TOO SLOW
+                  ! END STARTING PHASE IF CONVERGENCE OF CORRECTOR ITERATES TOO SLOW
                   if (me%ldt == -5) then
                      next = s1660
                      cycle section
@@ -2216,10 +2216,10 @@
             section: do
             select case (next)
             case (s1670)
-! END OF SPECIAL LOGIC FOR STARTING THE INTEGRATION
-! ********
-! ESTIMATED ERROR IS TOO BIG
-! ********
+                  ! END OF SPECIAL LOGIC FOR STARTING THE INTEGRATION
+                  ! ********
+                  ! ESTIMATED ERROR IS TOO BIG
+                  ! ********
                   if (me%beta(2) < C1) then
                      next = s1690
                      cycle section
@@ -2239,12 +2239,12 @@
                      next = s1730
                      cycle section
                   end if
-!   REQUIRED STEPSIZE REDUCTION IS TOO RAPID -- GIVE A DIAGNOSTIC
+                  ! REQUIRED STEPSIZE REDUCTION IS TOO RAPID -- GIVE A DIAGNOSTIC
                   me%kord1i = 4
                   next = s2240
             case (s1700)
-!
-!     TEST KORD(2) AFTER ABOVE DIAGNOSTIC OR A DISCONTINUITY DIAGNOSTIC
+                  !
+                  ! TEST KORD(2) AFTER ABOVE DIAGNOSTIC OR A DISCONTINUITY DIAGNOSTIC
                   continue
                   if (KORD(2) == 0) then
                      next = s1730
@@ -2252,9 +2252,9 @@
                   end if
                   next = s1710
             case (s1710)
-!  TEST IF SOLUTION MUST BE DUMPED BEFORE A RESTART
+                  ! TEST IF SOLUTION MUST BE DUMPED BEFORE A RESTART
                   me%linc = -1
-!++  Code for DUMP is active
+                  ! ++  Code for DUMP is active
                   if (me%iop(9) == 0) then
                      next = s1750
                      cycle section
@@ -2266,14 +2266,14 @@
                   me%linc = -6
                   next = s1720
             case (s1720)
-!.    GO DUMP SOLUTION BEFORE REPEATING THE STEP
+                  ! .    GO DUMP SOLUTION BEFORE REPEATING THE STEP
                   me%kqmaxi = me%kqmxis
-!++  Code for DUMP is active
+                  ! ++  Code for DUMP is active
                   call DIVABU(me, F, KORD)
                   next = s0900
             case (s1730)
-!++  End
-!   SET UP TO REPEAT THE STEP
+                  ! ++  End
+                  ! SET UP TO REPEAT THE STEP
                   me%hc = CP5
                   next = s1740
             case (s1740)
@@ -2284,8 +2284,8 @@
                   end if
                   next = s1750
             case (s1750)
-!   RESTART THE INTEGRATION IF ERROR IS TOO BIG ON FIRST OR SECOND STEP
-! LOOP TO SELECT A NEW INITIAL STEPSIZE
+                  ! RESTART THE INTEGRATION IF ERROR IS TOO BIG ON FIRST OR SECOND STEP
+                  ! LOOP TO SELECT A NEW INITIAL STEPSIZE
                   me%lsc = 7
                   next = s1755
             case (s1755)
@@ -2308,11 +2308,11 @@
             section: do
             select case (next)
             case (s1760)
-!   END OF SELECTING A NEW INITIAL STEPSIZE
-! END OF LOGIC FOR CASE WHEN ESTIMATED ERROR IS TOO BIG
-! ********
-! INTEGRATION HAS REACHED AN OUTPUT POINT
-! ********
+                  ! END OF SELECTING A NEW INITIAL STEPSIZE
+                  ! END OF LOGIC FOR CASE WHEN ESTIMATED ERROR IS TOO BIG
+                  ! ********
+                  ! INTEGRATION HAS REACHED AN OUTPUT POINT
+                  ! ********
                   if (me%kmark == 0) then
                      next = s1920
                      cycle section
@@ -2340,14 +2340,14 @@
                      next = s1810
                      cycle section
                   end if
-!   OUTPUT POINT IS OBTAINED BY EXTRAPOLATION
+                  ! OUTPUT POINT IS OBTAINED BY EXTRAPOLATION
                   continue
-!++  Code for EXTRAP is active
+                  ! ++  Code for EXTRAP is active
                   me%kord1i = -me%kord1i
                   me%kord2i = -7
                   me%iop(17) = 4
-!.  TEST IF GSTOP-S ARE PRESENT
-!++  Code for EXTRAP &  GSTOP is active
+                  ! .  TEST IF GSTOP-S ARE PRESENT
+                  ! ++  Code for EXTRAP &  GSTOP is active
                   if (me%ngtot == 0) then
                      next = s1820
                      cycle section
@@ -2361,10 +2361,10 @@
                   end if
                   next = s0740
             case (s1810)
-!++  End
-! ********
-! CALL DIVAO  (OR RETURN)
-! ********
+                  ! ++  End
+                  ! ********
+                  ! CALL DIVAO  (OR RETURN)
+                  ! ********
                   me%kord2i = 1
                   next = s1820
             case (s1820)
@@ -2377,8 +2377,8 @@
                   call DIVAO(me, TSPECS(1), Y, F, KORD(1))
                   next = s1840
             case (s1840)
-!     TEST FOR SPECIAL USER RETURN OR FOR A RESTART
-!++  Code for DUMP is active
+                  ! TEST FOR SPECIAL USER RETURN OR FOR A RESTART
+                  ! ++  Code for DUMP is active
                   if (KORD(1) > 0) then
                      next = s1880
                      cycle section
@@ -2389,7 +2389,7 @@
                      next = s1870
                      cycle section
                   end if
-!.    **** GO DUMP THE SOLUTION
+                  ! .    **** GO DUMP THE SOLUTION
                   me%linc = -7
                   me%itolep = KORD(1)
                   me%idat(1) = KORD(2)
@@ -2414,11 +2414,11 @@
                      next = s0700
                      cycle section
                   end if
-!     SET KORD1I=1 TO INDICATE THAT END OF INTEGRATION HAS BEEN REACHED
+                  ! SET KORD1I=1 TO INDICATE THAT END OF INTEGRATION HAS BEEN REACHED
                   me%kord1i = 1
                   next = s2110
             case (s1880)
-!++  End
+                  ! ++  End
                   if (me%kord2i < 0) then
                      select case (-me%kord2i)
                      case (1)
@@ -2453,9 +2453,9 @@
                   end if
                   next = s1890
             case (s1890)
-! ********
-! TRANSFER CONTROL TO PROPER PLACE AFTER OUTPUT
-! ********
+                  ! ********
+                  ! TRANSFER CONTROL TO PROPER PLACE AFTER OUTPUT
+                  ! ********
                   if (me%kord1i < 5) then
                      next = s1910
                      cycle section
@@ -2472,13 +2472,13 @@
                      next = s1130
                      cycle section
                   end if
-!++  End
-! RETURN AFTER DUMPING THE SOLUTION
+                  ! ++  End
+                  ! RETURN AFTER DUMPING THE SOLUTION
                   continue
-!++  Code for DUMP is active
+                  ! ++  Code for DUMP is active
                   me%kis = 2
-!.    TEST IF SOLUTION DUMP DUE TO RESTART, END, OR
-!.    DROP IN INTEG. ORDER
+                  ! .    TEST IF SOLUTION DUMP DUE TO RESTART, END, OR
+                  ! .    DROP IN INTEG. ORDER
                   if (me%linc < 0) then
                      if (me%linc + 6 < 0) then
                         next = s1860
@@ -2514,11 +2514,11 @@
                   end if
                   next = s1920
             case (s1920)
-!   GET NEW TOUT
+                  ! GET NEW TOUT
                   me%tout = TSPECS(1) + TSPECS(3)
                   next = s1930
             case (s1930)
-! GET NEW TMARK (NEXT INDEP. VAR. OUTPUT POINT)
+                  ! GET NEW TMARK (NEXT INDEP. VAR. OUTPUT POINT)
                   XP = me%tmarka(1)
                   K = me%kmark
                   me%tmarka(1) = me%tout
@@ -2563,11 +2563,11 @@
                   L = me%iop(3)
                   next = s1990
             case (s1990)
-!
-!     **** LOOP TO SET NEW TMARK (AND TMARKX)
-!          (LX = 2 for TMARKX, the point for integrating/extrapolating to)
+                  !
+                  ! **** LOOP TO SET NEW TMARK (AND TMARKX)
+                  ! (LX = 2 for TMARKX, the point for integrating/extrapolating to)
                   do J = J1, J2
-!        **** TEST IF EXTRAPOLATION NOT POSSIBLE
+                     ! **** TEST IF EXTRAPOLATION NOT POSSIBLE
                      if (L == 0) then
                         LX = 1
                      else
@@ -2594,9 +2594,9 @@
                         LX = 1
                      end do
                   end do
-      ! Process the next block of option 5 output points (K5 < 0), but not
-      ! after TSPECS(4) has been processed (J1 = 4), which is always last.
-      ! (Original MATH77 code looped forever here when K5 < 0.)
+                  ! Process the next block of option 5 output points (K5 < 0), but not
+                  ! after TSPECS(4) has been processed (J1 = 4), which is always last.
+                  ! (Original MATH77 code looped forever here when K5 < 0.)
                   if ((me%iop(5) < 0) .and. (J1 /= 4)) then
                      next = s1950
                      cycle section
@@ -2606,7 +2606,7 @@
                      cycle section
                   end if
                   if (me%kmark == 4) me%kmark = 3
-!     **** TEST IF NEW TMARK IS ACCEPTABLE
+                  ! **** TEST IF NEW TMARK IS ACCEPTABLE
                   if (me%g(1,1) * (XP - me%tmarka(1)) == 0) then
                      next = s2080
                      cycle section
@@ -2623,14 +2623,14 @@
                   end if
                   next = s0670
             case (s2080)
-            ! After a restart the next output point need not have changed (e.g.
-            ! the restart is at an event before TSPECS(4)), so this is not an
-            ! error.  (Bug in original MATH77 code.)
+                  ! After a restart the next output point need not have changed (e.g.
+                  ! the restart is at an event before TSPECS(4)), so this is not an
+                  ! error.  (Bug in original MATH77 code.)
                   if ((K /= me%kmark) .or. RESTRT) then
                      next = s2070
                      cycle section
                   end if
-!++  Code for DUMP is active
+                  ! ++  Code for DUMP is active
                   if (me%kord1i == 3) then
                      next = s1850
                      cycle section
@@ -2641,7 +2641,7 @@
                      next = s2190
                      cycle section
                   end if
-! SETUP TO INDICATE ERROR IN SPECIFICATION OF OUTPUT POINTS
+                  ! SETUP TO INDICATE ERROR IN SPECIFICATION OF OUTPUT POINTS
                   me%kord1i = 2
                   me%idat(2) = me%kmark
                   if (me%kmark <= 3) me%idat(2) = me%kmark + 1
@@ -2659,14 +2659,14 @@
             section: do
             select case (next)
             case (s2110)
-! ********
-! RETURN TO USER
-! ********
+                  ! ********
+                  ! RETURN TO USER
+                  ! ********
                   me%kord2i = -1
                   KORD(1) = me%kord1i
                   next = s2130
             case (s2120)
-!     **** User requested return (KORD(1) < 0)
+                  ! **** User requested return (KORD(1) < 0)
                   me%usrret = .true.
                   next = s2130
             case (s2130)
@@ -2674,9 +2674,9 @@
                   next = s_return
                   return
             case (s2140)
-! ********
-! TRANSFER CONTROL TO PROPER PLACE AFTER RETURN TO USER
-! ********
+                  ! ********
+                  ! TRANSFER CONTROL TO PROPER PLACE AFTER RETURN TO USER
+                  ! ********
                   if (me%kord1i == 2) then
                      next = s1560
                      cycle section
@@ -2722,12 +2722,12 @@
                   end if
                   next = s2190
             case (s2190)
-!   ERROR MESSAGES HAVE BEEN IGNORED -- COMPUTATION CAN NOT CONTINUE
+                  ! ERROR MESSAGES HAVE BEEN IGNORED -- COMPUTATION CAN NOT CONTINUE
                   me%kord1i = 1
                   next = s2240
             case (s2200)
-!
-!        AFTER A DISCONTINUITY RETURN
+                  !
+                  ! AFTER A DISCONTINUITY RETURN
                   me%linc = -4
                   if (KORD(2) < 0) then
                      next = s1710
@@ -2739,22 +2739,22 @@
                   end if
                   next = s1100
             case (s2210)
-! ********
-! PROBLEM ENCOUNTERED WHEN CORRECTING
-! ********
+                  ! ********
+                  ! PROBLEM ENCOUNTERED WHEN CORRECTING
+                  ! ********
                   if (me%ldis == 0) then
                      next = s2230
                      cycle section
                   end if
-!           Extra checks when had a user specified discontinuity.
-!++  Code for VAREQ is active
+                  ! Extra checks when had a user specified discontinuity.
+                  ! ++  Code for VAREQ is active
                   if (me%iop(18) /= 0) then
                      next = s0760
                      cycle section
                   end if
                   next = s2220
             case (s2220)
-!++  End
+                  ! ++  End
                   me%kord1i = 2
                   me%ldis = me%ldis + 1
                   me%aa_tp = me%disadj / me%g(1,1)
@@ -2801,21 +2801,21 @@
                   end if
                   next = s1430
             case (s2230)
-!
+                  !
                   me%erep = abs(me%erep)
-!++  Code for DUMP is active
+                  ! ++  Code for DUMP is active
                   if (me%linc < -3) then
                      next = s1720
                      cycle section
                   end if
-!++  End
-!     BAD TOL
+                  ! ++  End
+                  ! BAD TOL
                   me%kord1i = 3
                   next = s2240
             case (s2240)
-! ********
-! ERROR PROCESSING
-! ********
+                  ! ********
+                  ! ERROR PROCESSING
+                  ! ********
                   me%fdat(1) = me%tn
                   me%fdat(2) = me%g(1,1)
                   me%idat(1) = me%kstep
@@ -2871,7 +2871,7 @@
                                         str(me%hmin) // '.'
                      end select
                      if (me%idat(2) < 1) then
-                        ! (no error estimate yet: nothing more to say)
+                     ! (no error estimate yet: nothing more to say)
                      else
                      ERRTXT = ERRTXT // ' (Estimated error)/(requested error) for equation ' // &
                               str(me%idat(2)) // ' is ' // str(me%fdat(J)) // '.'
@@ -2932,13 +2932,13 @@
     real(wp), parameter :: c0 = 0.0_wp
     real(wp), parameter :: c2 = 2.0_wp
 
-! ********
-! begin loop to back up difference tables
-! ********
+    ! ********
+    ! begin loop to back up difference tables
+    ! ********
     l = me%ndtf - 1
     do i = 1, me%nte
          kqq = kord(i + 3)
-!     equation is not stiff
+         ! equation is not stiff
          if (kqq > 2) then
             if (f(l + kqq) == c0) then
                ! order was increased, and thus must be decreased
@@ -2964,9 +2964,9 @@
     end do
 ! end of loop to back up difference tables
 
-! ********
-! back up xi to beginning of the step
-! ********
+    ! ********
+    ! back up xi to beginning of the step
+    ! ********
     i = me%ksc + 1
     if (i <= me%iop(11)) then
         tpd = me%xi(1)
@@ -5097,19 +5097,19 @@
       outer: do
          LNEG = 0
          do I = 5, LAST, 3
-!          Loop to sort on the low indices -- Inefficient algorithm to keep
-!          code short -- LAST should never be very big.
+            ! Loop to sort on the low indices -- Inefficient algorithm to keep
+            ! code short -- LAST should never be very big.
             MI = I
             MV = INTCHK(I)
             do L = I+3, LAST, 3
-!                                       Find mimimum from here down.
+               ! Find mimimum from here down.
                if (INTCHK(L) < MV) then
                   MI = L
                   MV = INTCHK(L)
                end if
             end do
             if (MI /= I) then
-!                                      Interchange to get low at top.
+               ! Interchange to get low at top.
                do L = -1, 1
                   N = INTCHK(I+L)
                   INTCHK(I+L) = INTCHK(MI+L)
@@ -5117,41 +5117,41 @@
                end do
             end if
             if (MV < 0) then
-!                   Save loc. of last entry that needs space to be found.
+               ! Save loc. of last entry that needs space to be found.
                LNEG = I
             else if (LNEG == 0) then
-!           Entry I and previous entries are in their correct sorted order.
+               ! Entry I and previous entries are in their correct sorted order.
                if (INTCHK(I+1) < 0) then
                   if (INTCHK(I-1) < -1000000) then
                      INTCHK(I-1) = INTCHK(I-1) + 2000000
                      INTCHK(I+1) = -INTCHK(I+1)
-!                               Save INTCHK index defining allocated space.
+                     ! Save INTCHK index defining allocated space.
                      KEX = KEX + 1
                      INTCHK(KEX) = I - 1
                   else
-!                      Error -- Got request for a negative amount of space.
+                     ! Error -- Got request for a negative amount of space.
                      ERRFND = .true.
                      INTCHK(I-1) = -abs(INTCHK(I-1))
                   end if
                end if
-!                   Save final location used by the option.
+               ! Save final location used by the option.
                INTCHK(I+1) = INTCHK(I) + INTCHK(I+1) - 1
                if (INTCHK(I) <= INTCHK(I-2)) then
-!                                              Error -- options overlap.
+                  ! Error -- options overlap.
                   INTCHK(I-1) = -abs(INTCHK(I-1))
                   ERRFND = .true.
                end if
             end if
          end do
          if (LNEG == 0) exit outer
-!        Find spaces that need to be allocated, starting with the smallest.
+         ! Find spaces that need to be allocated, starting with the smallest.
          ISTRT = LNEG
          I = LNEG
          do
             LWANT = INTCHK(LNEG)
             LOPT = INTCHK(LNEG+1)
             if (I == LNEG) then
-!                            Make fake entry to get started.
+               ! Make fake entry to get started.
                INTCHK(LNEG) = 1
                INTCHK(LNEG+1) = INTCHK(3)
             end if
@@ -5169,7 +5169,7 @@
                   end if
                end if
                if (.not. GOTLOC) then
-!                         Error -- IOPT not expecting starting loc.
+                  ! Error -- IOPT not expecting starting loc.
                   INTCHK(LNEG-1) = -abs(INTCHK(LNEG-1))
                   ERRFND = .true.
                end if
@@ -5182,7 +5182,7 @@
          end do
       end do outer
       if (INTCHK(LAST-1) > INTCHK(2)) then
-!                                    Not enough space available.
+         ! Not enough space available.
          GOTLOC = INTCHK(2) < 0
          if (.not. GOTLOC .and. LAST /= KEX) then
             if (INTCHK(KEX) == LAST - 3) then
@@ -5201,8 +5201,8 @@
       end if
       if (LAST /= KEX) INTCHK(LAST) = KEX
       if (ERRFND .or. DIAG) then
-!        Report the table, with the "first loc." of allocated space negated,
-!        then restore the signs.
+         ! Report the table, with the "first loc." of allocated space negated,
+         ! then restore the signs.
          ARG = ETEXT
          if (index(ARG, '$') > 0) ARG = ARG(1:index(ARG, '$')-1)
          do

@@ -212,7 +212,7 @@
       real(wp), parameter :: CP99 = 0.99_wp
       real(wp), parameter :: C1P031 = 1.03125_wp
       real(wp) :: FDAT(4) !! values for the messages
-!
+      !
       data LCHG /                                                       &
      &   1, 2, 0, 0, 0,                                                 &
      &   1, 1, 4, 5, 0,                                                 &
@@ -221,9 +221,9 @@
      &   1, 4, 5, 5, 0,                                                 &
      &   1, 5, 5, 5, 0 /
 
-!
-! INITIALIZE
-!
+    !
+    ! INITIALIZE
+    !
     if (mode < 0) then
         ! turn on the diagnostic print for -mode calls
         me%np = -1 - mode
