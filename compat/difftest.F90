@@ -164,13 +164,14 @@ contains
             write (*, '(A,1P,5E25.16)') ' x', tint(1), yy(1:nyout)
         end if
         if (istop_at > 0 .and. nocall == istop_at) kord(1) = -1
-        if ((isc == 56 .or. isc == 57) .and. nocall == 3) then
+        if (((isc == 56 .or. isc == 57) .and. nocall == 3) .or. &
+            (isc == 81 .and. nocall == 1) .or. (isc == 82 .and. nocall == 2)) then
             ! signal a weak discontinuity (in f only, or also in y)
             kord(1) = 0
             if (isc == 56) then
                 kord(2) = 2
             else
-                kord(2) = 3
+                kord(2) = 3   ! (isc 57, 81, 82)
                 y(1:nyout) = 0.0_wp
                 y(1) = 1.0e-3_wp   ! the jump in y(1)
             end if
@@ -505,6 +506,10 @@ program difftest
         tspecs(3:4) = [1.0e30_wp, 3.0_wp]
         restart_at_gstop = .true.
         iopt(1:7) = [16, 50, 300, 7, 1, 1, 0]; kord(50) = 2; f(300) = 1.0e-9_wp
+    case (81) ! jump in y at the initial output (done as a restart)
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
+    case (82) ! jump in y in the starting phase (done as a restart)
+        iopt(1:4) = [16, 50, 300, 0]; kord(50) = 4; f(300) = 1.0e-9_wp
     case default
         stop 'bad scenario'
     end select

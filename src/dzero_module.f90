@@ -351,8 +351,8 @@
             ff = f1
             me%xx = x1
             tp = ff / me%fl
-            if (tp < c0) then
-                ! found a sign change
+            if (tp <= c0) then
+                ! found a sign change, or a zero
                 call start()
                 return
             end if

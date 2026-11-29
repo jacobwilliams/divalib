@@ -21,7 +21,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
 FC=${FC:-gfortran}
-NSC=${NSC:-80}
+NSC=${NSC:-82}
 FL=(-g -O0 -fno-range-check)
 B="$here/build"
 
@@ -53,8 +53,10 @@ new_objs=(diva_constants.o diva_text.o dzero_module.o diva_core.o)
 (cd "$B/new" && "$FC" "${NFL[@]}" -cpp -DNEWLIB "$here/difftest.F90" \
     "${new_objs[@]}" -o difftest) || exit 1
 
-run() {  # run with a 20 second time limit
-    perl -e 'alarm 20; exec @ARGV' "$@"
+run() {  # run with a 20 second time limit, and at most 20 MB of output
+    # (the unpatched MATH77 code loops forever in some scenarios, printing
+    # all the while)
+    (ulimit -f 40960; perl -e 'alarm 20; exec @ARGV' "$@")
 }
 
 # The messages (errors, warnings, diagnostic print) are not the same as

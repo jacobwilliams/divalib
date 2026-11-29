@@ -7,7 +7,7 @@ the same results as the original MATH77 Fortran 77 code it came from.
 |---|---|
 | `math77/` | The original MATH77 sources, unmodified (from commit `68a68b1`, the 2015 MATH77 release). Never edit these. |
 | `patches/math77-bugfixes.patch` | The bug fixes made in `src/` (and one modernized message text), applied to the F77 code so the two versions can be compared. See [../MODERNIZATION.md](../MODERNIZATION.md). |
-| `difftest.F90` | Test harness with 80 scenarios that together exercise nearly every DIVA option and many error paths. It is compiled twice: against the F77 objects, and with `-DNEWLIB` against `diva_core`. |
+| `difftest.F90` | Test harness with 82 scenarios that together exercise nearly every DIVA option and many error paths. It is compiled twice: against the F77 objects, and with `-DNEWLIB` against `diva_core`. |
 | `dzerotest.F90` | Differential test of the zero finder DZERO (97 searches, every iterate printed), compiled the same two ways. |
 | `run.sh` | Builds everything in `compat/build/` and compares the results byte-for-byte. |
 

@@ -97,6 +97,46 @@ and each has a regression test in
    - **Fix:** the patch adds the declaration. In the modern code the
      explicit `diva_func` interface makes this mistake impossible.
 
+9. **A discontinuity in Y during the starting phase lost the solution**
+   (DIVAA, label 700).
+   - **Symptom:** after `KORD(1) = 0, KORD(2) = 3` in DIVAO (a jump in Y,
+     with the jump stored in Y), the integration continued from Y = the
+     jump, not old Y + jump.  It happened whenever the jump came in the
+     first few steps, or at the initial point.
+   - **Cause:** in the starting phase DIVA does the discontinuity as a
+     restart. A restart starts from the values in Y, but Y held only the
+     jump.
+   - **Fix:** for that case, DIVA adds the jump to the base values (as it
+     does for a weak discontinuity) and interpolates the new solution into
+     Y before restarting. Compat scenarios 81 and 82 cover it.
+   - **Not a bug:** after the starting phase the weak-discontinuity
+     method adds the jump at the start of the step that contains the
+     discontinuity, so it leaves an error of about `|dy| h |df/dy|`. The
+     documentation offers it only for small discontinuities.
+     `diva_solver%restart(y)` handles a large jump exactly.
+10. **DZERO divided by zero when an iterate was exactly the zero while
+    it searched for a sign change** (label 70).
+    - **Symptom:** with f of the same sign at both ends, DZERO searches
+      outward. If an iterate gave f = 0, it was not taken as the zero; the
+      next call divided by it, giving NaN or Inf (a trap with
+      `-ffpe-trap`).
+    - **Fix:** `TP = 0` is handled like a sign change, and the zero is
+      returned.
+11. **Option 20 (save the local error estimates) does nothing.** The
+    code that stores them is commented out in MATH77 ("Code for ERRSTO
+    is inactive"), and no space is reserved for them in F, so the
+    difference tables can be stored there. `diva_solver` no longer
+    offers it.
+
+### In the `divalib` API
+
+- **The options of one integration stayed in force for the next** one
+  with the same solver (DIVA keeps its options between calls). For
+  example, `output_points` from one run made the next run without them
+  fail with a TSPECS error. `start` now uses a new engine.
+- **`restart` and `discontinuity` before `start`** read an unallocated
+  array; they now return an error.
+
 ### In the earlier f90 refactor in this repository
 
 8. **`DIVADB` printed zeros instead of about 20 internal variables.**
@@ -391,7 +431,6 @@ call s%set_order_groups(...)         ! option 19
 
 - `s%t()`, `s%y()`, `s%h()`, `s%step_count()`;
 - `s%interpolate(t, y, f)` (`f`: the highest derivatives);
-- `s%local_error()` (option 20);
 - `s%stats()`, `s%dump(unit, level)`;
 - `s%status()`, `s%message()`.
 

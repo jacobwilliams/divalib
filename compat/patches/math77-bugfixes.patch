@@ -50,12 +50,38 @@ diff -ru a/diva.f b/diva.f
    660 if (KORD2I) 670, 1380, 1840
    670 if (KORD2I .eq. -1) go to 2140
        if (KORD2I .eq. -5) go to 720
-@@ -1636,11 +1649,13 @@
+@@ -1636,11 +1649,39 @@
  c     **** USER HAS REQUESTED A RESTART
    700 KORD2I = -5
        IGFLG = 0
 +      RESTRT = .true.
        if ((KORD(2) .ge. 2) .and. (LSC .lt. 3)) KORD2I = -8
++c                (a discontinuity in the starting phase is done as a
++c                restart, which starts from the values in Y: store the
++c                base values plus the jump, interpolated to TSPECS(1))
++      if ((KORD(2) .eq. 3) .and. (KORD2I .eq. -5)) then
++         XP = TSPECS(1)
++         J = 0
++         do 704 I = 1, NTE
++            if (NKDKO .ne. 0) KORDI = KORD(NKDKO + I -1)
++            K = 1
++            J = J + KORDI
++            XP1 = Y(J)
++  703       Y(NYNY + J - K) = Y(NYNY + J - K) + XP1
++            if (K .lt. KORDI) then
++               XP1 = Y(J-K) + (TN - XP) * XP1 / dble(K)
++               K = K + 1
++               go to 703
++            end if
++  704    continue
++         if (KSTEP .gt. 0) then
++            call DIVAIN(TSPECS(1), Y, F, KORD)
++         else
++            do 705 J = 1, NY
++               Y(J) = Y(NYNY + J - 1)
++  705       continue
++         end if
++      end if
        if ((KORD1I .le. 3) .or. (KORD1I .eq. 5)) go to 1890
        if (KORD2I .eq. -5) go to 720
  c                Set up for a discontinuity
@@ -65,7 +91,7 @@ diff -ru a/diva.f b/diva.f
        if (KORD(2) .eq. 3) then
  c                Adjust for discontinuity in Y
           J = 0
-@@ -1695,7 +1710,8 @@
+@@ -1695,7 +1736,8 @@
  c ********
  c INITIALIZE FOR STARTING AN INTEGRATION
  c ********
@@ -75,7 +101,7 @@ diff -ru a/diva.f b/diva.f
        LSC = 8
        LINC = -5
        LINCD = 64
-@@ -1993,7 +2009,7 @@
+@@ -1993,7 +2035,7 @@
        if (IOP13 .ne. 0) return
        call DIVAF(TSPECS(1), Y, F, KORD(1))
  c     TEST FOR SPECIAL USER RETURN
@@ -84,7 +110,7 @@ diff -ru a/diva.f b/diva.f
  c     TEST FOR SPECIAL CASE
        if (KORD2I .ne. 0) go to 660
  c ********
-@@ -2233,7 +2249,7 @@
+@@ -2233,7 +2275,7 @@
        KORD1I = NEPTOL
        KORD(1) = ITOLEP
        KORD(2) = IDAT(1)
@@ -93,7 +119,7 @@ diff -ru a/diva.f b/diva.f
  c++  End
   1880 if (KORD2I .lt. 0) go to (2140, 1810, 1350, 2110, 720, 750, 680,
       1   710), -KORD2I
-@@ -2284,13 +2300,13 @@
+@@ -2284,13 +2326,13 @@
           if (LX .eq. 2) go to 2000
           KMARK = J
   2060    continue
@@ -109,7 +135,7 @@ diff -ru a/diva.f b/diva.f
  c++  Code for DUMP is active
        if (KORD1I .eq. 3) go to 1850
  c++  Code for ~DUMP is inactive
-@@ -2310,6 +2326,8 @@
+@@ -2310,6 +2352,8 @@
  c ********
   2110 KORD2I = -1
        KORD(1) = KORD1I
@@ -145,3 +171,16 @@ diff -ru a/drdivx.f b/drdivx.f
        double precision TSPECS(4), T, H, DELT, TFINAL
        double precision F(IFDIM), Y(IYDIM)
        double precision RD(3)
+diff -ru a/dzero.f b/dzero.f
+--- a/dzero.f
++++ b/dzero.f
+@@ -319,7 +319,8 @@
+    70 FF = F1
+       XX = X1
+       TP = FF / FL
+-      if (TP .lt. C0) go to 30
++c             (TP = 0: an iterate is the zero)
++      if (TP .le. C0) go to 30
+       LMODE = LMODE - 1
+       if (LMODE .lt. LINIT) then
+          MACT(3) = 5

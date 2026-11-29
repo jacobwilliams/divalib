@@ -66,13 +66,13 @@ Other settings are made with type-bound procedures, all optional:
 
 `start` also takes output options: extra output points, output every step
 or every n steps, output on step size changes, and how the final point is
-reached. After an output or event the integration can be restarted, or
+reached. After an output or event the integration can be restarted (optionally with a new y), or
 told about a discontinuity. With a fixed step size, `change_step` changes
 it during the integration.
 
 Queries: `t()`, `y()`, `h()`, `interpolate(t, y, f)` (the solution and
 highest derivatives anywhere in the last step), `stats()` (steps,
-derivative evaluations, step size, orders, error ratio), `local_error()`.
+derivative evaluations, step size, orders, error ratio).
 See `src/divalib.f90`.
 
 Each `diva_solver` holds all of its own state, so any number of solvers

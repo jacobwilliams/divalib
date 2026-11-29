@@ -1897,6 +1897,40 @@
 
       contains
 
+         subroutine add_jump()
+            !! A discontinuity in Y (KORD(2) = 3) that is done as a restart
+            !! (in the starting phase): Y holds the jump, but a restart starts
+            !! from the values in Y.  Store the new solution there: the base
+            !! values plus the jump, interpolated to TSPECS(1).
+            XP = TSPECS(1)
+            call jump_base_values()
+            if (me%kstep > 0) then
+               call DIVAIN(me, TSPECS, Y, F, KORD)
+            else
+               do J = 1, me%ny
+                  Y(J) = Y(me%nyny + J - 1)
+               end do
+            end if
+         end subroutine add_jump
+
+         subroutine jump_base_values()
+            !! Add the jump in Y (stored in Y by the user, KORD(2) = 3) at
+            !! XP to the base values of the solution.
+            J = 0
+            do I = 1, me%nte
+               if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + I -1)
+               K = 1
+               J = J + me%kordi
+               XP1 = Y(J)
+               do
+                  Y(me%nyny + J - K) = Y(me%nyny + J - K) + XP1
+                  if (K >= me%kordi) exit
+                  XP1 = Y(J-K) + (me%tn - XP) * XP1 / dble(K)
+                  K = K + 1
+               end do
+            end do
+         end subroutine jump_base_values
+
          recursive subroutine resume()
             !! Entry: continue after a return to the user, or a restart or
             !! discontinuity requested by the user.
@@ -1959,6 +1993,8 @@
                   me%igflg = 0
                   RESTRT = .true.
                   if ((KORD(2) >= 2) .and. (me%lsc < 3)) me%kord2i = -8
+                  ! (a discontinuity in the starting phase is done as a restart)
+                  if ((KORD(2) == 3) .and. (me%kord2i == -5)) call add_jump()
                   if ((me%kord1i <= 3) .or. (me%kord1i == 5)) then
                      next = s1890
                      cycle section
@@ -1974,19 +2010,7 @@
                   XP = TSPECS(1)
                   if (KORD(2) == 3) then
 !                Adjust for discontinuity in Y
-                     J = 0
-                     do I = 1, me%nte
-                        if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + I -1)
-                        K = 1
-                        J = J + me%kordi
-                        XP1 = Y(J)
-                        do
-                           Y(me%nyny + J - K) = Y(me%nyny + J - K) + XP1
-                           if (K >= me%kordi) exit
-                           XP1 = Y(J-K) + (me%tn - XP) * XP1 / dble(K)
-                           K = K + 1
-                        end do
-                     end do
+                     call jump_base_values()
                   else
                      me%igflg = -3
                   end if

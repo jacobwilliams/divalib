@@ -116,7 +116,6 @@
         real(wp) :: event_tol = 0.0_wp          !! tolerance for locating the events
         integer, allocatable :: eq_groups(:)    !! option 18
         integer, allocatable :: order_groups(:) !! option 19
-        logical :: save_local_error = .false.   !! option 20
 
         ! output requests
         logical :: every_step = .false.
@@ -133,7 +132,7 @@
         ! the DIVA arrays
         real(wp), allocatable :: tspecs(:), yv(:), f(:)
         integer, allocatable :: kord(:), iopt(:)
-        integer :: k16 = 0, m16 = 0, k17 = 0, k18 = 0, k19 = 0, m12 = 0, m20 = 0, m21 = 0
+        integer :: k16 = 0, m16 = 0, k17 = 0, k18 = 0, k19 = 0, m12 = 0, m21 = 0
         real(wp), allocatable :: gv(:), gt6(:), gt7(:)  !! event function values
 
     contains
@@ -158,7 +157,6 @@
         procedure, public :: stats
         procedure, public :: change_step
         procedure, public :: derivative_evaluations
-        procedure, public :: local_error => solver_local_error
         procedure, public :: event_index
         procedure, public :: point_index
         procedure, public :: group => solver_group
@@ -242,7 +240,6 @@
         me%event_tol = 0.0_wp
         me%eq_groups = [integer ::]
         me%order_groups = [integer ::]
-        me%save_local_error = .false.
         me%nfe = 0
         me%initialized = .true.
     end subroutine initialize
@@ -361,7 +358,7 @@
 
     subroutine start(me, t0, y0, tf, output_interval, output_points, every_step, &
                      every_n_steps, report_step_changes, skip_initial, final, &
-                     save_local_error, status)
+                     status)
         !! Start an integration.
         class(diva_solver), intent(inout) :: me
         real(wp), intent(in) :: t0     !! initial value of the independent variable
@@ -375,12 +372,13 @@
         logical, intent(in), optional :: skip_initial      !! no output at the initial point
         integer, intent(in), optional :: final             !! how `tf` is reached: `DIVA_INTERPOLATE`
                                                            !! (default), `DIVA_INTEGRATE` or `DIVA_EXTRAPOLATE`
-        logical, intent(in), optional :: save_local_error  !! keep the local error estimates (see [[diva_solver:local_error]])
         integer, intent(out), optional :: status           !! 0 if no error
 
         real(wp) :: dir, h0, big
         integer :: npts, nf, nk, nt, i, k
         integer :: iopt(40), ni
+        type(diva_class) :: fresh_core  ! a new engine: DIVA keeps the options of
+                                        ! the previous integration otherwise
 
         me%istat = 0
         me%msg = ''
@@ -419,13 +417,11 @@
         if (present(output_points)) npts = size(output_points)
         me%every_step = .false.
         if (present(every_step)) me%every_step = every_step
-        me%save_local_error = .false.
-        if (present(save_local_error)) me%save_local_error = save_local_error
 
         ! ---- the DIVA arrays
         nt = 4 + npts
         nk = 3 + me%neq + size(me%tol_codes) + me%neq + size(me%eq_groups) + size(me%order_groups) + 5
-        nf = me%neq + size(me%tol_values) + 4 + 1 + me%neq + kdim*me%neq + 10
+        nf = me%neq + size(me%tol_values) + 4 + 1 + kdim*me%neq + 10
         if (allocated(me%tspecs)) deallocate (me%tspecs)
         if (allocated(me%yv)) deallocate (me%yv)
         if (allocated(me%f)) deallocate (me%f)
@@ -485,11 +481,6 @@
             me%f(k) = me%event_tol
             k = k + 1
         end if
-        me%m20 = 0
-        if (me%save_local_error) then
-            me%m20 = k
-            k = k + me%neq
-        end if
 
         ! the options
         ni = 0
@@ -524,7 +515,6 @@
         if (me%fixed_step) call add([12, -1])
         if (me%k18 > 0) call add([18, me%k18])
         if (me%k19 > 0) call add([19, me%k19])
-        if (me%m20 > 0) call add([20, me%m20])
         if (me%m21 > 0) call add([21, me%m21])
         call add([0])
         me%iopt = iopt(1:ni)
@@ -542,6 +532,7 @@
         me%kord(1) = 0
         ! errors are returned (never stop the program); the messages are
         ! printed if wanted, and available from message()
+        me%core = fresh_core
         call me%core%set_message_options(print=me%print_messages, stop_on_fatal=.false.)
         call me%core%diva(me%tspecs, me%yv, me%f, me%kord, me%neq, unused, unused, &
                           size(me%tspecs), size(me%yv), size(me%f), size(me%kord), me%iopt)
@@ -690,13 +681,26 @@
         if (present(status)) status = 0
     end subroutine integrate
 
-    subroutine restart(me)
+    subroutine restart(me, y)
         !! Restart the integration at the current output point (e.g. after an
-        !! event where the derivatives change).  Call after an output or event.
+        !! event where the derivatives change), optionally with a new
+        !! solution `y`.  Call after an output or event.
         class(diva_solver), intent(inout) :: me
+        real(wp), intent(in), optional :: y(:)  !! the new solution (default: the current one)
+        if (.not. me%started) then
+            call me%set_error('restart: start has not been called')
+            return
+        end if
         if (me%kord(2) /= 1) then
             call me%set_error('restart: only allowed after an output or event')
             return
+        end if
+        if (present(y)) then
+            if (size(y) /= me%ny) then
+                call me%set_error('restart: size(y) must be the sum of the equation orders')
+                return
+            end if
+            me%yv(1:me%ny) = y
         end if
         me%kord(1) = 0
     end subroutine restart
@@ -704,9 +708,16 @@
     subroutine discontinuity(me, dy)
         !! Signal a small discontinuity at the current output point: in the
         !! derivatives, or with `dy` (new y - old y) also in the solution.  This
-        !! is faster than a restart.  Call after an output or event.
+        !! is faster than a restart.  Call after an output or event.  It is
+        !! meant for small discontinuities: the error it leaves is about
+        !! `|dy| * h * |df/dy|`; for larger ones use [[diva_solver:restart]]
+        !! with the new `y`.
         class(diva_solver), intent(inout) :: me
         real(wp), intent(in), optional :: dy(:)  !! the jump in the solution (new y - old y), if any
+        if (.not. me%started) then
+            call me%set_error('discontinuity: start has not been called')
+            return
+        end if
         if (me%kord(2) /= 1) then
             call me%set_error('discontinuity: only allowed after an output or event')
             return
@@ -823,18 +834,6 @@
         class(diva_solver), intent(in) :: me
         derivative_evaluations = me%nfe
     end function derivative_evaluations
-
-    function solver_local_error(me) result(local_error)
-        !! the estimated local error of each equation on the last step
-        !! (with `save_local_error=.true.` in [[diva_solver:start]])
-        class(diva_solver), intent(in) :: me
-        real(wp), allocatable :: local_error(:)
-        if (me%m20 > 0) then
-            local_error = me%f(me%m20:me%m20+me%neq-1)
-        else
-            allocate (local_error(0))
-        end if
-    end function solver_local_error
 
     integer function event_index(me)
         !! the event function with a zero, after `DIVA_EVENT`
