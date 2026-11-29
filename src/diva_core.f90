@@ -1144,17 +1144,13 @@
       integer, parameter :: test_stepsize_change          = 920   !! count the step; test whether the step size may be changed
       integer, parameter :: increase_stepsize             = 940   !! the error estimates allow a larger step size
       integer, parameter :: stepsize_increased            = 950   !! after increasing the step size
-      integer, parameter :: stepsize_too_big              = 960   !! the new step size is > HMAX
       integer, parameter :: restore_old_stepsize          = 970   !! restore the old step size
       integer, parameter :: test_decrease_stepsize        = 980   !! test whether the error estimates require a smaller step size
-      integer, parameter :: update_eave                   = 990   !! update EAVE, the average of EIMAX
       integer, parameter :: set_robnd                     = 1000  !! set ROBND, the bound for the next step size change
       integer, parameter :: test_reduce_stepsize          = 1010  !! test whether the step size should be reduced
       integer, parameter :: reduce_stepsize               = 1030  !! reduce the step size by the factor HC
       integer, parameter :: test_hmin                     = 1040  !! test the step size against HMIN
-      integer, parameter :: stepsize_too_small            = 1050  !! the step size is too small to be reduced: an error
       integer, parameter :: proceed_despite_error         = 1070  !! go on with the current step size although the error is too big
-      integer, parameter :: end_starting_phase_lsc        = 1080  !! set LSC to end the starting phase
       integer, parameter :: test_repeat_step              = 1090  !! test whether a step is being repeated
       integer, parameter :: back_up_step                  = 1100  !! back up the differences and the step size to repeat a step
       integer, parameter :: change_stepsize               = 1110  !! change the step size (rounded to reduce roundoff in t)
@@ -1167,18 +1163,14 @@
       integer, parameter :: test_singularity              = 1190  !! test whether the step size is too small for t (a singularity)
       integer, parameter :: begin_new_step                = 1200  !! begin a step; test the points to integrate or extrapolate to
       integer, parameter :: shrink_stepsize               = 1220  !! shrink the step size by 0.875
-      integer, parameter :: extrapolate_to_tmark          = 1230  !! give the output at TMARK by extrapolation
-      integer, parameter :: integrate_to_tmarkx           = 1240  !! integrate to TMARKX
       integer, parameter :: test_coefficients             = 1250  !! test whether the integration coefficients must be computed
       integer, parameter :: initialize_orders             = 1260  !! starting: set the orders to 1 and compute the coefficients
-      integer, parameter :: compute_coefficients          = 1310  !! not starting: compute the integration coefficients, adjust EAVE
       integer, parameter :: coefficients_done             = 1320  !! after computing the integration coefficients
       integer, parameter :: predict_y                     = 1330  !! predict Y
       integer, parameter :: get_predicted_derivatives     = 1340  !! go get the derivatives at the predicted Y
       integer, parameter :: derivatives_wanted            = 1350  !! set up to call DIVAF (or return for the derivatives)
       integer, parameter :: call_divaf                    = 1360  !! call DIVAF (or return for the derivatives)
       integer, parameter :: after_derivatives             = 1380  !! after computing the derivatives
-      integer, parameter :: prepare_corrector             = 1400  !! prepare for correcting Y
       integer, parameter :: correct_y                     = 1410  !! correct Y, and test whether the estimated error is too big
       integer, parameter :: after_correction              = 1420  !! after correcting: the next group of equations (option 18)
       integer, parameter :: test_noise_and_start          = 1430  !! test whether noise limits the precision, or the starting phase
@@ -1191,12 +1183,8 @@
       integer, parameter :: noise_diagnostic              = 1550  !! set up to give the noise diagnostic
       integer, parameter :: after_noise_diagnostic        = 1560  !! after giving the noise diagnostic
       integer, parameter :: after_noise_tests             = 1580  !! after the noise tests
-      integer, parameter :: noise_change_hincc            = 1590  !! change HINCC and adjust SIGMA
       integer, parameter :: starting_logic                = 1610  !! special logic for starting the integration
       integer, parameter :: test_hmin_at_start_end        = 1630  !! test whether the step size is < HMIN at the end of the start
-      integer, parameter :: one_derivative_per_step       = 1640  !! set LSC to do one derivative evaluation per step
-      integer, parameter :: test_first_step               = 1650  !! test for the first time through the first step
-      integer, parameter :: slow_corrector_convergence    = 1660  !! end the start if the corrector iterates converge too slowly
       integer, parameter :: estimated_error_too_big       = 1670  !! the estimated error is too big
       integer, parameter :: test_reduction_too_fast       = 1690  !! test whether the step size reduction is too rapid
       integer, parameter :: after_error_diagnostic        = 1700  !! test KORD(2) after a diagnostic or a discontinuity
@@ -1216,28 +1204,22 @@
       integer, parameter :: test_dump_after_output        = 1850  !! test whether to save the solution after the output
       integer, parameter :: after_dump_return             = 1860  !! restore the state after saving the solution
       integer, parameter :: test_output_flags             = 1870  !! test the flags the user set in the output routine
-      integer, parameter :: after_output_dispatch         = 1880  !! go where KORD2I says after the output
       integer, parameter :: transfer_after_output         = 1890  !! transfer control to the proper place after the output
       integer, parameter :: after_output_kind             = 1910  !! after the output: by its kind (KORD1I)
       integer, parameter :: new_tout                      = 1920  !! get the new TOUT
       integer, parameter :: new_tmark                     = 1930  !! get the new TMARK (the next output point)
       integer, parameter :: next_output_block             = 1950  !! the next block of option 5 output points (K5 < 0)
-      integer, parameter :: option5_points                = 1970  !! the option 5 output points in TSPECS (K5 > 0)
       integer, parameter :: final_point_tmark             = 1980  !! the final point TSPECS(4)
       integer, parameter :: select_tmark                  = 1990  !! loop to set the new TMARK (and TMARKX)
       integer, parameter :: tmark_accepted                = 2070  !! the new TMARK is acceptable
-      integer, parameter :: tmark_unchanged               = 2080  !! the new TMARK is the old one
       integer, parameter :: output_points_error           = 2090  !! an error in the specification of the output points
       integer, parameter :: return_to_user                = 2110  !! return to the user
       integer, parameter :: user_requested_return         = 2120  !! the user asked for a return (KORD(1) < 0)
       integer, parameter :: set_return_flag               = 2130  !! set KORD(2) = -1 and return
       integer, parameter :: after_return_to_user          = 2140  !! transfer control to the proper place after a return to the user
-      integer, parameter :: after_error_return            = 2160  !! after a return for an error or a warning
       integer, parameter :: errors_ignored                = 2190  !! the errors were ignored: the computation can not continue
-      integer, parameter :: after_discontinuity_return    = 2200  !! after a return for a discontinuity
       integer, parameter :: correction_problem            = 2210  !! a problem when correcting
       integer, parameter :: discontinuity_steps           = 2220  !! the steps after a discontinuity
-      integer, parameter :: tolerance_problem             = 2230  !! test for a bad tolerance
       integer, parameter :: report_step_error             = 2240  !! error processing: the message for an error in the step
       integer, parameter :: KORD1_ERR(8) = [23, 13, 22, 3, 21, 2, 11, 12] !! KORD(1) returned
                                     !! for the errors with KORD1I = 1 to 8 on entry to the
@@ -1696,7 +1678,13 @@
                         next = restore_old_stepsize
                         cycle section
                      end if
-                     next = stepsize_too_big
+                     ! NEW STEPSIZE IS TOO BIG
+                     if (abs(me%xi(1)) >= me%hmaxp9) then
+                        next = restore_old_stepsize
+                        cycle section
+                     end if
+                     me%g(1,1) = sign(me%hmax, me%g(1,1))
+                     next = stepsize_increased
                      cycle section
                   end if
                   next = stepsize_increased
@@ -1704,14 +1692,6 @@
                   me%eave = me%eimax
                   me%robnd = CP3 + me%hincc
                   next = change_stepsize
-            case (stepsize_too_big)
-                  ! NEW STEPSIZE IS TOO BIG
-                  if (abs(me%xi(1)) >= me%hmaxp9) then
-                     next = restore_old_stepsize
-                     cycle section
-                  end if
-                  me%g(1,1) = sign(me%hmax, me%g(1,1))
-                  next = stepsize_increased
             case (restore_old_stepsize)
                   ! RESTORE THE OLD STEPSIZE
                   me%g(1,1) = me%xi(1)
@@ -1724,7 +1704,12 @@
                   ! ********
                   me%robnd = C1P3
                   if (me%eimax <= me%eave) then
-                     next = update_eave
+                     me%eave = me%eimax
+                     if ((me%eimax * me%emax) >= me%eimin) then
+                        next = test_reduce_stepsize
+                        cycle section
+                     end if
+                     next = set_robnd
                      cycle section
                   end if
                   me%eave = me%eave + CP4 * (me%eimax - me%eave)
@@ -1733,13 +1718,6 @@
                      cycle section
                   end if
                   next = test_reduce_stepsize
-            case (update_eave)
-                  me%eave = me%eimax
-                  if ((me%eimax * me%emax) >= me%eimin) then
-                     next = test_reduce_stepsize
-                     cycle section
-                  end if
-                  next = set_robnd
             case (set_robnd)
                   me%robnd = CP3 + (me%sigma(me%kqmaxs)/me%sigma(me%kqmaxs-1))
                   next = reset_linc
@@ -1763,7 +1741,9 @@
             case (reduce_stepsize)
                   me%g(1,1) = me%hc * me%xi(1)
                   if (me%lsc == 1) then
-                     next = end_starting_phase_lsc
+                     ! SET LSC TO END STARTING PHASE
+                     me%lsc = 2
+                     next = test_repeat_step
                      cycle section
                   end if
                   if (me%lsc > 1) then
@@ -1778,7 +1758,10 @@
                   end if
                   if (abs(CP875*me%xi(1)) <= me%hmin) then
                      if (me%linc < 0) then
-                        next = stepsize_too_small
+                        ! STEPSIZE IS TOO SMALL TO BE REDUCED
+                        ! SET UP ERROR INDICATORS AND PREPARE FOR RETURN TO USER
+                        me%kord1i = 8
+                        next = report_step_error
                         cycle section
                      end if
                      next = restore_old_stepsize
@@ -1786,11 +1769,6 @@
                   end if
                   me%g(1,1) = sign(me%hmin, me%g(1,1))
                   next = test_repeat_step
-            case (stepsize_too_small)
-                  ! STEPSIZE IS TOO SMALL TO BE REDUCED
-                  ! SET UP ERROR INDICATORS AND PREPARE FOR RETURN TO USER
-                  me%kord1i = 8
-                  next = report_step_error
             case (proceed_despite_error)
                   ! PROCEED WITH CURRENT STEPSIZE DESPITE ERROR BEING TOO BIG
                   me%g(1,1) = me%xi(1)
@@ -1802,10 +1780,6 @@
                      cycle section
                   end if
                   next = test_noise_and_start
-            case (end_starting_phase_lsc)
-                  ! SET LSC TO END STARTING PHASE
-                  me%lsc = 2
-                  next = test_repeat_step
             case (test_repeat_step)
                   ! CHECK IF REPEATING A STEP
                   if (me%linc /= -1) then
@@ -1907,25 +1881,21 @@
                   me%g(1,1) = me%tmarka(2) - me%tn
                   me%linc = 64
                   if (me%lex > 0) then
-                     next = integrate_to_tmarkx
+                     ! **** INTEGRATE TO TMARKX
+                     me%kqicon = -1
+                     next = test_coefficients
                      cycle section
                   end if
                   if ((me%lsc < 4) .and. (me%g(1,1) / me%xi(1) < CP3)) then
-                     next = extrapolate_to_tmark
+                     ! **** GIVE OUTPUT AT CURRENT TMARK (WITH EXTRAPOLATION)
+                     me%kord1i = -me%kmark
+                     next = output_at_tmark
                      cycle section
                   end if
                   next = shrink_stepsize
             case (shrink_stepsize)
                   me%g(1,1) = CP875 * me%g(1,1)
                   next = change_stepsize
-            case (extrapolate_to_tmark)
-                  ! **** GIVE OUTPUT AT CURRENT TMARK (WITH EXTRAPOLATION)
-                  me%kord1i = -me%kmark
-                  next = output_at_tmark
-            case (integrate_to_tmarkx)
-                  ! **** INTEGRATE TO TMARKX
-                  me%kqicon = -1
-                  next = test_coefficients
             case (test_coefficients)
                   ! TEST IF SUBROUTINE FOR COMPUTING INTEGRATION COEFF. SHOULD BE CALLED
                   continue
@@ -1938,7 +1908,17 @@
                   ! GO COMPUTE COEFFICIENTS REQUIRED FOR THE INTEGRATION
                   ! TEST IF STARTING
                   if (me%lsc < 7) then
-                     next = compute_coefficients
+                     ! INTEGRATION IS NOT BEING STARTED
+                     K = KORD(me%kemax + 3)
+                     me%sigmas = me%sigma(K)
+                     call DIVAHC(me)
+                     ! **** ADJUST EAVE
+                     me%aa_tps1 = me%beta(K)
+                     if (me%aa_tps1 > C1) me%aa_tps1 = CP5 * me%aa_tps1 + CP5
+                     me%eave = me%eave * me%aa_tps1 * (me%sigma(K) / me%sigmas)
+                     ! TEST BELOW USED TO GET SAME RESULTS WITH/WITHOUT EXTRA EQUATIONS
+                     if (K > me%kqicon) me%lsc = max(me%lsc, -3)
+                     next = coefficients_done
                      cycle section
                   end if
                   next = initialize_orders
@@ -1964,18 +1944,6 @@
                   me%lsc = 7
                   me%ldt = 1
                   next = predict_y
-            case (compute_coefficients)
-                  ! INTEGRATION IS NOT BEING STARTED
-                  K = KORD(me%kemax + 3)
-                  me%sigmas = me%sigma(K)
-                  call DIVAHC(me)
-                  ! **** ADJUST EAVE
-                  me%aa_tps1 = me%beta(K)
-                  if (me%aa_tps1 > C1) me%aa_tps1 = CP5 * me%aa_tps1 + CP5
-                  me%eave = me%eave * me%aa_tps1 * (me%sigma(K) / me%sigmas)
-                  ! TEST BELOW USED TO GET SAME RESULTS WITH/WITHOUT EXTRA EQUATIONS
-                  if (K > me%kqicon) me%lsc = max(me%lsc, -3)
-                  next = coefficients_done
             case (coefficients_done)
                   ! END OF SPECIAL LOGIC FOR CASE WHEN INTEG. COEFF. ROUTINE IS CALLED
                   continue
@@ -2033,7 +2001,18 @@
                   ! TRANSFER CONTROL TO PROPER PLACE AFTER COMPUTING DERIVATIVES
                   ! ********
                   if (me%kord1i < 2) then
-                     next = prepare_corrector
+                     ! ++  End
+                     ! ********
+                     ! PREPARE FOR CORRECTING, AND CORRECT Y
+                     ! ********
+                     me%itolep = 0
+                     me%ilgrep = 0
+                     me%iy = 1
+                     me%eimax = C1M5
+                     me%emax = C0
+                     me%kqmaxi = 2
+                     me%kqmaxs = 2
+                     next = correct_y
                      cycle section
                   end if
                   if (me%kord1i == 2) then
@@ -2047,19 +2026,6 @@
                      cycle section
                   end if
                   next = variational_derivatives
-            case (prepare_corrector)
-                  ! ++  End
-                  ! ********
-                  ! PREPARE FOR CORRECTING, AND CORRECT Y
-                  ! ********
-                  me%itolep = 0
-                  me%ilgrep = 0
-                  me%iy = 1
-                  me%eimax = C1M5
-                  me%emax = C0
-                  me%kqmaxi = 2
-                  me%kqmaxs = 2
-                  next = correct_y
             case (correct_y)
                   continue
                   ! ++  Code for ~ARGM is active
@@ -2133,7 +2099,26 @@
                      cycle section
                   end if
                   if (abs(me%emax) < EXR) then
-                     next = noise_change_hincc
+                     ! **** CHANGE HINCC AND ADJUST SIGMA( )
+                     if (me%lsc /= -4) then
+                        next = after_noise_tests
+                        cycle section
+                     end if
+                     if (me%hincc == C1P125) then
+                        next = after_noise_tests
+                        cycle section
+                     end if
+                     me%aa_tps1 = C1P125 / me%hincc
+                     me%aa_tps2 = 1.0_wp
+                     do K = 2, me%iop(11)
+                        me%aa_tps2 = me%aa_tps2 * me%aa_tps1
+                        me%sigma(K) = me%sigma(K) * me%aa_tps2
+                     end do
+                     me%eave = me%eave * me%aa_tps1 ** (1-KORD(me%kemax+3))
+                     me%lincd = 6
+                     me%lincq = 12
+                     me%hincc = C1P125
+                     next = after_step_tests
                      cycle section
                   end if
                   me%linc = -7
@@ -2214,27 +2199,6 @@
                      cycle section
                   end if
                   next = starting_logic
-            case (noise_change_hincc)
-                  ! **** CHANGE HINCC AND ADJUST SIGMA( )
-                  if (me%lsc /= -4) then
-                     next = after_noise_tests
-                     cycle section
-                  end if
-                  if (me%hincc == C1P125) then
-                     next = after_noise_tests
-                     cycle section
-                  end if
-                  me%aa_tps1 = C1P125 / me%hincc
-                  me%aa_tps2 = 1.0_wp
-                  do K = 2, me%iop(11)
-                     me%aa_tps2 = me%aa_tps2 * me%aa_tps1
-                     me%sigma(K) = me%sigma(K) * me%aa_tps2
-                  end do
-                  me%eave = me%eave * me%aa_tps1 ** (1-KORD(me%kemax+3))
-                  me%lincd = 6
-                  me%lincq = 12
-                  me%hincc = C1P125
-                  next = after_step_tests
             case default
                return   ! a state in another section
             end select
@@ -2256,11 +2220,29 @@
                   end if
                   me%lsc = me%lsc - 1
                   if (me%lsc == 2) then
-                     next = one_derivative_per_step
+                     ! SET LSC TO DO ONE DERIVATIVE EVAL. PER STEP
+                     me%lsc = 1
+                     next = update_for_next_step
                      cycle section
                   end if
                   if (me%lsc > 2) then
-                     next = test_first_step
+                     ! TEST IF FIRST TIME THROUGH THE FIRST STEP
+                     if (me%lsc == 6) then
+                        next = get_predicted_derivatives
+                        cycle section
+                     end if
+                     ! END STARTING PHASE IF CONVERGENCE OF CORRECTOR ITERATES TOO SLOW
+                     if (me%ldt == -5) then
+                        me%ldt = 0
+                        if (me%lsc == 4) then
+                           next = test_hmin_at_start_end
+                           cycle section
+                        end if
+                        next = initialize_orders
+                        cycle section
+                     end if
+                     me%lsc = min(me%lsc, 4)
+                     next = update_for_next_step
                      cycle section
                   end if
                   if (me%eimax <= (CP0625*me%eave*(me%sigma(me%kqmaxs)/me%sigmas)*(me%beta(me%kqmaxs+   1))**2)) then
@@ -2278,30 +2260,6 @@
                   ! GIVE DIAGNOSTIC FOR STEPSIZE TOO SMALL AT END OF START
                   me%kord1i = 7
                   next = report_step_error
-            case (one_derivative_per_step)
-                  ! SET LSC TO DO ONE DERIVATIVE EVAL. PER STEP
-                  me%lsc = 1
-                  next = update_for_next_step
-            case (test_first_step)
-                  ! TEST IF FIRST TIME THROUGH THE FIRST STEP
-                  if (me%lsc == 6) then
-                     next = get_predicted_derivatives
-                     cycle section
-                  end if
-                  ! END STARTING PHASE IF CONVERGENCE OF CORRECTOR ITERATES TOO SLOW
-                  if (me%ldt == -5) then
-                     next = slow_corrector_convergence
-                     cycle section
-                  end if
-                  me%lsc = min(me%lsc, 4)
-                  next = update_for_next_step
-            case (slow_corrector_convergence)
-                  me%ldt = 0
-                  if (me%lsc == 4) then
-                     next = test_hmin_at_start_end
-                     cycle section
-                  end if
-                  next = initialize_orders
             case default
                return   ! a state in another section
             end select
@@ -2478,7 +2436,40 @@
                   ! TEST FOR SPECIAL USER RETURN OR FOR A RESTART
                   ! ++  Code for DUMP is active
                   if (KORD(1) > 0) then
-                     next = after_output_dispatch
+                     ! ++  End
+                     if (me%kord2i < 0) then
+                        select case (-me%kord2i)
+                        case (1)
+                           next = after_return_to_user
+                           cycle section
+                        case (2)
+                           next = output_wanted
+                           cycle section
+                        case (3)
+                           next = derivatives_wanted
+                           cycle section
+                        case (4)
+                           next = return_to_user
+                           cycle section
+                        case (5)
+                           next = start_new_integration
+                           cycle section
+                        case (6)
+                           next = after_initial_derivatives
+                           cycle section
+                        case (7)
+                           next = after_special_output
+                           cycle section
+                        case (8)
+                           next = user_discontinuity
+                           cycle section
+                        end select
+                     end if
+                     if (me%kord2i == 0) then
+                        next = after_derivatives
+                        cycle section
+                     end if
+                     next = transfer_after_output
                      cycle section
                   end if
                   next = test_dump_after_output
@@ -2515,41 +2506,6 @@
                   ! SET KORD1I=1 TO INDICATE THAT END OF INTEGRATION HAS BEEN REACHED
                   me%kord1i = 1
                   next = return_to_user
-            case (after_output_dispatch)
-                  ! ++  End
-                  if (me%kord2i < 0) then
-                     select case (-me%kord2i)
-                     case (1)
-                        next = after_return_to_user
-                        cycle section
-                     case (2)
-                        next = output_wanted
-                        cycle section
-                     case (3)
-                        next = derivatives_wanted
-                        cycle section
-                     case (4)
-                        next = return_to_user
-                        cycle section
-                     case (5)
-                        next = start_new_integration
-                        cycle section
-                     case (6)
-                        next = after_initial_derivatives
-                        cycle section
-                     case (7)
-                        next = after_special_output
-                        cycle section
-                     case (8)
-                        next = user_discontinuity
-                        cycle section
-                     end select
-                  end if
-                  if (me%kord2i == 0) then
-                     next = after_derivatives
-                     cycle section
-                  end if
-                  next = transfer_after_output
             case (transfer_after_output)
                   ! ********
                   ! TRANSFER CONTROL TO PROPER PLACE AFTER OUTPUT
@@ -2627,7 +2583,14 @@
                      cycle section
                   end if
                   if (me%iop(5) > 0) then
-                     next = option5_points
+                     J1 = 5
+                     J2 = me%iop(5)
+                     L = 0
+                     if (J2 >= J1) then
+                        next = select_tmark
+                        cycle section
+                     end if
+                     next = final_point_tmark
                      cycle section
                   end if
                   I = -me%iop(5)
@@ -2646,15 +2609,6 @@
                   J2 = KORD(I - 2)
                   L = KORD(I - 1)
                   next = select_tmark
-            case (option5_points)
-                  J1 = 5
-                  J2 = me%iop(5)
-                  L = 0
-                  if (J2 >= J1) then
-                     next = select_tmark
-                     cycle section
-                  end if
-                  next = final_point_tmark
             case (final_point_tmark)
                   J1 = 4
                   J2 = 4
@@ -2706,7 +2660,19 @@
                   if (me%kmark == 4) me%kmark = 3
                   ! **** TEST IF NEW TMARK IS ACCEPTABLE
                   if (me%g(1,1) * (XP - me%tmarka(1)) == 0) then
-                     next = tmark_unchanged
+                     ! After a restart the next output point need not have changed (e.g.
+                     ! the restart is at an event before TSPECS(4)), so this is not an
+                     ! error.  (Bug in original MATH77 code.)
+                     if ((K /= me%kmark) .or. RESTRT) then
+                        next = tmark_accepted
+                        cycle section
+                     end if
+                     ! ++  Code for DUMP is active
+                     if (me%kord1i == 3) then
+                        next = test_dump_after_output
+                        cycle section
+                     end if
+                     next = output_points_error
                      cycle section
                   end if
                   if (me%g(1,1) * (XP - me%tmarka(1)) > 0) then
@@ -2720,20 +2686,6 @@
                      cycle section
                   end if
                   next = continue_after_special_return
-            case (tmark_unchanged)
-                  ! After a restart the next output point need not have changed (e.g.
-                  ! the restart is at an event before TSPECS(4)), so this is not an
-                  ! error.  (Bug in original MATH77 code.)
-                  if ((K /= me%kmark) .or. RESTRT) then
-                     next = tmark_accepted
-                     cycle section
-                  end if
-                  ! ++  Code for DUMP is active
-                  if (me%kord1i == 3) then
-                     next = test_dump_after_output
-                     cycle section
-                  end if
-                  next = output_points_error
             case (output_points_error)
                   if (me%kord1i == 13) then
                      next = errors_ignored
@@ -2780,68 +2732,74 @@
                      cycle section
                   end if
                   if (me%kord1i > 2) then
-                     next = after_error_return
+                     if (me%kord1i < 4) then
+                        next = after_error_diagnostic
+                        cycle section
+                     end if
+                     if (me%kord1i == 4) then
+                        !
+                        ! AFTER A DISCONTINUITY RETURN
+                        me%linc = -4
+                        if (KORD(2) < 0) then
+                           next = test_dump_before_restart
+                           cycle section
+                        end if
+                        if (KORD(2) == 0) then
+                           next = repeat_step
+                           cycle section
+                        end if
+                        next = back_up_step
+                        cycle section
+                     end if
+                     if (me%kord1i == 13) then
+                        next = new_tmark
+                        cycle section
+                     end if
+                     if (me%kord1i > 13) then
+                        next = errors_ignored
+                        cycle section
+                     end if
+                     if (abs(me%g(1,1)) >= me%hmin) then
+                        if (me%kord1i == 11) then
+                           next = end_lsc
+                           cycle section
+                        end if
+                        next = reduce_stepsize
+                        cycle section
+                     end if
+                     if (KORD(2) == 0) then
+                        if (me%kord1i == 11) then
+                           next = update_for_next_step
+                           cycle section
+                        end if
+                        next = proceed_despite_error
+                        cycle section
+                     end if
+                     next = errors_ignored
                      cycle section
                   end if
                   me%kord2i = 1
                   next = new_tmark
-            case (after_error_return)
-                  if (me%kord1i < 4) then
-                     next = after_error_diagnostic
-                     cycle section
-                  end if
-                  if (me%kord1i == 4) then
-                     next = after_discontinuity_return
-                     cycle section
-                  end if
-                  if (me%kord1i == 13) then
-                     next = new_tmark
-                     cycle section
-                  end if
-                  if (me%kord1i > 13) then
-                     next = errors_ignored
-                     cycle section
-                  end if
-                  if (abs(me%g(1,1)) >= me%hmin) then
-                     if (me%kord1i == 11) then
-                        next = end_lsc
-                        cycle section
-                     end if
-                     next = reduce_stepsize
-                     cycle section
-                  end if
-                  if (KORD(2) == 0) then
-                     if (me%kord1i == 11) then
-                        next = update_for_next_step
-                        cycle section
-                     end if
-                     next = proceed_despite_error
-                     cycle section
-                  end if
-                  next = errors_ignored
             case (errors_ignored)
                   ! ERROR MESSAGES HAVE BEEN IGNORED -- COMPUTATION CAN NOT CONTINUE
                   me%kord1i = 1
                   next = report_step_error
-            case (after_discontinuity_return)
-                  !
-                  ! AFTER A DISCONTINUITY RETURN
-                  me%linc = -4
-                  if (KORD(2) < 0) then
-                     next = test_dump_before_restart
-                     cycle section
-                  end if
-                  if (KORD(2) == 0) then
-                     next = repeat_step
-                     cycle section
-                  end if
-                  next = back_up_step
             case (correction_problem)
                   ! ********
                   ! PROBLEM ENCOUNTERED WHEN CORRECTING
                   ! ********
                   if (me%ldis == 0) then
-                     next = tolerance_problem
+                     !
+                     me%erep = abs(me%erep)
+                     ! ++  Code for DUMP is active
+                     if (me%linc < -3) then
+                        next = dump_before_repeat
+                        cycle section
+                     end if
+                     ! ++  End
+                     ! BAD TOL
+                     me%kord1i = 3
+                     next = report_step_error
                      cycle section
                   end if
                   ! Extra checks when had a user specified discontinuity.
@@ -2898,18 +2856,6 @@
                      cycle section
                   end if
                   next = test_noise_and_start
-            case (tolerance_problem)
-                  !
-                  me%erep = abs(me%erep)
-                  ! ++  Code for DUMP is active
-                  if (me%linc < -3) then
-                     next = dump_before_repeat
-                     cycle section
-                  end if
-                  ! ++  End
-                  ! BAD TOL
-                  me%kord1i = 3
-                  next = report_step_error
             case (report_step_error)
                   ! ********
                   ! ERROR PROCESSING

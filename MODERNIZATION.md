@@ -344,7 +344,7 @@ Progress:
   `machine: do` / `select case (next)`.
   - Each original statement label that was a jump target is a state
     named after it (`s1110` is label 1110), so the code can still be
-    compared with MATH77 and its comments. There are 121 states.
+    compared with MATH77 and its comments. There were 121 states (103 after the merging described below).
   - A GO TO became `next = sNNNN; cycle machine`, and a computed GO TO
     became a `select case`.
   - The translation was done by a script after hand-restructuring the
@@ -530,6 +530,11 @@ sections that the MATH77 code marks with banner comments:
   (`user_restart = 700`), so the sections are still label ranges and the
   code can still be compared with `diva.f`. Done by a script; compat
   results are unchanged.
+- **The 18 states reached from only one place in their own section are
+  merged** into the code that jumped to them (by a script; compat
+  results unchanged). 103 states remain. 17 of them are also reached
+  from one place only, but from another section; they mark the handoffs
+  between sections and are kept.
 - The states within a section could later be replaced by structured code
   where a section's transitions are acyclic.
 
