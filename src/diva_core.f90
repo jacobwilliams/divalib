@@ -114,6 +114,19 @@
                                   !!    5 reset TMARK then as 3, 6 give the fatal error diagnostic.
                                   !!  * IOP(21) location in F of the tolerance for finding G-Stops.
                                   !!  * IOP(23) is the original IOP21S (not used).
+                                  !!
+                                  !! The others: IOP(3) how the final point is reached (0
+                                  !! interpolate, the default; 1 integrate to it; -1 extrapolate);
+                                  !! IOP(4) output every IOP(4) steps; IOP(5) the extra output
+                                  !! points; IOP(8) output when the step size changes; IOP(9) save
+                                  !! the solution; IOP(10) the number of diagnostic outputs left;
+                                  !! IOP(12) location in F of HINC, HDEC, HMIN and HMAX (0: not
+                                  !! set); IOP(13), IOP(14) reverse communication for the
+                                  !! derivatives and the output; IOP(15) return after the
+                                  !! initialization; IOP(16), IOP(18), IOP(19) location in KORD of
+                                  !! the error tolerance groups, the equation groups and the order
+                                  !! groups; IOP(20) option 20 (not active); IOP(22) reserved for
+                                  !! stiff equations.
 
         integer  :: icf = 0 !! Final index for current loop in DIVACR.  Required by
                             !! option 18.
@@ -448,10 +461,20 @@
             import :: wp, diva_class
             implicit none
             class(diva_class), intent(inout) :: me !! the solver calling this routine
-            real(wp) :: tspecs(*)
-            real(wp) :: y(*)
-            real(wp) :: f(*)
-            integer  :: kord(*)
+            real(wp) :: tspecs(*) !! `tspecs(1)` the independent variable, `(2)` the step size,
+                                  !! `(3)` the increment between the output points with
+                                  !! `kord(1) = 2`, `(4)` the final output point
+            real(wp) :: y(*)      !! the solution: for each equation, the dependent variable and
+                                  !! its derivatives up to one less than the order of the
+                                  !! equation; then the same at the beginning of the step
+                                  !! (the base values)
+            real(wp) :: f(*)      !! the derivatives (computed by DIVAF), then the error
+                                  !! tolerances, the data of some options, and the difference
+                                  !! tables
+            integer  :: kord(*)   !! `kord(1)` a flag for the user, `kord(2)` the routine it is
+                                  !! for, `kord(3)` extra information in some cases;
+                                  !! `kord(4:nte+3)` the integration orders, the rest the data
+                                  !! of the options
         end subroutine diva_func
     end interface
     public :: diva_func
@@ -555,746 +578,6 @@
 !  * 1989-07-21 DIVA  Krogh  Code for integrating discontinuities
 !  * 1987-12-07 DIVA  Krogh  Initial code.
 
-!### Common variables and local variables
-! ALPHA  (DIVAMC) Array with I-th entry = (current step size) / XI(I).
-!   Used in computing integration coefficients.
-! B      (DIVAHC) Array used to get started on computing integration
-!   coefficients.  B(K) = 1. / (K*(K+1))
-! BAKMIN (DIVADE) The largest delay at the initial point.
-! BETA   (DIVAMC) Array with I-th entry = product (K=1,I-1) of
-!   (current (XI(K)) / XI(K) from previous step),  BETA(1)=1.  Used in
-!    updating the difference tables.
-! C      (DIVAIN) Array used to hold integration/interpolation coeffs.
-! C0     Parameter = 0. (in DIVAA,DE,CR,A,G,HC,IN,OP,PR)
-! C1     Parameter = 1. (in DIVA,A,CR,DA,HC,IN,OP)
-! C10    Parameter = 10. (in DIVAA,CR,OP)
-! C1000  Parameter = 1000. (in DIVACR)
-! C16    Parameter = 16. (in DIVAA,OP)
-! C1M3   Parameter = .001 (in DIVAA)
-! C1M5   Parameter = .00001 (in DIVAA)
-! C1P125 Parameter = 1.125 (in DIVAA,HC,OP)
-! C1P3   Parameter = 1.3 (in DIVAA)
-! C1P4   Parameter = 1.4 (in DIVACR)
-! C2     Parameter = 2. (in DIVAA,DE,BU,CR,IN,OP)
-! C20    Parameter = 20. (in DIVACR)
-! C2P5M3 Parameter = .0025 (in DIVAA)
-! C4     Parameter = 4. (in DIVACR,OP)
-! C40    Parameter = 40. (in DIVACR)
-! C4096  Parameter = 4096. (in DIVAA)
-! C6     Parameter = 6. (in DIVAA)
-! C8M3   Parameter = .008 (in DIVAA)
-! CM2    Parameter = -2. (in DIVACR)
-! CM8    Parameter = -8. (in DIVACR)
-! CMP5   Parameter = -.5 (in DIVACR)
-! CMP75  Parameter = -.75 (in DIVAOP)
-! CP0625 Parameter = .0625 (in DIVAA)
-! CP1    Parameter = .1 (in DIVAA,CR,DA,HC)
-! CP125  Parameter = .125 (in DIVACR)
-! CP25   Parameter = .25 (in DIVAA,CR,DE,OP)
-! CP3    Parameter = .3 (in DIVAA,OP)
-! CP4    Parameter = .4 (in DIVAA)
-! CP5    Parameter = .5 (in DIVAA,CR,DA,DE,HC,OP)
-! CP5625 Parameter = .5625 (in DIVAHC)
-! CP625  Parameter = .625 (in DIVAOP)
-! CP75   Parameter = .75 (in DIVACR,OP)
-! CP8    Parameter = .8 (in DIVACR)
-! CP875  Parameter = .875 (in DIVAA, OP)
-! CP9    Parameter = .9 (in DIVAOP)
-! CP9375 Parameter = .9375 (in DIVACR)
-! CQ3125 Parameter = .03125 (in DIVACR)
-! CRBQI  Parameter = .421875 (in DIVAHC)  Initial val for computing RBQ.
-! CSUM   (DIVAIN) Array used to contain partial sums of the integration
-!   coefficients.  This is used to corrrect for a difference table that
-!   has not yet been updated.
-! D      (DIVAMC) Array to be used later to store coefficients for
-!   integrating stiff equations.
-!   derivatives.  Not used if option 13 is set.
-! DISADJ (DIVAA) Value of stepsize when discontinuity is indicated.
-! DNOISE (DIVAMC) Used in determining if noise is limiting the
-!   precision.  It is usually |highest difference used in correcting|
-!   of the equation with the largest error estimate.
-! DS     (DIVAMC) Array to be used later to store coefficients for
-!   estimating errors when integrating stiff equations.
-! DVC2   (DIVADB) Array used for output of variables HC to TOUT in
-!   common block DIVAMC.
-! E      (DIVACR) (Estimated error) / (Requested accuracy)
-! EAVE   (DIVAMC) This is a weighted average of past values of EIMAX.
-!   It is adjusted to account for expected changes due to step changes.
-! EEPS10 (DIVAEV) = 10. * (machine epsilon).
-! EEPS16 (DIVAEV) = 16. * (machine epsilon).
-! EEPS2  (DIVAEV) =  2. * (machine epsilon).
-! EEPT75 (DIVAEV) = (machine epsilon) ** (.75)
-! EI     (DIVACR) Estimate for what E would be if step size increased.
-! EIBND  (DIVACR) Array containing limits on the estimated error with
-!   the stepsize increased.  This array tends to make the code a little
-!   more conservative on step size increases at low order.
-! EIMAX  (DIVAMC) Estimate of (error estimate / error requested) if the
-!   step size should be increased.
-! EIMIN  (DIVAMC) An error estimate is small enough to allow a step
-!   increase if the estimate of ((error with the step size increased) /
-!   (error requested)) is less than EIMIN.
-! EIMINO (DIVAA) Set to C8M3 and never changed.  When step size is being
-!   reduced if EIMIN <= EIMINO then the reduction factor is set to
-!   CP875.  This variable could be a parameter.
-! EMAX   (DIVAMC) Largest value computed for (error estimate) / (error
-!   requested).
-! EOVEP2 (DIVAEV) = EEPS2 * (largest floating point number).
-! EPS    (DIVACR) Current absolute error tolerance.  Also used for
-!   temporary storage when computing the desired value of EPS.
-! ERCOEF (DIVACR) (Error coefficient from formula) / EPS
-! EREP   (DIVAMC) If EMAX > EREP, a step is repeated.  Ordinarily
-!   this has the value .3.  This is set < 0 if the error tolerance is
-!   specified improperly, and is set to a large value if the user
-!   requests complete control over the step size.  EREP is also set
-!   < 0 after a user specified discontinuity.
-! EROV10 (DIVAEV) = 10. / (largest floating point number).
-! ETA    (DIVAIN) Array used in computing integration/interp. coeffs.
-! EVC    (DIVADB) Array used for output of variables EEPS2 to EROV10 in
-!   common block DIVAEV.
-! EXR    (DIVAA) Set to CP1 and never changed.  If it is estimated the
-!   the (error estimate) / (error requested) on the next step will be
-!   >= EXR then the step size is reduced.  Could be a parameter.
-! F      (formal) Array used to store derivative values, the difference
-!   tables, error tolerance requests, and values used by some other
-!   options. (in DIVA,A,BU,CR,DA,DB,G,IN,PR)
-! FDAT  (DIVAMC) Used to store data for error messages.  (Local array in
-!   DIVAIN.)
-! FOPT  (formal) in DIVAOP.  Passed as place to save floating point data
-!   for options.  This package passes F in for FOPT when calling DIVAOP.
-! G      (DIVAMC) Integration coefficients used for predicting solution.
-!   G(I, J) gives the I-th coefficient for integrating a J-th order
-!   differential equation.  G(1, 1) is equal to the step size.
-! GAMMA  (DIVAIN) Array used in computing integration/interp. coeffs.
-! GG     (DIVAHC) Array of length = max. differential equation order
-!   allowed by code - 1.  GG(K) = (HH**(K+1)) / K!
-! GNEW   (formal) in DIVAG.  Current value for vector function g, whose
-!   zeroes are to be found.
-! GOINT  (DIVACR) Used for assigned go to used in computing integration
-!   coefficients.
-! GOLD   (DIVAG) Previous value for element of G whose zero search is
-!   active.
-! GS     (DIVAMC) Integration coefficients used in estimating errors.
-! GT     (formal) in DIVAG.  Previous value of GNEW.
-! HC     (DIVAMC) Ratio of (new step size) / (old step size)
-! HDEC   (DIVAMC) Default value to use for HC when reducing the step
-!   size.  (Values closer to 1 may be used some of the time.)
-! HH     Equivalenced to G(1,1) = current step size in DIVAA,CR,DA,G,HC.
-! HI     (DIVAIN) Step length from the base value of the independent
-!   variable for the interpolation.
-! HINC   (DIVAMC) Default value to use for HC when increasing the step
-!   size.  (Values closer to 1 may be used some of the time.)
-! HINCC  (DIVAMC) Actual value used for default value of HC when
-!   increasing the step size.  Set to HINC after start is considered
-!   complete.  During the start HINCC is set to 1.125.
-! HMAX   (DIVAMC) Largest value allowed for abs(step size).  Default
-!   value is a very large number.
-! HMAXP9 (DIVAMC) .9 * HMAX.
-! HMIN   (DIVAMC) Smallest value allowed for abs(step size).  Default
-!   value is 0.
-! HNEW   (DIVADE) Value of step size when iterating at initial point
-!   for delay differential equations.
-! I      Used for temporary storage. (DIVAA,BU,CR,DA,DE,G,IN,OP,PR)
-! IA     (DIVAOP) absolute value of first integer stored for an option.
-! ICF    (DIVAMC) Final index for current loop in DIVACR.  Required by
-!   option 18.
-! ICI    (DIVAIN) Temporary index, = 0 for interpolation, 1 or 0 for
-!   differentiation, and d-1, d-2, ... 0 for integration, where d is the
-!   order of the differential equation.  Index of first location
-!   in C() used is ICI + an offset.
-! ICS    (DIVAMC) Starting index for current loop in DIVACR.
-! ID     (formal) Array use to contain integer data from common.  Values
-!   are returned in locations 1 to 5 as follows.
-!   1    KEMAX = Index of equation with largest error estimate
-!   2    KSTEP = Current step number
-!   3    NUMDT = Number of differences used for each equation
-!   4            Reserved for future use
-!   5            Reserved for future use
-! IDAT   (DIVAMC) Used to store integer for error messages.  (Also used
-!   in DIVAA for temporary storage of KORD(2).  (Local array in DIVAIN.)
-! IDE    (DIVADE - formal) Array used to contain past information so
-!   that delays can stretch back indefinitely.  If the first location is
-!   0, then any interpolations requested must be in the range of the
-!   current difference tables.  At present, only the value 0 is allowed
-!   in IDE(1).  This array is intended for the support of saving long
-!   past histories.  IDE(2) must contain the declared dimension of WDE.
-! IDEF   (DIVADE -- formal) Flag giving indicaion of what is going on.
-!   = 0  User should compute derivatives and return to the main
-!        integrator.
-!   = 1  Code is computing additional values in order to get past data
-!        necessary for starting.  User should compute derivatives and
-!        call DIVADE.
-!   < 0  Indicates an error condition.  If DIVADE is called without
-!        changing the value of IDEF, the integration is stopped and an
-!        error message printed.  Possible error flags are:
-!    -1  Difference tables do not span back far enough to compute the
-!        past values of Y needed.
-!    -2  There is not enough space in WDE to get the required starting
-!        values.
-! IDIMF  (formal) Declared dimension of F().
-! IDIMK  (formal) Declared dimension of KORD().
-! IDIMT  (formal) Declared dimension of TSPECS().
-! IDIMY  (formal) Declared dimension of Y().
-! IDT    (DIVAIN) Used as a base index into the difference table.
-! IFLAG  (formal in DIVAG) Used for communication with user.
-!   = 1  Continue as if DIVAG was not called.
-!   = 2  Check KORD(1) as one would do at start of OUTPUT if no G-Stops
-!        were present. (Exit if in DERIVS.)
-!   = 3  Return to the integrator.
-!   = 4  Compute G and return to DIVAG.
-!   = 5  A G-Stop has been found, and NSTOP gives its index.  (If NSTOP
-!        < 0, the stop was an extrapolating stop.)
-!   = 6  Same as 5, but requested accuracy was not met.
-!   = 7  Same as 5, but there is a probable error in computing G.
-!   = 8  Fatal error of some type.  (An error message has been printed.)
-! IG     (DIVAG)  IG = KORD(2) on the initial entry (0 for extrapolating
-!   G-Stops, and 1 for interpolating).
-! IGFLG  (DIVAMC) Used primarily in DIVAg, but also used in DIVA to keep
-!   track of the state of GSTOP calculations.
-!   = -2 Extrapolatory G's initialized, but not the interpolatory.
-!   = -1 Interpolatory G's initialized, but not the extrapolatory.
-!   =  0 Set when integration is started or restarted, or option setting
-!        GSTOP is set.
-!   =  1 Iterating to find a GSTOP.
-!   =  2 User told that a GSTOP was found.
-!   =  3 Checking G's at point where a GSTOP was located.
-!   =  4 Checking G's at a T output point.
-!   =  5 Usual case, no sign change detected.
-! IGSTOP (DIVAMC) IGSTOP(k) is set in DIVAg to the index of the last G
-!   with a 0, where k is one for an interpolatory G-Stop, and k is two
-!   for an extrapolatory G-Stop.
-! IGTYPE (DIVAMC) Array with two elements as for IGSTOP, but this saves
-!   a flag giving the nature of convergence to the stop.
-!   = 0  All known G-stops completely processed.
-!   = 4  Need to compute next value while iterating.
-!   = 5  Got good convergence.
-!   = 6  Got convergence, but not to desired accuracy.
-!   = 7  Problem in getting convergence.
-!   = 8  A fatal error of some type.
-! IHI    (DIVA) Last location used by the current option.
-! ILGREP (DIVAMC) Used when correction to keep track of equations that
-!   are to use a certain error tolerance.
-! ILGROR (DIVACR) Index of last equation in the current group of
-!   equations grouped for selecting integration order.
-! ILOW   (DIVA) First location used by the current option.
-! INCOM  (DIVADE) Array equivalenced to LDT in the common block DIVASC.
-!   Used to simplify saving information in the common block.
-! INCOP  (DIVAOP) Array containing data giving the amount of space in
-!   IOPT used for each of the options.
-! INGS   Current index for G-stop being examined in DIVAG.
-! INICAS (DIVADE) Used to track the initialization for a delay equation.
-!   = 1  Very beginning.
-!   = 2  Getting derivative at the very beginning.
-!   = 3  Getting derivatives at points prior to the initial point.
-!   = 4  Getting derivative at initial point after iteration is started.
-! INTCHK (DIVA) Array passed to OPTCHK containing information on storage
-!   allocation.  See comments in OPTCHK for details.
-! INTEG  (DIVAIN) Number of integrations being done. (<0 for
-!   differentiations and =0 for interpolation.)  Also used as counter
-!   when computing integration coefficients.
-!        (DIVAPR) Number of integrations being done.
-! INTEGS (DIVAPR) = -1 for equations that are not stiff, 0 for those
-!   that are stiff.
-! INTEGZ (DIVAIN) min(INTEG, 0)
-! INTERP (DIVAIN) added to the usual integration order to get the order
-!   to be used when interpolating: 3-KQMAXI, if HI=0; 1, if
-!   |HI| > |XI(1)| and HI * XI(1) < 0; 0, otherwise -- the usual case.
-! IOP10  (DIVAMC) Number of times diagnostic output is to be given when
-!   leaving DIVAcr (the corrector).
-! IOP11  (DIVAMC) Gives current step number of the method.  Tells how
-!   many of certain coefficients must be computed. (Has nothing to do
-!   with options.) = min(max integ order + 1, KDIM).  Also set when
-!   starting to flag that certain memory locations must be set to 0.
-! IOP12  (DIVAMC) Points to location in F() where user supplied values
-!   of HINC, HDEC, HMIN, and HMAX.  (0 if option 12 not used.)
-! IOP13  (DIVAMC) If not zero, reverse communication will be used for
-!   getting the values of derivatives.  Associated with option 13.
-! IOP14  (DIVAMC) If not zero, reverse communication will be used in
-!   place of calls to the output routine.  Associated with option 14.
-! IOP15  (DIVAMC) If not zero, a return will be made to the user after
-!   the initialization.  Associated with option 15.  This might be used
-!   to overlay DIVA, some of the user's code, and perhaps DIVAop.
-! IOP16  (DIVAMC) Points to location in KORD() where information for
-!   specifying the error tolerance is specified.  See option 16.
-! IOP17  (DIVAMC) Used in initialization for option 17, afterwards this
-!   cell is used by KEXIT which is equivalenced to IOP17.
-! IOP18  (DIVAMC) Points to location in KORD() where information for
-!   specifying a grouping of equations for derivative evaluation is
-!   stored.  See option 18.
-! IOP19  (DIVAMC) Points to location in KORD() where information for
-!   specifying a grouping of equations for integration order control
-!   is stored.  See option 19.
-! IOP20  (DIVAMC) Used for option 20, gives first location in F where
-!   estimated errors are to be stored.  Expected to be useful in a
-!   program for solving boundary value problems using multiple shooting.
-! IOP21  (DIVAMC) Was used for stiff equations option (never completely
-!   coded).  The optional code still uses this (don't activate it!).
-!   Now used to flag the location if F where the user has stored the
-!    tolerance to use in finding G-Stops.
-! IOP21S (DIVAMC) Was used for stiff equations see above.
-! IOP22  (DIVAMC) Set aside for possible option for stiff equations.
-! IOP3   (DIVAMC) Value set by option 3.
-!   =  0 Interpolate to final point. (The default)
-!   =  1 Integrate to final point.
-!   = -1 Extrapolate to final point.
-! IOP4   (DIVAMC) Value set by option 4.  The output routine is called
-!   with KORD(1) = 4, every IOP4 steps.  (Default value for IOP4 is a
-!   very large number.
-! IOP5   (DIVAMC) Value provided by option 5, used to specify extra
-!   output points.
-! IOP6   (DIVAMC) Value provided by option 6.  If nonzero, the output
-!   routine is called at the end of every step.  If > 0, there are
-!   IOP6 interpolating G-Stops.
-! IOP7   (DIVAMC) Value provided by option 7.  If > 0, there are K7
-!   extrapolating G-Stops.
-! IOP8   (DIVAMC) Value provided by option 8.  If nonzero, the output
-!   routine is called with KORD(1)=8 whenever the step size is changed.
-! IOP9   (DIVAMC) Value provided by option 9.  Used to specify that the
-!   user wishes to save the solution.
-! IOPIVA (DIVA) Used to save length of IOPT vector for error messages.
-! IOPST  (DIVASC) Intended for possible use in stiff equations.
-! IOPT   (formal DIVA and IVAOP) Used to specify options.
-! IOPTC  (DIVAOP) In DIVAOP equivalenced so that IOPTC(3) is equivalent
-!   to IOP3.
-! IOPTS  (DIVAOP) Array containing the current default values to be
-!   stored into IOPTC.
-! IORD   (DIVACR) Index of first equation in the current group of
-!   equations grouped for selecting integration order.
-! IOUTKO (DIVADC) Used in DIVADI to point to KORD to keep track of
-!   equation grouping for diagnostic output.
-! ISVCOM (DIVADE) Used to save info. in the common block DIVASC.
-! ITERS  (DIVADE) Counts iterations in starting delay differential
-!   equations.  Max. value for this is arbitrarily 100.
-! ITOLEP (DIVAMC) Used for temporary storage, and for the index of a
-!   tolerance relative to the start of tolerances.
-! IVC1   (DIVADB) Array used for output of variables IOPST to NUMDT in
-!   common block DIVASC.
-! IVC2   (DIVADB) Array used for output of variables ICF to NY in
-!   common block DIVAMC.
-! IWB    (DIVADE) Current base index for saving F values in WDE when
-!   starting delay differential equations.
-! IY     (DIVAMC) Used for the current index to the Y() array.  (Local
-!   variable in DIVAIN used in computing IYI.)  Equivalenced to
-!   IZFLAG in DIVAG.
-! IYI    (DIVAIN) Y(IYI) is currently being computed.
-! IYN    (DIVAIN) Y(IYN) is base Y() corresponding to Y(IYI).
-! IYNI   (DIVAIN) Used as base index for computing IYN as IY is for INI.
-! IYO    (DIVADE) Points to first base value of Y for current
-!   interpolation when getting values for a delay differential equation.
-! IZFLAG (DIVAG)  Equivalenced to IY.  Set to 0 initially, and later
-!   set to the value returned by *ZERO.
-!    = 0  Value set on entry at start of search.
-!    = 1  Compute next g again.
-!    = 2  Normal terminiation.
-!    = 3  Normal termination -- error criterion not satisfied.
-!    = 4  Apparent discontinuity -- no zero found.
-!    = 5  Couldn't find a sign change.
-!    = 6  *ZERO was called with a bad value in IZFLAG.
-! J      For temporary storage. (In DIVA,A,BU,CR,DA,DB,DE,HC,IN,OP,PR)
-! J1     (DIVAA & DA) Used for temporary storage.
-! J2     (DIVAA) Used for temporary storage.
-! JL     (DIVA) Used for checking storage.
-! JLGREP (DIVACR) Contents of first location of KORD (called LGROUP in
-!   DIVACR) for the current error tolerance rule.
-! JLGROR (DIVACR) Contents of first location of KORD for the current
-!   integration order control.
-! JLIM   (DIVA) Used for checking second item in KORD list for options
-!   16 and 19.
-! K      For temporary storage.  (In DIVA,A,BU,CR,DA,DB,DE,HC,IN,OP,PR)
-! KDIM   Parameter giving the largest number of differences supported.
-!        Used in all the routines.
-! KEMAX  (DIVAMC) Index associated with equation giving the largest
-!   value for (estimated error) / (requested error).
-! KEXIT  (DIVAMC) Equivalenced to IOP17 which is not used after
-!   initialization.  Defines actions when KORD2I = -7.  (Referenced in
-!   (DIVAA,DA,G).)
-!   =  1  Take the step over with reduced H.
-!   =  2  Take the step over.
-!   =  3  Do the end of step call to OUTPUT.
-!   =  4  Reset TMARK, then do same as for KEXIT = 2.
-!   =  5  Reset TMARK, then do same as for KEXIT = 3.
-!   =  6  Give the fatal error diagnostic.
-! KFERR  (DIVA)  Temporary storage in checking for option 16.
-! KGO    (DIVA)  Used to tell from whence a check is being done or an
-!   error message is being written.
-!   = 1 Checking an equation group for variational equations.
-!   = 2 Checking an equation group for diagnostic print.
-!   = 3 Checking an equation group for integration order control.
-!   = 4 Checking an equation group for error control.
-!   = 5 Checking an equation group for specifying ODE orders.
-!   = 6 Found a problem with output type for printing.
-!   = 7 Found a problem with an output group for printing.
-!   = 8 Found a problem with input NEQ.
-!   = 9 Order specified for the ODE's in the system is out of range.
-!   =10 Option 16 was not used (an error).
-!   =11 Error tolerance of 0 specified without proper flags.
-! KIS    (DIVAMC) Used to check if it is time to dump the solution.
-!   The check involves incrementing KIS at the end of the step, and
-!   dumping the solution if KIS is 0.
-!   = -1  Set in DIVAcr when it is time to dump solution
-!   =  0  When starting
-!   =  2  After being dumped.
-!   This is set to 1000 just after a user specified discontinuity, and
-!   counted up from that point.
-! KMARK  (DIVAMC) Identifies the type of output associated with the next
-!   output point specified by TSPECS.
-! KONV   (DIVADE) Counts iterations.  Test for convergence if KONV > 1.
-! KORD   (formal in DIVA,A,BU,CR,DA,DB,DE,G,IN,PR) KORD(1) is used to
-!   return flags for the user to test, and KORD(2) tells what routine
-!   the flag is associated with.  See KORD1I and KORD2I below and the
-!   write up for the program.  KORD(3) is used for communicating extra
-!   information to the user in some cases.  KORD(4) to KORD(NTE+3) are
-!   used for integration order for the equations, and the rest of KORD()
-!   is available for user options.
-! KORD1I (DIVAMC) Helps in defining the state of the integrator.
-!   Frequently has the same value as KORD(1).  Meaning depends on the
-!   value of KORD(2), or the value about to be assigned to KORD(2).
-!   <  0  Happens when preparing to give output with extrapolation.
-!   =  0  Happens when checking F at points for noise test.
-!   =  1  (KORD(2)=-1)  End of integration has been reached.
-!   =  1  (KORD(2)= 0)  Computing first predicted derivative.
-!   =  1  (KORD(2)= 1)  Output for initial point.
-!   =  2  (KORD(2)=-1)  Giving diagnostic for noise limiting precision.
-!   =  2  (KORD(2)= 0)  Computing corrected derivative.
-!   =  2  (KORD(2)= 1)  Output for TSPECS(3).
-!   =  3  (KORD(2)=-1)  Diagnostic for step size reduction too fast.
-!   =  3  (KORD(2)= 0)  Computing variational derivative.
-!   =  3  (KORD(2)= 1)  Output for TSPECS(4).
-!   =  4  (KORD(2)=-1)  Error, discontinuity.
-!   =  4  (KORD(2)= 1)  Output for certain number of steps.
-!   =  5  (KORD(2)= 0)  Get initial derivatives for stiff equations.
-!   =  5  (KORD(2)= 1)  Extra output from TSPECS.
-!   =  6  (KORD(2)= 1)  End of step output.
-!   =  7  (KORD(2)= 0)  Evaluate G before extrapolated output point.
-!   =  7  (KORD(2)= 1)  Evaluate G before extrapolated output point.
-!                       (Also used when checking for other G's after
-!                        finding one.)
-!   =  8  (KORD(2)= 1)  Tell user step size has changed.
-!   =  9  (KORD(2)= 1)  Request for user to save solution.
-!   = 11  (KORD(2)=-1)  Error, step size too small at end of start.
-!   = 12  (KORD(2)=-1)  Error, step size is too small.
-!   = 13  (KORD(2)=-1)  Error, output points specified badly.
-!   = 21  (KORD(2)=-1)  H too small to give reasonable change when added
-!                       to T.
-!   = 22  (KORD(2)=-1)  Error, bad tolerance.
-!   = 23  (KORD(2)=-1)  Set after message for a fatal error.
-!   = 24  Set on error message in DIVA, along with KORD2I = -4.
-!   On entry to the error processing in DIVAA (state 2240) it is 1 to 8,
-!   which selects the message and the error code returned.
-! KORD2I (DIVAMC) Helps in defining the state of the integrator.
-!   Frequently has the same value as KORD(2).
-!   = -3  Set in DIVAg, to get a derivative evaluation.
-!   = -2  Set in DIVAg, to get another entry to OUTPUT.
-!   = -1  Return to calling program, done, interrupt, or got an error.
-!   =  1  Calling OUTPUT or returning to user for OUTPUT type action.
-!   =  0  Calling DERIVS or returning to user for DERIVS type action.
-!   = -4  Error message in DIVA and in DIVAop, along with KORD1I = 24.
-!   = -5  Starting
-!   = -6  Starting, getting the initial derivative value or derivatives
-!         for the noise test.
-!   = -7  Done some extrapolation, KEXIT defines the action to take.
-!         Set in DIVAg to activate KEXIT action in DIVA.
-!   = -8  Set when user has requested adjustment of the difference
-!         tables for a discontinutiy.
-! KORDI  (DIVASC) Order of differential equation being integrated.  If
-!   all orders are the same, this set once at the beginning.
-! KOUNT   (DIVADE) Count of number of points back from the initial point
-!   when solving a delay differential equation.
-! KOUNTM  (DIVADE) Largest value currrently allowed for KOUNT.
-! KOUNTX  (DIVADE) Largest value allowed for KOUNTM.
-! KOUTKO  Used in DIVACR to track where output is wanted.
-! KPRED  (DIVAMC) Value assigned to KORD1I when getting a predicted
-!   derivative.  (1 used now, 5 planned for use with stiff equations.)
-! KQD    (DIVACR) = max(2, integration order)
-! KQDCON (DIVAMC) Number of coefficients computed with constant step
-!   size for stiff equations.
-! KQICON (DIVAMC) Number of coefficients computed with constant step
-!   size for nonstiff equations.
-! KQL    (DIVACR) Integration order at start of (DIVACR)
-! KQLORD (DIVACR) Saved value of KQL when equations are grouped for
-!   controlling the integration order.
-! KQMAXD (DIVASC) Maximum integration order used for stiff equations.
-! KQMAXI (DIVASC) Maximum integration order used for nonstiff equations.
-! KQMAXS (DIVAMC) Maximum integration order for equations that have
-!   some limit on the error that can be committed.
-! KQMXDS (DIVAMC) Used to save KQMAXD in case step is repeated and the
-!   solution must be dumped.
-! KQMXI  (DIVAIN) Maximum integration order used for integration or
-!   interpolation, = KQMAXI+INTERP-1.
-! KQMXS  (DIVAIN) Maximum step number, = max(KQMXI, KQMAXD).
-! KQMXIL (DIVAMC) Value of KQMAXI the last time integration coefficients
-!   were computed.
-! KQMXIP (DIVAMC) = KQMAXI + MAXINT, for computing integration coeffs.
-! KQMXIS (DIVAMC) Used to save KQMAXI in case step is repeated and the
-!   solution must be dumped.
-! KQN    (DIVACR) Value of integration order at end of DIVACR.
-! KQQ    Used for the integration order for current equation.  (Values
-!   < 0 are intended for stiff equations.)  (In DIVA,BU,DA,IN,PR)
-! KSC    (DIVAMC) Number of steps that have been taken with a constant
-!   step size.
-! KSOUT  (DIVAMC) When KSTEP reaches this value, the output routine is
-!   called with KORD(1) = 4.  The default value is a very large number.
-! KSSTRT (DIVAMC) Set when ending one derivative per step to KSTEP + 2.
-!   Checked later in DIVAHC to decide whether to set the step changing
-!   factors to their nominal values.
-! KSTEP  (DIVAMC) Number of steps taken since the start of integration.
-! L      Used for temporary storage.  In DIVAIN, L is the initial value
-!   of LDT, except L=1 if LDT=-1, and MAXINT >= 0.  (Used in DIVAA,BU
-!   CR,DA,DB,IN,PR.)
-! LAHAG  (DIVADB) Used to get proper offset into an diagnostic message.
-! LAIAG  (DIVADB) Used to get proper offset into an diagnostic message.
-! LDIS   (DIVAA) Count of steps since user flagged a discontinuity.
-! LDT    (DIVASC) Used to keep track of state of difference table.
-!   = -5  Used only on first step to indicate that an extra iteration
-!         is desired to get a firm estimate on the error.
-!   = -4  Set on initialization before there is any difference table.
-!   = -3  Set just after predicting, interpolation is not allowed when
-!         this value is set.
-!   = -2  Set when difference table is to be updated to the end of the
-!         current step, but no interpolation is to be done.  (For
-!         dumping the solution.)
-!   =  0  Calculations for current step are complete, it is not o.k. to
-!         update the difference table.
-!   =  1  Difference table has been updated to the end of the current
-!         step, e.g. by doing an interpolation.
-!   =  2  Set when doing a special interpolation during computation of
-!         derivatives.  (For delay equations.)
-! LEX    (DIVAMC) Indicates how to get values at next output point:
-!   = -1  Extrapolate
-!   =  0  Interpolate (The usual case.)
-!   =  1  Integrate to the output point, integration is not continued.
-! LGO    (DIVAIN) Used as an an assigned go to.  Result is to add in
-!   extra correction term when LDT has been set to 2.
-! LGROUP (formal) This is a part of KORD passed into DIVACR.  The first
-!   location is the start of the information on the grouping of
-!   equations for error control.
-! LINC   (DIVAMC) Used to indicate state of step size selection.
-!   = -10 After computed derivatives at base time, after computing other
-!         extra derivatives for the noise test.
-!   = -9  After computed second extra derivative for noise test.
-!   = -8  After computed first extra derivative for noise test.
-!   = -7  Dumping the solution and then doing a user initiated restart,
-!         or getting ready to compute extra derivatives for the noise
-!         test.
-!   = -6  Dumping the solution before a restart.
-!   = -5  Set on the first step, and also set when dumping the solution
-!         after a discontinuity.
-!   = -4  Repeat step with no change in the step size.
-!   = -3  Set when the error tolerance is set improperly.
-!   = -2  User has complete control of selecting the step size.
-!   = -1  Step is being repeated.
-!   =  0  Step size is not to be increased on this step.
-!   = k>0 Step size can be increased by HINCC**k.
-! LINCD  (DIVAMC) Value of smallest k for which HINCC**k >= 2.
-!   (=-2 if user is specifying all step size changes.)
-! LINCQ  (DIVAMC) Value of smallest k for which HINCC**k >= 4.
-! LIOPT  (DIVAOP) Value of the last index in IOPT on the last call.
-!   Used so DIVA can print IOPT in error messages.
-! LL     (DIVACR) Temporary variable used when equations are grouped
-!   for integration order control.
-! LNOTM1 (DIVAIN) Logical variable = L /= -1.  If LNOTM1 is true,
-!   storage in Y() is different in some way lost to antiquity.  Such
-!   a case can only arise in the case of stiff equations.
-! LPRINT (formal, DIVADB) Defines how much printing is to be done in
-!   DIVADB.  Let |LPRINT| = 10*N1 + N2     (N1,N2 digits)
-!    N1=1   Do not print any variables external to the integrator.
-!    N1=2   Print  tspecs, current y, past y, current f, all pertinent
-!           contents of KORD, and TOL.
-!    N1=3   Above + difference tables up to highest difference used.
-!    N1=4   Same as N1=1 + all in storage allocated for differences.
-!    N2=1   Do not print any variables internal to the integrator.
-!    N2=2   Print all scalar variables in interpolation common block.
-!    N2=3   Above + all scalar variables in main integ. common block.
-!    N2=4   Same as N1=3 + all used in arrays XI,BETA,ALPHA, first
-!           column of G, GS,RBQ,SIGMA
-!    N2=5   Same as N1=4 + all used in arrays G,D,DS,V
-! LSC    (DIVAMC) Indicates if starting or if noise may be present.
-!   =k<0 -k steps have been taken for which noise appears to be limiting
-!        the precision.
-!   = 0  Usual case
-!   = 1  Doing 1 derivative per step after initial part of start.
-!   = 2  Used as flag that it is time to set LSC=0.
-!   = 3  Third step, hold the order constant.
-!   = 4  Second step, increase orders from 2 to 3.
-!   = 5  First step, third time through the first step (if required).
-!   = 6  First step, second time through.
-!   = 7  First step, first time through.
-!   = 8  Set on initialization.
-! LX     (DIVAA) Used for temporary storage in computing TMARKA().
-!        ( formal DIVADE)  An integer array containing extra
-!   information, as follows.
-!  LX(1) Points to a location in Y beyond those already in use.  Values
-!        of Y requested are computed at TSPECS(1) - Y(LX(1)) and stored
-!        starting at Y(LX(1)+1).  If this index is 0, no more extra Y
-!        values are to be computed.
-!  LX(2) Index of the first equation for which the Y's above are to be
-!        computed.  Y(LX(1)+1) will correspond to this first equation
-!        index.
-!  LX(3) Index of the last equation for which the Y's above are to be
-!        computed.  Thus the Y's stored starting at Y(LX(1)+1) will
-!        require no more space than half the space ordinarily required
-!        for the array Y(), and may require significantly less.
-!  LX(4) Maximum number of times to integrate F to get Y.  This should
-!        be > 0, and less than or equal to the order of the highest
-!        order differential equation.  (= 0 is allowed, but probably
-!        not what you want.  It would give a value only for F.)  Space
-!        must be set aside for all integrals of F, even if not all are
-!        requested.  For a first order system, all Y's are just the
-!        first integrals of the corresponding F's.  For higher order
-!        equations, the first Y associated with a given F is the d-th
-!        integral of the corresponding F, where d is the order of the
-!        equation, and the last Y corresponding to the F is the first
-!        integral of that F.
-!  LX(5) As for LX(4), but gives the index for the fewest number of
-!        times to integrate F.  Ordinarily this should be > 0.  If 0 is
-!        requested, an estimate for the value of F at the delay point is
-!        computed.  This should not be 0 more than once, for equations
-!        covering the same index, since later such requests would write
-!        over the earlier results.
-!  LX(5i+k) , k = 1, 2, ... 5.  Treated as for the cases above.  If i
-!        different cases of delayed Y's are to be computed, then
-!        LX(5i+1) must be 0.
-! LX2    (DIVADE) Value of LX(5i+2), when working on the i-th delay.
-! MAXDIF (DIVASC) Maximum differentiations required for stiff equations.
-! MAXINT (DIVASC) Maximum integrations required.  (= max. order of
-!   differential equations if equations are not stiff.)
-! MAXKQ  (DIVA, BU)e
-! MAXKQD (DIVAMC) Largest integration order allowed for stiff equations.
-! MAXKQI (DIVAMC) Largest integ. order allowed for nonstiff equations.
-! MULTJ  Local to DIVAOP for calls not using F.
-! N      Used for temporary storage.  (In DIVAHC,IN,PR)
-! NDTF   (DIVASC) Location in F() where difference table starts.
-! NE     (DIVAMC) Number of equations in the first group.  (=NTE if
-!   option 18 is not used.)
-! NEPTOL (DIVAMC) Used for temporary storage and to save the value of
-!   ITOLEP for error messages.
-! NEQ    (formal) Total number of equations being integrated.
-! NG     (DIVAMC) Used in DIVAg for the number of g's in the current
-!   context.
-! NGSTOP (DIVAG) Dimension 2 array equivalenced to IOP6, and IOP7.  To
-!   get the number of interpolating and extrapolating G-Stops.
-! NGTOT  (DIVAMC) NGTOT(1) gives the number of interpolating G-Stops,
-!   and NGTOT(2) gives the number of extrapolating G-Stops.
-! NKDKO  (DIVASC) If this is nonzero (option 17), it gives the location
-!   in KORD() where a vector defining the order of each equation is
-!   specified.
-! NLX    (DIVADE) Temporary index used to keep track of interpolations
-!   being done to get Y() values for a delay differential equation.
-! NOISEQ (DIVAMC) max(2, order of equation for which (error estimate)/
-!   (error requested) is a maximum).
-! NOUTKO (DIVAMC) If nonzero, gives the index in KORD where information
-!   on what equations are to be included in the diagnostic output is
-!   given.   See option 10.
-! NSTOP  (formal) In DIVAG.  Index of the G-stop, see IFLAG.
-! NTE    (DIVASC) Total number of equations being integrated = NEQ.
-! NTEXT  (formao DIVADB) Character variable containing heading text.
-! NTOLF  (DIVAMC) First location in F() where tolerance specifying
-!   accuracy desired is stored.
-! NUMDT  (DIVASC) Maximum allowed number of differences available for
-!   doing an integration.
-! NXTCHK (DIVA) Equivalenced to INTCHK(1), which gives the next
-!   available location in INTCHK for storing data on storage allocation.
-! NY     (DIVAMC) Total order of the system.
-! NYNY   (DIVASC) Location in Y() where the base value for Y() is saved.
-! NYNYO  (DIVADE) Equivalenced to the saved value from common of NYNY.
-! OUTPUT (formal) Name of subroutine to be called for the output of
-!   data or for computing G-Stops.  Not used if option 14 is set.
-! OVD10  (DIVAEV) (largest floating point number) / 10.
-! OVTM75 (DIVAEV) (largest floating point number) ** (-.75)
-! RBQ    (DIVAMC) Array containing data for the preliminary noise test.
-! RD     (formal DIVACO) Array use to contain floating point data from
-!   common.  Values are returned in locations 1 to 3 as follows.
-!   1    EMAX =  Max. ratio of estimated error to requested error
-!   2            Reserved for future use
-!   3            Reserved for future use
-! REF    (DIVACR) Array of length 3 used for translating error tolerance
-!   type into the factor used for exponential averaging for that type.
-! RND    (DIVACR) Usually the current estimated error.  Used in deciding
-!   if noise is limiting precision.
-! RNOISE (DIVACR) Value used in comparison with RBQ() for preliminary
-!   noise test.
-! ROBND  (DIVAMC) Used to influence the selection of integration order.
-!   The larger ROBND, the harder it is to increase the order and the
-!   easier it is to decrease it.
-! RVC2   (DIVADB) Array used for output of variables DNOISE to SNOISE in
-!   common block DIVAMC.  These are variables that don't require a great
-!   deal of precision.
-! S      (DIVACR) Estimate of (step size) * eigenvalue of Jacobian.
-! SIGMA  (DIVAMC) The k-th entry of this array contains a factor that
-!   gives the amount the k-th difference is expected to increase if the
-!   step size in increased.  These numbers get bigger it there is a past
-!   history of increasing the step size.
-! SIGMAS (DIVAA) Saved value of SIGMA(k) from the last step, where k =
-!   integration order for equation with index KEMAX.
-! SNOISE (DIVAMC) Value used in comparison with RBQ() on equation with
-!   largest value for (error estimate) / (error requested).
-! T      (formal) in DIVAIN. T(1) contains the point to be interpolated
-!   to, and T(2) is used in a check that |HI| <= |T(2)|.  When used by
-!   other routines in this package, TSPECS is passed in for T.
-! TB      (DIVADE) Base time for current interpolation.
-! TC      (DIVADE) Original value of TN when getting past Y's for a
-!   delay differential equation.
-! TEMP   Used for temporary storage, in DIVAHC,PR
-! TEMPA  (DIVACR) Array equivalenced to (TPS1,TPS2,TPS3,TPS4).
-! TEMPAO (DIVACR) Array used to accumulate values in TEMPA.
-! TG     (DIVAMC) TG(1) gives the last value of TSPECS(1) for which an
-!   interpolatory G-Stop has been computed.  TG(2) is defined similarly
-!   for extrapolatory G-Stops.
-! TGSTOP (DIVAMC) TGSTOP(1) gives the value of TSPECS(1) where the last
-!   0 for an interpolatory G-Stop was found.  TGSTOP(2) is defined
-!   similarly for extrapolatory G-Stops.
-! TMARK  (DIVAMC) Location of the next output point.
-! TMARKA (DIVAA)  Array of length 2 equivalenced to TMARK (and TMARKX).
-! TMARKX (DIVAMC) Location of the next output point to be found using
-!   integration or extrapolation.  This variable must follow immediately
-!   after TMARK in the common block.
-! TN     (DIVASC) The value of TSPECS(1) at the conclusion of the last
-!   step.
-! TOL    (formal) This is a part of F passed into DIVACR.  The first
-!   location is the start of the information on the tolerances for error
-!   control.
-! TOLD   (DIVAG) Value of TSPECS(1) on one side of a zero.
-! TOLG   (DIVAMC) Tolerance to pass to dzero when locating G-Stops.
-! TOUT   (DIVAMC) Location of next output point defined by value of
-!   TSPECS(3).  Such output is given with KORD(1) = 2.
-! TP     (DIVA,A,DA,DE,HC) Used for temporary storage.
-! TP1    (DIVAA,DA,HC,IN,PR) Used for temporary storage.
-! TP2    (DIVAA,DA,HC,PR) Used for temporary storage.
-! TP3    (DIVAA) Used for temporary storage.
-! TPD    (DIVABU) Used for temporary storage.
-! TPP    (DIVACR) Used for temporary storage.  Usually same as TPS3.
-! TPS1   (DIVAA,CR) Used for temporary storage.  (In DIVACR is the
-!   difference of order KQQ-2)
-! TPS2   (DIVAA,CR) Used for temporary storage.  (In DIVACR is the
-!   difference of order KQQ-1)
-! TPS3   (DIVACR) Contains the difference of order KQQ.  This is the
-!   last difference used in the corrector.
-! TPS4   (DIVACR) Contains the difference of order KQQ+1.
-! TPS5   (DIVACR) Temporary storage.
-! TPS6   (DIVACR) Temporary storage.
-! TPS7   (DIVACR) Temporary storage.
-! TSAVE  (DIVAG) Value of TSPECS(1) before starting the search for a 0.
-! TSPECS (formal DIVA,A,DB,DE,G)
-!   TSPECS(1) is the current value of the independent variable.
-!   TSPECS(2) is the current value of the step size.
-!   TSPECS(3) is the increment to use between output points that give
-!             output with KORD(1) = 2.
-!   TSPECS(4) is the "final" output point.
-! V      (DIVAMC) Array used in computing integration coefficients.
-! XI     (DIVASC) XI(K) = TSPECS(1) - value of TSPECS(1) K steps
-!   previous.
-! W      (DIVAHC) Array used in computing integration coefficients.
-! WDE    (formal, DIVADE)  Array used for working storage.  This storage
-!   is used to save derivative values when iterating to get started.  To
-!   be safe one should allow as much space as is allowed for differences
-!   in F.  In most cases the start will not require this much space
-!   however.  This array is also intended for the support of saving long
-!   past histories.
-! Y      (formal, DIVA,A,CR,DA,DB,DE,G,IN,PR) Array containing the
-!   independent variable and all derivatives up to order one less than
-!   the order of the differential equation.  Also use to save these
-!   values at the beginning of the current step, the base values.
-! YN     (formal, in DIVAPR)  Base values of y, these follow the
-!   current values of the dependent variable, y, in Y().
 
 
     recursive subroutine DIVA(me, TSPECS, Y, F, KORD, NEQ, DIVAF, DIVAO, IDIMT,     &
@@ -1324,8 +607,14 @@
       integer KGO    !! which check is being done, or which error was found
       integer INTCHK(0:30) !! information on the storage for OPTCHK.  INTCHK(1)
                            !! (NXTCHK) is the next free location in INTCHK.
-      integer IHI, JL, J, ILOW, K, KQQ, JLIM, KFERR
-      integer IOPIVA(2)
+      integer :: ILOW   !! the first location used by the current option
+      integer :: IHI    !! the last location used by the current option
+      integer :: JL     !! for checking the storage
+      integer :: JLIM   !! for checking the second item in the KORD lists of options 16 and 19
+      integer :: KFERR  !! for checking the tolerances of option 16
+      integer :: KQQ    !! the order of the current equation
+      integer :: J, K
+      integer :: IOPIVA(2) !! the length of IOPT, for the error messages
 
       real(wp), parameter :: CM1 = -1.0_wp
 
@@ -1795,8 +1084,11 @@
       real(wp), parameter :: C1M3 = 1.0e-3_wp
       real(wp), parameter :: C2P5M3 = 2.5e-3_wp
       real(wp), parameter :: C8M3 = 8.0e-3_wp
-      real(wp), parameter :: EIMINO = C8M3 !! see EIMINO in the variable glossary
-      real(wp), parameter :: EXR = 0.1_wp  !! see EXR in the variable glossary
+      real(wp), parameter :: EIMINO = C8M3 !! when the step size is reduced and `eimin <= EIMINO`,
+                                           !! the reduction factor is 0.875
+      real(wp), parameter :: EXR = 0.1_wp  !! the step size is reduced if (error estimate) /
+                                           !! (error requested) on the next step is
+                                           !! estimated to be >= EXR
       real(wp), parameter :: CP0625 = 0.0625_wp
       real(wp), parameter :: CP1 = 0.1_wp
       real(wp), parameter :: CP25 = 0.25_wp
@@ -3758,9 +3050,25 @@
     integer, intent(in) :: lgroup(*)  !! vector indicating how error tolerances are to be grouped
                                       !! (and possibly how integration orders are to be grouped).
 
-    integer :: l, i, kql, kqn, kqd, jlgrep, j, k, ll, next
-    real(wp) :: tpp, e, ei, ercoef, rnd, rnoise, s
-    real(wp) :: tp2, tps1, tps2, tps3, tps4, tps5, tps6, tps7
+    integer :: kql     !! the integration order at the start
+    integer :: kqn     !! the integration order at the end
+    integer :: kqd     !! `max(2, integration order)`
+    integer :: jlgrep  !! the first entry of `lgroup` for the current error tolerance rule
+    integer :: ll      !! for the groups of equations of the integration order control
+    integer :: l, i, j, k, next
+    real(wp) :: e      !! (estimated error) / (requested accuracy)
+    real(wp) :: ei     !! what `e` would be with the step size increased
+    real(wp) :: ercoef !! (error coefficient of the formula) / `eps`
+    real(wp) :: rnd    !! usually the current estimated error; for deciding if noise
+                       !! limits the precision
+    real(wp) :: rnoise !! compared with `rbq` in the preliminary noise test
+    real(wp) :: s      !! estimate of (step size) * (eigenvalue of the Jacobian)
+    real(wp) :: tpp    !! usually the same as `tps3`
+    real(wp) :: tps1   !! the difference of order `kqq - 2`
+    real(wp) :: tps2   !! the difference of order `kqq - 1`
+    real(wp) :: tps3   !! the difference of order `kqq`: the last one used in the corrector
+    real(wp) :: tps4   !! the difference of order `kqq + 1`
+    real(wp) :: tp2, tps5, tps6, tps7
     logical :: print_eq
 
     ! what to do after the order selection
@@ -3787,7 +3095,10 @@
     real(wp), parameter :: c20 = 20.0_wp
     real(wp), parameter :: c40 = 40.0_wp
     real(wp), parameter :: c1000 = 1000.0_wp
+    !> for each kind of error tolerance, the factor for its exponential averaging
     real(wp), parameter :: ref(4) = [c1, 0.9375_wp, 0.75_wp, cp5]
+    !> limits on the estimated error with the step size increased (for each order):
+    !> a little more conservative about increasing the step at low orders
     real(wp), parameter :: eibnd(kdim-1) = [0.1_wp, 0.1_wp, 0.14_wp, 0.19_wp, 0.26_wp, &
                                             0.36_wp, 0.50_wp, 0.69_wp, 0.94_wp, &
                                             (c1, j = 10, kdim-1)]
@@ -4532,11 +3843,29 @@
                                     !! are returned in `f(1:nte)`.
     integer, intent(in) :: kord(*)  !! the DIVA `kord` array.
 
-    integer :: i, ici, idt, interp, integ, iy, iyi, iyn, iyni, j, k, kk, &
-               kqmxi, kqmxs, kqq, l, n
+    integer :: ici    !! index offset in `c`: 0 for interpolation, 1 or 0 for differentiation,
+                      !! and d-1, d-2, ..., 0 for integration (d: the order of the equation)
+    integer :: idt    !! base index in the difference table
+    integer :: interp !! added to the integration order to get the order of the interpolation:
+                      !! `3 - kqmaxi` if `hi = 0`; 1 if `|hi| > |xi(1)|` and `hi*xi(1) < 0`;
+                      !! else 0 (the usual case)
+    integer :: integ  !! the number of integrations (< 0: differentiations, 0: interpolation);
+                      !! also a counter when computing the coefficients
+    integer :: iy     !! for computing `iyi`
+    integer :: iyi    !! `y(iyi)` is being computed
+    integer :: iyn    !! `y(iyn)` is the base value for `y(iyi)`
+    integer :: iyni   !! base index for computing `iyn`
+    integer :: kqmxi  !! the largest order used for the integration or interpolation,
+                      !! `kqmaxi + interp - 1`
+    integer :: kqmxs  !! the largest step number, `max(kqmxi, kqmaxd)`
+    integer :: kqq    !! the integration order of the current equation
+    integer :: l      !! the initial value of `ldt`, but 1 if `ldt = -1` and `maxint >= 0`
+    integer :: i, j, k, kk, n
     real(wp) :: c(kdim+maxord-1)   !! interpolation coefficients
-    real(wp) :: eta(kdim), gamma(kdim)
-    real(wp) :: tp1, hi, xp1
+    real(wp) :: eta(kdim)          !! for computing the coefficients
+    real(wp) :: gamma(kdim)        !! for computing the coefficients
+    real(wp) :: hi                 !! the distance from the base point `tn` of the interpolation
+    real(wp) :: tp1, xp1
 
     real(wp), parameter :: c0 = 0.0_wp
     real(wp), parameter :: c1 = 1.0_wp
@@ -4712,7 +4041,9 @@
                                         !! `iopt` on the previous call.
     real(wp), intent(in) :: fopt(*)     !! floating point data for the options
 
-    integer :: i, ia, j, k, multj
+    integer :: ia     !! the absolute value of the option number
+    integer :: multj  !! -1 after option -1111 (the following option values are negated), else 1
+    integer :: i, j, k
 
     real(wp), parameter :: c0     = 0.0_wp
     real(wp), parameter :: cp25   = 0.25_wp
@@ -5039,21 +4370,7 @@
 
 !*************************************************************************
 !>
-! SUBROUTINE TO GIVE DEBUG PRINT FOR VARIABLE ORDER INTEGRATOR
-!
-!  LET ABS(LPRINT)=  10*N1 + N2     (N1,N2 DIGITS)
-!    N1=1   DO NOT PRINT ANY VARIABLES EXTERNAL TO THE INTEGRATOR
-!    N1=2   PRINT  TSPECS, CURRENT Y, PAST Y, CURRENT F,
-!           ALL PERTINENT CONTENTS OF KORD, AND TOL.
-!    N1=3   ABOVE + DIFFERENCE TABLES UP TO HIGHEST DIFFERENCE USED
-!    N1=4   SAME AS N1=1 + ALL IN STORAGE ALLOCATED FOR DIFFERENCES
-!
-!    N2=1   DO NOT PRINT ANY VARIABLES INTERNAL TO THE INTEGRATOR
-!    N2=2   PRINT ALL SCALAR VARIABLES IN INTERPOLATION COMMON BLOCK
-!    N2=3   ABOVE + ALL SCALAR VARIABLES IN MAIN INTEG. COMMON BLOCK
-!    N2=4   SAME AS N2=3 + ALL USED IN ARRAYS XI,BETA,ALPHA, FIRST
-!           COLUMN OF G, GS,RBQ,SIGMA
-!    N2=5   SAME AS N2=4 + ALL USED IN ARRAYS G,V
+! Debug print of the state of the integrator.
 !
 !### History
 !  * 2009-11-04 DIVADB Krogh Included TOLG, initilized the unitialized.
@@ -5080,7 +4397,21 @@
     recursive subroutine divadb(me, lprint, tspecs, y, f, kord, text)
 
     class(diva_class), intent(inout) :: me
-    integer, intent(in) :: lprint          !! what to print (see above)
+    integer, intent(in) :: lprint          !! what to print: `10*n1 + n2`, with the digits
+                                           !!
+                                           !! * `n1 = 1`: no variables outside the integrator
+                                           !! * `n1 = 2`: TSPECS, the current and past Y, the
+                                           !!   current F, the contents of KORD, and the tolerances
+                                           !! * `n1 = 3`: as 2, and the difference tables up to
+                                           !!   the highest difference used
+                                           !! * `n1 = 4`: as 3, but all the storage for the
+                                           !!   differences, not only the part in use
+                                           !! * `n2 = 1`: no variables inside the integrator
+                                           !! * `n2 = 2`: the scalar variables of the interpolation
+                                           !! * `n2 = 3`: as 2, and the other scalar variables
+                                           !! * `n2 = 4`: as 3, and the arrays XI, BETA, ALPHA, the
+                                           !!   first column of G, GS, RBQ and SIGMA
+                                           !! * `n2 = 5`: as 4, and the arrays G and V
     real(wp), intent(in) :: tspecs(*)      !! the DIVA `tspecs` array
     real(wp), intent(in) :: y(*)           !! the DIVA `y` array
     real(wp), intent(in) :: f(*)           !! the DIVA `f` array
@@ -5304,7 +4635,8 @@
     real(wp), intent(inout) :: gnew(*) !! the current values of the G functions
     real(wp), intent(inout) :: gt(*)   !! values of the G functions saved by DIVAG
 
-    integer :: i, ig
+    integer :: ig  !! `kord(2)` on entry: 0 for extrapolating G-Stops, 1 for interpolating
+    integer :: i
 
 
     iflag = 1
@@ -5671,71 +5003,8 @@
 !*************************************************************************
 !>
 ! Check the storage used by the options in an array (TSPECS, KORD, Y or
-! F), and find space for requests whose location is not given.
-!
-! INTCHK is an array that provides information on how storage has been
-!   allocated.  Information is provided in groups of three words, after
-!   an initial group of 4 that contain:
-!    0. 1 to print the storage table (diagnostic output, option 10),
-!       else 0.  Errors are always reported.
-!    1. Contains LAST, 1 more than the index of the last location in
-!       INTCHK used to store the information as described below.
-!    2. The amount of storage available in the array being checked.  If
-!       this is 0, it is assumed that the user would like to know what
-!       size to declare for the array, and if it is -1, it is assumed
-!       that a library routine is doing the check without knowing what
-!       the declared size is.
-!    3. The amount of storage required in this array if no options were
-!       used.  (This + 1 is first loc. available for option storage.)
-!   The rest should be set as follows, for k = 5, LAST, 3:
-!    k-1 Option index, 0 indicates storage required by default.  (This
-!        may depend on input parameters, but doesn't depend explicitly
-!        on an option.)
-!    k   If >0, gives the start of space used by the option.
-!        If <0, gives -(amount of space required by an option), for
-!               which a starting location is to be determined.
-!    k+1 If preceding entry is >0, gives space required by the option.
-!        Else it is assumed that the space requested is to be found,
-!        and an error is reported if space can not be found.  If
-!        INTCHK(k+1) > 0 and IOPT(INTCHK(k+1)) = -1, IOPT(INTCHK(k+1))
-!        is set to the starting location of the space found.
-!        When this program finds the space for an option, values of
-!        INTCHK(j) for j >= LAST will be used.  INTCHK(k+1) is set
-!        temporarily to -(space required) and INTCHK(k-1) is reduced by
-!        2000000 to flag the fact that the location index must be saved
-!        after INTCHK(LAST).  INTCHK(LAST) is assumed to contain 1 if
-!        the largest space requested is required, and to contain
-!        -(minimal space needed) if the large amount requested is not
-!        essential.
-!   On exit, INTCHK(1) is set = -LAST if there was some kind of error.
-!   INTCHK(2) is set to suggest a value for the storage to be declared.
-!   The remaining locations are changed as follows:
-!    k-1 Negated if there was a problem with this option, or if the
-!        following location was initially <0.
-!    k   Starting location used or suggested for the option.
-!    k+1 Last location used or suggested for the option.
-!
-!        In addition if values of INTCHK(j) for j >= LAST are used,
-!        INTCHK(j), for j = LAST+1, LAST+2, ..., will be set so that
-!        INTCHK(j) is equal to (one of the k's above) - 1 for an option
-!        that has had a starting location assigned, and INTCHK(LAST) is
-!        set to the last index value for j in the above list.
-!
-! ************************** Variable definitions **********************
-!
-! I      Induction variable for accessing INTCHK().
-! ISTRT  Starting index for placing options with unknown locations.
-! KEX    Points to the last place in INTCHK where indices of entries
-!        that have had locations determined here are stored.
-! L      Temporary index.
-! LAST   First free location in INTCHK.  (=INTCHK(1))
-! LNEG   Index of the first INTCHK entry that is to be positioned.
-! LOPT   Location in IOPT to get location of INTCHK entry that is
-!        positioned.
-! LWANT  -Number of locations wanted by INTCHK entry being positioned.
-! MI     Temporary index used to save in acceptable location.
-! MV     Temporary, which contains value associated with INTCHK(MI).
-! N      Temporary value.
+! F), and find space for requests whose location is not given.  The
+! requests and the results are in INTCHK.
 !
 !### History
 !  * 1998-11-01 OPTCHK  Krogh  ERRSEV => MACT(2) for "mangle".
@@ -5750,12 +5019,73 @@
     recursive subroutine OPTCHK(me, INTCHK, IOPT, ETEXT)
 
       class(diva_class), intent(inout) :: me  !! for the messages
-      integer, intent(inout) :: INTCHK(0:*) !! the requests for space (see above)
+      integer, intent(inout) :: INTCHK(0:*) !! the requests for space, and the results:
+                                            !!
+                                            !!```text
+                                            !! An array that provides information on how storage has been
+                                            !!   allocated.  Information is provided in groups of three words, after
+                                            !!   an initial group of 4 that contain:
+                                            !!    0. 1 to print the storage table (diagnostic output, option 10),
+                                            !!       else 0.  Errors are always reported.
+                                            !!    1. Contains LAST, 1 more than the index of the last location in
+                                            !!       INTCHK used to store the information as described below.
+                                            !!    2. The amount of storage available in the array being checked.  If
+                                            !!       this is 0, it is assumed that the user would like to know what
+                                            !!       size to declare for the array, and if it is -1, it is assumed
+                                            !!       that a library routine is doing the check without knowing what
+                                            !!       the declared size is.
+                                            !!    3. The amount of storage required in this array if no options were
+                                            !!       used.  (This + 1 is first loc. available for option storage.)
+                                            !!   The rest should be set as follows, for k = 5, LAST, 3:
+                                            !!    k-1 Option index, 0 indicates storage required by default.  (This
+                                            !!        may depend on input parameters, but doesn't depend explicitly
+                                            !!        on an option.)
+                                            !!    k   If >0, gives the start of space used by the option.
+                                            !!        If <0, gives -(amount of space required by an option), for
+                                            !!               which a starting location is to be determined.
+                                            !!    k+1 If preceding entry is >0, gives space required by the option.
+                                            !!        Else it is assumed that the space requested is to be found,
+                                            !!        and an error is reported if space can not be found.  If
+                                            !!        INTCHK(k+1) > 0 and IOPT(INTCHK(k+1)) = -1, IOPT(INTCHK(k+1))
+                                            !!        is set to the starting location of the space found.
+                                            !!        When this program finds the space for an option, values of
+                                            !!        INTCHK(j) for j >= LAST will be used.  INTCHK(k+1) is set
+                                            !!        temporarily to -(space required) and INTCHK(k-1) is reduced by
+                                            !!        2000000 to flag the fact that the location index must be saved
+                                            !!        after INTCHK(LAST).  INTCHK(LAST) is assumed to contain 1 if
+                                            !!        the largest space requested is required, and to contain
+                                            !!        -(minimal space needed) if the large amount requested is not
+                                            !!        essential.
+                                            !!   On exit, INTCHK(1) is set = -LAST if there was some kind of error.
+                                            !!   INTCHK(2) is set to suggest a value for the storage to be declared.
+                                            !!   The remaining locations are changed as follows:
+                                            !!    k-1 Negated if there was a problem with this option, or if the
+                                            !!        following location was initially <0.
+                                            !!    k   Starting location used or suggested for the option.
+                                            !!    k+1 Last location used or suggested for the option.
+                                            !!
+                                            !!        In addition if values of INTCHK(j) for j >= LAST are used,
+                                            !!        INTCHK(j), for j = LAST+1, LAST+2, ..., will be set so that
+                                            !!        INTCHK(j) is equal to (one of the k's above) - 1 for an option
+                                            !!        that has had a starting location assigned, and INTCHK(LAST) is
+                                            !!        set to the last index value for j in the above list.
+                                            !!
+                                            !!```
       integer, intent(inout) :: IOPT(*)     !! the user's options; space found for
                                             !! a request is stored here when asked for
       character(len=*), intent(in) :: ETEXT !! name of the argument being checked
-      integer I, ISTRT, KEX, L, LAST, LNEG, LOPT, LWANT, MI, MV, N
-      logical GOTLOC
+      integer :: I      !! the index in INTCHK
+      integer :: ISTRT  !! where to start placing the options with unknown locations
+      integer :: KEX    !! the last place in INTCHK with the indices of the entries
+                        !! whose locations were found here
+      integer :: LAST   !! the first free location in INTCHK (`INTCHK(1)`)
+      integer :: LNEG   !! the first INTCHK entry to be positioned
+      integer :: LOPT   !! the location in IOPT for the location of the entry positioned
+      integer :: LWANT  !! -(the number of locations wanted by the entry being positioned)
+      integer :: MI     !! an acceptable location
+      integer :: MV     !! the value of `INTCHK(MI)`
+      integer :: L, N
+      logical :: GOTLOC !! the location of the entry was found
 
       logical :: ERRFND  !! an error was found
       logical :: DIAG    !! print the storage table (diagnostic output)

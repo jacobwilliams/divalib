@@ -133,8 +133,10 @@
                       !! * `<0` If MODE is set <0 and $ZERO is called, no action is taken
                       !!   except that print is turned on for -MODE calls to $ZERO.
                       !!   This print gives all values of X and F used in the iteration.
-      real(wp), intent(inout) :: X1 !! independent variable
-      real(wp), intent(inout) :: X2 !! second value of independent variable
+      real(wp), intent(inout) :: X1 !! independent variable: where F is to be computed, and
+                                    !! the zero after convergence
+      real(wp), intent(inout) :: X2 !! second value of independent variable.  After convergence,
+                                    !! the closest x found where F has the opposite sign of F(X1).
       real(wp), intent(inout) :: F1 !! dependent variable --  initially   F1=F(X1).
                              !! When MODE=1 (or 5) the user is to compute F(X1) given X1
       real(wp), intent(inout) :: F2 !! F(X2) on the initial entry.  When MODE = 2-4, F2=F(X2) and
@@ -149,107 +151,51 @@
                               !!   precisely as possible.  MODE = 3 is impossible
                               !!   in this case.
 
-    ! ************************* Usage of internal variables ****************
-    !
-    ! C0     Parameter = 0.
-    ! C1     Parameter = 1.
-    ! C1P25  Parameter = 1.25
-    ! C2     Parameter = 2.
-    ! C4     Parameter = 4.
-    ! CP01   Parameter = 0.01
-    ! CP125  Parameter = 1.25
-    ! CP25   Parameter = 0.25
-    ! CP5    Parameter = 0.5
-    ! CP75   Parameter = 0.75
-    ! CP99   Parameter = 0.99
-    ! D1MACH Gets constants associated with floating point arithmetic.
-    ! DFDXXX = (XXMXL/FFMFL) * (est. deriv. of f w.r.t. x at x = XX).  All
-    !   derivatives are base on a second degree polynonial that interpolates
-    !   the last three points generated.
-    ! DFDXXX = (XXMXO/FFMFL) * (est. deriv. of f w.r.t. x at x = X0).
-    ! DIV    If artificial subdivision of the interval is used, determines
-    !   the amount of the sudivision.  (-XXMXOO * DIV / (1. + DIV))
-    ! DXDFFF = (FFMFL/XXMXL) * (est. deriv. of x w.r.t. f at f = FF).
-    ! DXDFFO = (FFMFO/XXMXL) * (est. deriv. of x w.r.t. f at f = FO).
-    ! F1     (formal arg.) The last value of F computed, on return the value
-    !   of F(X1).
-    ! F2     (formal arg.) The other initial value provided for F.  Set to
-    !   the value of F(X2) on returns.
-    ! FDAT   Temporary storage for floating point values for messages.
-    ! FF     Value of F1 after F is computed.
-    ! FFDFO  FF / FO
-    ! FFMFB  FFMFL + FLMFB = FF - value of FF 2 iterations back.
-    ! FFMFL  FF - FL
-    ! FL     Value of FF from the previous iteration.
-    ! FLMFB  Value of FFMFL from the previous iteration
-    ! FO     F(XO)
-    ! I      Comments for LCHNG define how I is set.
-    ! J      This is 1 if FF <= 0., and is 2 if FF > 0.
-    ! KNKP   KNKP(J) (see J above) is decreased by 3 when there are signs of
-    !   decent convergence.  It is counted up when convergence is slow.
-    ! KS     =-1  initially,
-    !        = 0  whenever F changes sign, otherwise
-    !        = number of times the sign of F has remained the same
-    ! KTYP   = 1 if interpolation was used to get the last iterate, = 0 if
-    !   an artificial subdivision was used.
-    ! LCHG  the J-th continuation in the data statement for LCHG below gives
-    ! new states for the case when the state number is J-1.  State 0 is the
-    ! initial state.  The I-th entry on a row gives the state for case on I
-    ! as follows:  (TP is the ratio (new f) / (last f of same sign)
-    !    I = 1   TP < 0.01
-    !    I = 2   .01 <= TP < 1
-    !    I = 3   TP = 1
-    !    I = 4   1 < TP <= 4
-    !    I = 5   TP > 4.
-    ! States are as follows:
-    !    0   initial state, or big increase, or small increase in state 0
-    !    1   after big decrease, perhaps followed by small decreases
-    !    2   after one or more small decreases from state 0
-    !    3   one or more small increases from state 2
-    !    4   one or more small decreases from state 3
-    !    5   decision made that noise is a problem on this side of zero.
-    ! LINIT  - the maximum number of iterations that can be taken with out
-    !   getting a sign change in F.
-    ! LMODE  The value of MODE the last time in this routine.
-    ! LNLP
-    ! MODE   (formal) See comments above.
-    ! NP     If > 0, gives number of iterations till diagnostic print stops.
-    ! QFM
-    ! QXM
-    ! RND    Largest relative difference between succesive floating point
-    !   numbers.
-    ! SMALL  .5 / (RND * largest floating point number)
-    ! TOL    (Formal) See description above.
-    ! TOLX   Actually tolerance required for accuracy in X.  Usually =
-    !   max(TOL, XRND).  It can be cut by a factor of 2 for use in setting
-    !   bounds on an acceptable interval.
-    ! TP     Ordinarily the ratio (FF / prev. FF of the same sign.
-    ! TP1    Used for temporary storage.
-    ! X1     (Formal) Value of x where F is to be computed, and value
-    !   returned for the zero after convergence.
-    ! X2     (Formal) Initially other value of x where F is given.  After
-    !   convergence gives the other closest x which gives an F of opposite
-    !   sign from that given by x1.
-    ! XL     Value of XX from the previous iteration.
-    ! XLMXB  Value of XXMXL from the previous iteration.
-    ! XO     Value of x on opposite side of the zero from the current x.
-    ! XRND   Best accuracy that one could hope for based on the finite
-    !   precision of floating point numbers.
-    ! XX     Current x, the last value of X1 where F was computed.
-    ! XXMXL  XX - XL
-    ! XXMXO  XX - XO = length of interval in which 0 lies.
-    ! XXMXOL Value of XXMXO from a previous iteration.
+      integer :: J  !! 1 if `FF <= 0`, 2 if `FF > 0`
+      integer :: I  !! the case of `TP` for the state changes in `LCHG`
 
-      integer J, I
-
+      !> the largest number of iterations without a sign change in F
       integer, parameter :: LINIT = -40
 
-      integer LCHG(30)
-      real(wp) FF, FFDFO
-      real(wp) QFM, QXM, TP, TP1, XXMXO
-      real(wp) XRND, TOLX
-      real(wp) XXMXL, FFMFL, FFMFB
-      real(wp) DXDFFF, DXDFFO, DFDXXX, DFDXXO
+      integer :: LCHG(30)  !! the new state of the convergence classification
+                           !! (`me%lnlp`): entry `5*state + I` for the current
+                           !! state and the case `I` of `TP`, the ratio of the
+                           !! new F to the last F of the same sign:
+                           !!
+                           !! * `I = 1`: `TP < 0.01`
+                           !! * `I = 2`: `0.01 <= TP < 1`
+                           !! * `I = 3`: `TP = 1`
+                           !! * `I = 4`: `1 < TP <= 4`
+                           !! * `I = 5`: `TP > 4`
+                           !!
+                           !! The states:
+                           !!
+                           !! * 0: the initial state, or a big increase, or a small
+                           !!   increase in state 0
+                           !! * 1: after a big decrease, perhaps followed by small decreases
+                           !! * 2: after one or more small decreases from state 0
+                           !! * 3: one or more small increases from state 2
+                           !! * 4: one or more small decreases from state 3
+                           !! * 5: noise is a problem on this side of the zero
+      real(wp) :: FF     !! the value of F1 after F is computed
+      real(wp) :: FFDFO  !! `FF / FO`
+      real(wp) :: QFM    !! `1 - (last secant slope of f(x)) / (the one before)`: the curvature
+                         !! term of the quadratic through the last three points, for x(f)
+      real(wp) :: QXM    !! as `QFM`, for f(x)
+      real(wp) :: TP     !! usually the ratio of FF to the previous FF of the same sign
+      real(wp) :: TP1    !! temporary
+      real(wp) :: XXMXO  !! `XX - XO`: the length of the interval with the zero
+      real(wp) :: XRND   !! the best accuracy possible with the floating point precision
+      real(wp) :: TOLX   !! the tolerance used for x: usually `max(TOL, XRND)`; it can be
+                         !! halved to set the bounds of an acceptable interval
+      real(wp) :: XXMXL  !! `XX - XL`
+      real(wp) :: FFMFL  !! `FF - FL`
+      real(wp) :: FFMFB  !! `FFMFL + FLMFB`: FF minus the FF of 2 iterations back
+      real(wp) :: DXDFFF !! `(FFMFL/XXMXL) * dx/df at f = FF`, from the quadratic through
+                         !! the last three points
+      real(wp) :: DXDFFO !! `(FFMFL/XXMXL) * dx/df at f = FO`
+      real(wp) :: DFDXXX !! `(XXMXL/FFMFL) * df/dx at x = XX`
+      real(wp) :: DFDXXO !! `(XXMXL/FFMFL) * df/dx at x = XO`
 
       real(wp), parameter :: C0 = 0.0_wp
       real(wp), parameter :: C1 = 1.0_wp
