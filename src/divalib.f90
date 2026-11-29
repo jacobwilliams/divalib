@@ -61,7 +61,7 @@
     integer, parameter, public :: DIVA_STEP_CHANGE = 8  !! the step size was changed (`report_step_changes`)
     integer, parameter, public :: DIVA_EVENT = 10       !! a zero of an event function was found (see [[diva_solver:event_index]])
     integer, parameter, public :: DIVA_FINISHED = 11    !! the integration reached `tf`
-    integer, parameter, public :: DIVA_WARNING = 12     !! a diagnostic was printed; [[diva_solver:advance]] continues
+    integer, parameter, public :: DIVA_WARNING = 12     !! a warning (see [[diva_solver:message]]); [[diva_solver:advance]] continues
     integer, parameter, public :: DIVA_ERROR = -1       !! an error; see [[diva_solver:message]]
 
     ! kinds of error control for add_tolerance_group
@@ -104,6 +104,7 @@
 
         ! output requests
         logical :: every_step = .false.
+        logical :: print_messages = .true.  !! print DIVA's error messages and warnings
 
         ! status
         integer :: istat = 0
@@ -146,6 +147,7 @@
         procedure, public :: status => solver_status
         procedure, public :: message => solver_message
         procedure, public :: dump
+        procedure, public :: set_messages
         procedure :: set_error
         procedure :: call_derivs
         procedure :: eval_g
@@ -505,10 +507,13 @@
         me%event_k = 0
         me%point_k = 0
         me%kord(1) = 0
+        ! errors are returned (never stop the program); the messages are
+        ! printed if wanted, and available from message()
+        call me%core%set_message_options(print=me%print_messages, stop_on_fatal=.false.)
         call me%core%diva(me%tspecs, me%yv, me%f, me%kord, me%neq, unused, unused, &
                           size(me%tspecs), size(me%yv), size(me%f), size(me%kord), me%iopt)
         if (me%kord(1) /= 0 .and. me%kord(2) == -1 .and. me%kord(1) > 1) then
-            call me%set_error('start: DIVA found an error in the setup (see the message printed)')
+            call me%set_error('start: DIVA found an error in the setup: ' // me%core%last_message())
         else
             me%started = .true.
             me%resume = .true.    ! (reverse communication: DIVA returns after the setup)
@@ -597,11 +602,12 @@
                 ! ---- return to the caller
                 if (me%kord(1) == 1) then
                     event = DIVA_FINISHED
-                else if (me%kord(1) > 10) then
-                    call me%set_error('advance: DIVA reported a fatal error (see the message printed)')
+                else if (me%kord(1) > 10 .or. me%core%fatal_error()) then
+                    call me%set_error(me%core%last_message())
                     me%started = .false.
                     event = DIVA_ERROR
                 else
+                    me%msg = me%core%last_message()   ! the warning
                     event = DIVA_WARNING
                 end if
                 return
@@ -674,7 +680,9 @@
 
     subroutine interpolate(me, t, y, status)
         !! The solution at `t` by interpolation (allowed after an output or
-        !! event, for `t` within about a step of [[diva_solver:t]]).
+        !! event).  `t` should be in the integrator's last step, which
+        !! contains [[diva_solver:t]]; otherwise a warning is given and the
+        !! values are extrapolated.
         class(diva_solver), intent(inout) :: me
         real(wp), intent(in) :: t
         real(wp), intent(out) :: y(:)
@@ -798,6 +806,16 @@
             call me%core%divadb(lev, me%tspecs, me%yv, me%f, me%kord, ' DIVA state')
         end if
     end subroutine dump
+
+    subroutine set_messages(me, print)
+        !! Whether DIVA's error messages and warnings are printed (the default).
+        !! Either way the program is not stopped, and the text of the last
+        !! one is available from [[diva_solver:message]].
+        class(diva_solver), intent(inout) :: me
+        logical, intent(in) :: print
+        me%print_messages = print
+        call me%core%set_message_options(print=print)
+    end subroutine set_messages
 
     ! ---------------------------------------------------------------------
 

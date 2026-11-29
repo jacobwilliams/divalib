@@ -45,7 +45,7 @@
 
     module diva_core
 
-    use messages_module
+    use messages_module, only: mess, dmess, messft, mess_state
     use diva_constants
     use dzero_module, only: dzero_state, dzero
 
@@ -423,6 +423,8 @@
         real(wp) :: tsave = 0.0_wp !! Value of TSPECS(1) before starting the search for a 0.
 
         type(dzero_state) :: zs !! state of the [[dzero]] zero finder used for G-Stops.
+        type(mess_state) :: ms  !! state of the message processor (error messages
+                                !! and diagnostic print) for this solver
 
     contains
         private
@@ -433,6 +435,10 @@
         procedure, public :: divag
         procedure, public :: divain
         procedure, public :: divaop
+        procedure, public :: message_settings
+        procedure, public :: set_message_options
+        procedure, public :: last_message
+        procedure, public :: fatal_error
     end type diva_class
 
     abstract interface
@@ -1474,7 +1480,7 @@
 
       if ((me%kord2i == -4) .or. (me%iop(10) /= 0)) then
          MACT1(3) = IOPIVA(2)
-         call MESS(MACT1, TEXT1, IOPT)
+         call MESS(me%ms, MACT1, TEXT1, IOPT)
          me%kord1i = 24
          KORD(1) = 24
       end if
@@ -1498,7 +1504,7 @@
                ! (if there is an error, the entry for option 5 is not used)
                if (extra_output_points()) INTCHK(1) = 7
             end if
-            call OPTCHK(INTCHK, IOPT, 'DIVA / TSPECS$E')
+            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / TSPECS$E')
             if (INTCHK(1) < 0) me%kord2i = -4
          end subroutine check_tspecs
 
@@ -1658,7 +1664,7 @@
                KGO = 10
                call report_error()
             end if
-            call OPTCHK(INTCHK, IOPT, 'DIVA / KORD$E')
+            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / KORD$E')
             if (INTCHK(1) < 0) me%kord2i = -4
          end subroutine check_kord
 
@@ -1668,7 +1674,7 @@
             INTCHK(3) = me%ny + me%ny
             INTCHK(1) = 4
             me%nyny = me%ny + 1
-            call OPTCHK(INTCHK, IOPT, 'DIVA / Y$E')
+            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / Y$E')
             if (INTCHK(1) < 0) me%kord2i = -4
          end subroutine check_y
 
@@ -1702,7 +1708,7 @@
             INTCHK(INTCHK(1)+2) = 0
             INTCHK(1) = INTCHK(1) + 3
             INTCHK(INTCHK(1)) = -5 * me%nte
-            call OPTCHK(INTCHK, IOPT, 'DIVA / F$E')
+            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / F$E')
             if (INTCHK(1) < 0) then
                me%kord2i = -4
             else if (me%kord2i /= -4) then
@@ -1828,12 +1834,12 @@
             MACT(4) = LTXTAF
             if (KGO >= 8) MACT(4) = -1
             MACT(6) = MLOC(KGO)
-            call DMESS(MACT, MTXTAA, me%idat, me%fdat)
+            call DMESS(me%ms, MACT, MTXTAA, me%idat, me%fdat)
             if (KGO < 8) then
                MACT(10) = ILOW
                MACT(13) = ILOW
                MACT(15) = -min(IHI+2, IDIMK)
-               call MESS(MACT(9), MTXTAB, KORD)
+               call MESS(me%ms, MACT(9), MTXTAB, KORD)
             end if
             ! errors in checking an option in KORD: still save its space
             if (KGO <= 4) call record_option()
@@ -3695,7 +3701,7 @@
                   me%kord1i = mod(L, 32)
                   MACT(3) = me%kord1i
                   MACT(K) = MERET
-                  call DMESS(MACT, MTXTAA, me%idat, me%fdat)
+                  call DMESS(me%ms, MACT, MTXTAA, me%idat, me%fdat)
                   MACT(K) = MENTXT
                   next = s2110
 
@@ -4082,7 +4088,7 @@
                 me%fdat(5) = me%sigma(me%iop(11))
                 me%fdat(6) = me%robnd
                 me%cr_mact2(3) = me%nte
-                call dmess(mact1, mtxtaa, me%idat, me%fdat)
+                call dmess(me%ms, mact1, mtxtaa, me%idat, me%fdat)
                 me%koutko = me%noutko
             end if
             print_eq = .true.
@@ -4114,7 +4120,7 @@
                 if (kql == 1) me%fdat(10) = s
                 me%fdat(11) = me%beta(kqd)
                 ! (me%cr_mact2 holds the row count of the table between calls)
-                call dmess(me%cr_mact2, mtxtab, me%idat, me%fdat)
+                call dmess(me%ms, me%cr_mact2, mtxtab, me%idat, me%fdat)
             end if
             if (i == me%nte) me%iop(10) = me%iop(10) - 1
         end if
@@ -4666,7 +4672,7 @@
         ! interpolation is not allowed now (just after predicting)
         idat(1) = me%ldt
         fdat(1) = t(1)
-        call dmess([meemes, 68, 11, 0, mentxt, ltxtad, metext, meret], mtxtaa, idat, fdat)
+        call dmess(me%ms, [meemes, 68, 11, 0, mentxt, ltxtad, metext, meret], mtxtaa, idat, fdat)
         return
     end if
 
@@ -4809,7 +4815,7 @@
                 fdat(5) = fdat(6)
                 fdat(6) = me%tn - t(2)
             end if
-            call dmess([meemes, 28, 1, 0, mentxt, ltxtac, metext, meret], mtxtaa, idat, fdat)
+            call dmess(me%ms, [meemes, 28, 1, 0, mentxt, ltxtac, metext, meret], mtxtaa, idat, fdat)
         end subroutine range_warning
 
     end subroutine divain
@@ -5017,7 +5023,7 @@
                 if (fopt(j + 2) /= c0) me%hmin = fopt(j + 2)
                 if (fopt(j + 3) /= c0) me%hmax = fopt(j + 3)
                 if ((me%hmin > me%hmax) .or. (me%hmax <= 0.0_wp)) then
-                    call dmess([meemes, 28, 24, ltxtac, meret], mtxtaa, iopt, fopt(j+2:j+3))
+                    call dmess(me%ms, [meemes, 28, 24, ltxtac, meret], mtxtaa, iopt, fopt(j+2:j+3))
                     me%kord2i = -4
                 end if
                 me%kqicon = -1
@@ -5036,7 +5042,7 @@
 
         subroutine option_error()
             !! error in the iopt specifications
-            call mess([meemes, 88, 24, 0, meivec, k + incop(ia) - 1, meret], mtxtaa, iopt)
+            call mess(me%ms, [meemes, 88, 24, 0, meivec, k + incop(ia) - 1, meret], mtxtaa, iopt)
             me%kord1i = 24
             me%kord2i = -4
             me%liopt = k
@@ -5404,7 +5410,7 @@
       end if
       if (me%iop(10) == 0) me%noutko = 0
       J = 0
-      call MESSFT(MACT0, TEXT)
+      call MESSFT(me%ms, MACT0, TEXT)
 !
       N1 = LPRINT / 10
       N2 = LPRINT - 10 * N1
@@ -5413,16 +5419,16 @@
 ! PRINT ALL EXTERNAL VARIABLES EXCEPT FOR THE DIFFERENCES
 ! ********
       MACTFV(3) = max(me%iop(5), 4)
-      call DMESS(MACTFV, TEXT1, KORD, TSPECS)
+      call DMESS(me%ms, MACTFV, TEXT1, KORD, TSPECS)
       MACTFV(3) = me%ny
-      call DMESS(MACTFV, TEXT2, KORD, Y)
-      call DMESS(MACTFV, TEXT3, KORD, Y(me%nyny))
+      call DMESS(me%ms, MACTFV, TEXT2, KORD, Y)
+      call DMESS(me%ms, MACTFV, TEXT3, KORD, Y(me%nyny))
       MACTFV(3) = me%nte
-      call DMESS(MACTFV, TEXT4, KORD, F)
+      call DMESS(me%ms, MACTFV, TEXT4, KORD, F)
       MACT2(6) = me%nte
-      call MESS(MACT2, MTXTAA, KORD)
-      if (me%nkdko > 0) call MESS(MACT2(4), MTXTAB, KORD(me%nkdko))
-      if (me%iopst > 0) call MESS(MACT2(4), MTXTAC, KORD(me%iopst))
+      call MESS(me%ms, MACT2, MTXTAA, KORD)
+      if (me%nkdko > 0) call MESS(me%ms, MACT2(4), MTXTAB, KORD(me%nkdko))
+      if (me%iopst > 0) call MESS(me%ms, MACT2(4), MTXTAC, KORD(me%iopst))
 ! WRITE TOL
       K = me%iop(16)
       do
@@ -5432,7 +5438,7 @@
       end do
       MACT3(3) = K - me%iop(16)
       MACT3(6) = MACT3(3)
-      call DMESS(MACT3, MTXTAD, KORD(me%iop(16)), F(me%ntolf))
+      call DMESS(me%ms, MACT3, MTXTAD, KORD(me%iop(16)), F(me%ntolf))
       if (N1 /= 2) then
 ! ********
 ! WRITE THE DIFFERENCE TABLES
@@ -5442,7 +5448,7 @@
       MACT4(3) = me%numdt
       MACT4(4) = -K
       MACT4(5) = me%nte
-      call DMESS(MACT4, MTXTAE, KORD, F(me%ndtf))
+      call DMESS(me%ms, MACT4, MTXTAE, KORD, F(me%ndtf))
       end if
       end if
 !
@@ -5465,20 +5471,20 @@
       dvc1 = [me%tg, me%tgstop, me%tmarka, me%tout]
       dvc2 = [me%hc, me%hdec, me%hinc, me%hincc, me%hmax, me%hmaxp9, me%hmin]
       evc = [eeps2, eept75, eovep2, ovtm75, ovd10, eeps10, eeps16, erov10]
-      call DMESS(MACT1, MTXTAF, KORD, [me%tn])
+      call DMESS(me%ms, MACT1, MTXTAF, KORD, [me%tn])
 !
 ! ===== COMMON 1  -- INTEGER
 !
-      call MESS(MACT1, MTXTAG, ivc1)
+      call MESS(me%ms, MACT1, MTXTAG, ivc1)
       if (N2 == 2) return
-      call MESS(MACT6, MTXTAA, me%idat)
+      call MESS(me%ms, MACT6, MTXTAA, me%idat)
       MACT5(10) = MACT6(2) + 14
 !
 ! ===== COMMON 2  -- INTEGER AND FLOATING POINT
 !
-      call DMESS(MACT5, MTXTAH, ivc2, rvc2)
-      call DMESS(MACT1, MTXTAI, ivc2, dvc1)
-      call DMESS(MACT1, MTXTAJ, ivc2, dvc2)
+      call DMESS(me%ms, MACT5, MTXTAH, ivc2, rvc2)
+      call DMESS(me%ms, MACT1, MTXTAI, ivc2, dvc1)
+      call DMESS(me%ms, MACT1, MTXTAJ, ivc2, dvc2)
       if (N2 == 3) return
 !         wddtrr              wddtrr
       J = 101000 * MACT6(2) + 800501
@@ -5506,9 +5512,9 @@
                me%fdat(7+J) = me%g(K, J)
             end do
          end if
-         call DMESS(MACT7, MTXTAK, me%idat, me%fdat)
+         call DMESS(me%ms, MACT7, MTXTAK, me%idat, me%fdat)
       end do
-      call DMESS(MACT1, MTXTAL, me%idat, evc)
+      call DMESS(me%ms, MACT1, MTXTAL, me%idat, evc)
       return
     end subroutine divadb
 !*************************************************************************
@@ -5574,7 +5580,7 @@
     iflag = 1
     ig = kord(2)   ! 0 for an extrapolating G (called from DIVAF), 1 for interpolating (from DIVAO)
     if ((ig /= 0) .and. (ig /= 1)) then
-        call dmess([memda1, me%kstep, meemes, 68, 24, 0, meret], mtxtaa, kord, tspecs)
+        call dmess(me%ms, [memda1, me%kstep, meemes, 68, 24, 0, meret], mtxtaa, kord, tspecs)
         iflag = 8
         me%iop(17) = 6
         call kexit_return()
@@ -6053,8 +6059,9 @@
 !  * 1991-10-09 OPTCHK  Krogh  More comments, little clean up of code.
 !  * 1991-06-27 OPTCHK  Krogh  Initial Code.
 
-    recursive subroutine OPTCHK(INTCHK, IOPT, ETEXT)
+    recursive subroutine OPTCHK(ms, INTCHK, IOPT, ETEXT)
 
+      type(mess_state), intent(inout) :: ms  !! the message processor
       integer, intent(inout) :: INTCHK(0:*) !! the requests for space (see above)
       integer, intent(inout) :: IOPT(*)     !! the user's options; space found for
                                             !! a request is stored here when asked for
@@ -6243,7 +6250,7 @@
             MACT(13) = (LAST - 4) / 3
             MTXT = MTXTAA   ! local copy, so the DATA text is never modified
             MTXT(2)(LTXTEE:LTXEND)=ETEXT(1:)
-            call MESS(MACT, MTXT, INTCHK(1))
+            call MESS(ms, MACT, MTXT, INTCHK(1))
             if (MACT(2) > 10) INTCHK(1) = -LAST
             if (LAST == KEX) exit
          end do
@@ -6253,5 +6260,64 @@
 !*************************************************************************
 
 !*************************************************************************
+!*************************************************************************
+!>
+!  Send settings to this solver's message processor: an action list for
+!  MESS (e.g. the number of digits printed), see [[mess]].
+
+    subroutine message_settings(me, mact)
+        class(diva_class), intent(inout) :: me
+        integer, intent(inout) :: mact(*)
+        character(len=1) :: text(1)
+        integer :: idat(1)
+        real(wp) :: fdat(1)
+        text = ' '; idat = 0; fdat = 0.0_wp
+        call dmess(me%ms, mact, text, idat, fdat)
+    end subroutine message_settings
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  Whether error messages are printed, and whether the program is stopped
+!  after a fatal error (the default, as in MATH77).  The text of the last
+!  message is available from [[last_message]] either way.
+
+    subroutine set_message_options(me, print, stop_on_fatal)
+        class(diva_class), intent(inout) :: me
+        logical, intent(in), optional :: print
+        logical, intent(in), optional :: stop_on_fatal
+        if (present(print)) then
+            me%ms%print = print
+            me%zs%ms%print = print
+        end if
+        if (present(stop_on_fatal)) then
+            me%ms%stop_on_fatal = stop_on_fatal
+            me%zs%ms%stop_on_fatal = stop_on_fatal
+        end if
+    end subroutine set_message_options
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  The text of the last error message (or warning).
+
+    function last_message(me) result(text)
+        class(diva_class), intent(in) :: me
+        character(len=:), allocatable :: text
+        text = ''
+        if (allocated(me%ms%last_text)) text = me%ms%last_text
+    end function last_message
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  True if a fatal error has occurred (when the program is not stopped).
+
+    logical function fatal_error(me)
+        class(diva_class), intent(in) :: me
+        fatal_error = me%ms%fatal .or. me%zs%ms%fatal
+    end function fatal_error
+!*************************************************************************
+
     end module diva_core
 !*************************************************************************

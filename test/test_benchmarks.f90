@@ -256,6 +256,7 @@
         end if
         call s%set_tolerance(tol)
         call s%set_step(h0=1.0e-3_wp)
+        call s%set_messages(print=.false.)  ! (e.g. "tolerance too small" at 1e-13)
         call s%start(0.0_wp, yd, tf=problem_tf(ip))
         call s%integrate(problem_tf(ip), yd, istat)
         ok = istat == 0

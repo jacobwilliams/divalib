@@ -19,7 +19,6 @@
     program drdivx
 
     use diva_core
-    use messages_module, only: dmess
     use iso_fortran_env, only: wp => real64, error_unit
 
     implicit none
@@ -77,7 +76,7 @@
     iopt(12) = 0
 
     ! Specify number of digits in the output.
-    call dmess(mact, mdummy, mact, f)
+    call solver%message_settings(mact)
 
     ! Do the integration
     kord(1) = 0

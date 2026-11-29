@@ -10,6 +10,49 @@
 
     public
 
+
+    type, public :: mess_state
+        !! The state of the message processor: formerly the common blocks
+        !! CMESSI and CMESSC and saved variables, so each solver has its own.
+        integer :: ivar(10:33) = 0 !! settings that can be set and read by index (MESS
+                                   !! actions 10 to 33): 10 SUNIT, 11 LHEAD, 12 KDFDEF,
+                                   !! 13 LINMSG, 14 LINERR, 15 MUNIT, 16 EUNIT, 17 KSCRN,
+                                   !! 18 KDIAG, 19 MAXERR, 20 LSTOP, 21 LPRINT, 22 KDF,
+                                   !! 23 NTEXT, 24 NIDAT, 25 NFDAT, 26 NMDAT, 27:31 MDAT,
+                                   !! 32 TABSPA, 33 ERRCNT
+        integer :: ichar0 = 0, imag = 0, inc = 0, irc = 0, itext = 0, iwf = 0, iwg = 0, &
+                   kdi = 0, kdj = 0, kline = 0, kshift = 0, kspec = 0, kt = 0, lasti = 0, &
+                   lbuf = 0, lenlin = 0, lenout = 0, lentry = 0, lentxt = 0, locbeg = 0, &
+                   lstrt = 0, ltext = 0, maxwid(2) = 0, mpt = 0, ndim = 0, ounit = 0
+        integer :: nroco(2) = 0 !! NROW and NCOL
+        logical :: gotfmt = .false., xarg = .false., xargok = .false.
+        character(len=250) :: buf = ' '
+        character(len=72) :: dols = ' '
+        character(len=20) :: fmtf = ' '
+        character(len=15) :: fmtg = ' ', fmtt = ' '
+        character(len=7) :: fmti = ' ', fmtj = ' ', fmtim(2) = ' '
+        ! saved in DMESS
+        integer :: d_ldfdef = 0
+        character(len=29) :: d_fmtsp = ' '
+        ! saved in MESS
+        logical :: m_first = .true.
+        integer :: m_i = 0, m_icol = 0, m_inerr = 0, m_irow = 0, m_irow1 = 0, m_itxtsv = 0, &
+                   m_kdilab = 0, m_knt = 0, m_lasknt = 0, m_m = 0, m_mtext(2) = 0, &
+                   m_nline = 0, m_nskip = 0, m_ntextr = 0, m_ntxtsv = 0
+        character(len=63) :: m_ermsg = &
+            ' reports error: Stop level = x, Print level = y, Error index = '
+        character(len=27) :: m_ermsg1 = ': Print level = y, Index = '
+        ! saved in MESSMH and MESSPR
+        integer :: mh_lflgdb = 2
+        integer :: pr_nscrn = 0
+        ! options and results (not in MATH77)
+        logical :: print = .true.          !! print the messages
+        logical :: stop_on_fatal = .true.  !! stop the program after a fatal error (as MATH77 does)
+        logical :: fatal = .false.         !! a fatal error has occurred
+        logical :: capturing = .false.     !! an error message is being written
+        character(len=:), allocatable :: last_text !! the text of the last error message
+    end type mess_state
+
     contains
 !*************************************************************************
 
@@ -53,18 +96,16 @@
 !  * 1992-04-28 DMESS Krogh  Corrected minor error in floating pt. format
 !  * 1992-02-28 DMESS Krogh  Initial Code.
 
-    subroutine DMESS (MACT, TEXT, IDAT, FDAT)
+    subroutine DMESS (ms, MACT, TEXT, IDAT, FDAT)
 
+      type(mess_state), intent(inout) :: ms  !! the state of the message processor
       integer          :: MACT(*)
       integer          :: IDAT(*)
       real(wp) :: FDAT(*)
       character        :: TEXT(*)*(*)
 
-      character        FMTSP*29
-      integer          ICOL, ID, J, K, KSMA, KBIG, KEXE, LDFDEF, NEG
+      integer ICOL, ID, J, K, KSMA, KBIG, KEXE, NEG
       real(wp) FBIG, FOUT, FSMA
-      save LDFDEF, FMTSP
-      save /CMESSI/, /CMESSC/
 
 ! BUF    In common CMESSC, see MESS.
 ! DOLS   In common for intitialization, not used here.  See MESS.
@@ -140,55 +181,36 @@
       integer, parameter :: MEVBAS = 10
       integer, parameter :: MEVLAS = 33
 
-      logical          XARG, GOTFMT, XARGOK
-      integer          ERRCNT, EUNIT, ICHAR0, IRC, IVAR(MEVBAS:MEVLAS), &
-     &   IMAG, INC, ITEXT, IWF, IWG, KDF, KDFDEF, KDI, KDIAG, KDJ,      &
-     &   KLINE, KSCRN, KSHIFT, KSPEC, KT, MAXERR, LASTI, LBUF, LENLIN,  &
-     &   LENOUT, LENTRY, LENTXT, LHEAD, LINERR, LINMSG, LOCBEG, LPRINT, &
-     &   LSTOP, LSTRT, LTEXT, MAXWID(2), MDAT(5), MPT, MUNIT, NCOL,     &
-     &   NDIM, NFDAT, NIDAT, NMDAT, NROW, NTEXT, OUNIT, SUNIT, TABSPA
 !
-      character BUF*(LENBUF), DOLS*72, FMTC*7, FMTF*20, FMTG*15,        &
-     &  FMTI*7, FMTIM(2)*7, FMTJ*7, FMTR*7, FMTT*15
-      common /CMESSI/ SUNIT, LHEAD, KDFDEF, LINMSG, LINERR, MUNIT,      &
-     &   EUNIT, KSCRN, KDIAG, MAXERR, LSTOP, LPRINT, KDF, NTEXT, NIDAT, &
-     &   NFDAT, NMDAT, MDAT, TABSPA, ERRCNT, ICHAR0, IMAG, INC, IRC,    &
-     &   ITEXT, IWF, IWG, KDI, KDJ, KLINE, KSHIFT, KSPEC, KT, LASTI,    &
-     &   LBUF, LENLIN, LENOUT, LENTRY, LENTXT, LOCBEG, LSTRT, LTEXT,    &
-     &   MAXWID, MPT, NROW, NCOL, NDIM, OUNIT, GOTFMT, XARG, XARGOK
-      common /CMESSC / BUF, DOLS, FMTF, FMTG, FMTI, FMTJ, FMTT, FMTIM
-      equivalence (IVAR(MEVBAS), SUNIT)
-      equivalence (FMTIM(1), FMTR), (FMTIM(2), FMTC)
 !
-      data LDFDEF / 0 /
 !
 
 ! ************************* Start of Executable Code *******************
 !
-      XARGOK = .true.
-      if (LDFDEF == 0) then
-         LDFDEF = 1 - int(log10(real(radix(1.0_wp),wp)**(-digits(1.0_wp))))
+      ms%xargok = .true.
+      if (ms%d_ldfdef == 0) then
+         ms%d_ldfdef = 1 - int(log10(real(radix(1.0_wp),wp)**(-digits(1.0_wp))))
       end if
-      KDFDEF = LDFDEF
-      KDF = KDFDEF
-   10 call MESS (MACT, TEXT, IDAT)
+      ms%ivar(12) = ms%d_ldfdef
+      ms%ivar(22) = ms%ivar(12)
+   10 call MESS(ms, MACT, TEXT, IDAT)
 !             4    5    6    7    8    9   10   11
-      go to (20, 100, 100, 200, 300, 400, 100, 500), LENTRY-3
-      XARGOK = .false.
-      LDFDEF = KDFDEF
+      go to (20, 100, 100, 200, 300, 400, 100, 500), ms%lentry-3
+      ms%xargok = .false.
+      ms%d_ldfdef = ms%ivar(12)
       return
 !                                      Print from FDAT
-   20 J = LBUF + 1
-      FOUT = FDAT(NFDAT)
-      NFDAT = NFDAT + 1
-      if (KSPEC >= 8) then
-         LBUF = LBUF + IWG
-         write (BUF(J:LBUF), FMTG) FOUT
+   20 J = ms%lbuf + 1
+      FOUT = FDAT(ms%ivar(25))
+      ms%ivar(25) = ms%ivar(25) + 1
+      if (ms%kspec >= 8) then
+         ms%lbuf = ms%lbuf + ms%iwg
+         write (ms%buf(J:ms%lbuf), ms%fmtg) FOUT
          go to 10
       end if
       if (FOUT <= 0.0_wp) then
         if (FOUT == 0.0_wp) then
-          FDAT(NFDAT-1) = 0.0_wp
+          FDAT(ms%ivar(25)-1) = 0.0_wp
           FOUT = 0.0_wp
         else
           NEG = 1
@@ -200,22 +222,22 @@
         NEG = 0
         FBIG = 1.0
         FSMA = 1.0
-        IWF = 2
+        ms%iwf = 2
         go to 40
       end if
 
       FBIG = abs(FOUT)
       FSMA = FBIG
-      IWF = 2
+      ms%iwf = 2
 !                                      Get the format.
    40 continue
-      if (KDF == 0) KDF = KDFDEF
+      if (ms%ivar(22) == 0) ms%ivar(22) = ms%ivar(12)
       KEXE = 0
       if (FBIG /= 0.0_wp) then
         if (FSMA == 0.0_wp) FSMA = 1.0_wp
-        FBIG = FBIG * (1.0_wp + 0.5_wp * 0.1_wp**abs(KDF))
-        IWF = IWF + NEG
-        if (KDF < 0) then
+        FBIG = FBIG * (1.0_wp + 0.5_wp * 0.1_wp**abs(ms%ivar(22)))
+        ms%iwf = ms%iwf + NEG
+        if (ms%ivar(22) < 0) then
           KSMA = 0
         else
           KSMA = -log10(FSMA)
@@ -224,7 +246,7 @@
         KBIG = log10(FBIG)
         if (FBIG < 1.0_wp) then
           KBIG = KBIG - 1
-          if (FBIG > 1.0_wp - 0.1_wp**abs(KDF-1)) KBIG = 0
+          if (FBIG > 1.0_wp - 0.1_wp**abs(ms%ivar(22)-1)) KBIG = 0
         end if
 !         This is to get ininities out (at least with g77)
         if ((KBIG < -1000) .or. (KBIG > 1000)) KBIG = 8
@@ -232,16 +254,16 @@
         if (max(KBIG, 0) + max(KSMA,0) >= 4) then
 !               Want to use an "E" format
           KEXE = 3 + max(0, int(log10(dble(max(KBIG,abs(KSMA))+1.0e-5_wp))))
-          if (KDF < 0) then
-            ID = -KDF
+          if (ms%ivar(22) < 0) then
+            ID = -ms%ivar(22)
           else
-            ID = KDF - 1
+            ID = ms%ivar(22) - 1
           end if
-          IWF = IWF + ID + KEXE
+          ms%iwf = ms%iwf + ID + KEXE
 !++ CODE for ~.C. is active
-          if (LENTRY == 10) IWF = IWF - 1
-          write (FMTF, '(''(1P,99(E'',I2,''.'',I2,''E'',I1,'':1X))'')') &
-     &      IWF, ID, KEXE - 2
+          if (ms%lentry == 10) ms%iwf = ms%iwf - 1
+          write (ms%fmtf, '(''(1P,99(E'',I2,''.'',I2,''E'',I1,'':1X))'')') &
+     &      ms%iwf, ID, KEXE - 2
           go to 60
         end if
       else
@@ -249,45 +271,45 @@
         KBIG = -1
       end if
 !               Want to use an "F" format
-      if (KDF < 0) then
-        ID = -KDF
+      if (ms%ivar(22) < 0) then
+        ID = -ms%ivar(22)
       else
-        ID = KDF + KSMA - 1
+        ID = ms%ivar(22) + KSMA - 1
       end if
 !++ CODE for ~.C. is active
-      IWF = IWF + ID + max(KBIG, -1)
-      write (FMTF, '(''(0P,99(F'',I2,''.'',I2,'':1X))'')') IWF,ID
-   60 if (LENTRY /= 4) then
-        IWF = IWF + 1
-        if (LENTRY /= 10) go to 10
+      ms%iwf = ms%iwf + ID + max(KBIG, -1)
+      write (ms%fmtf, '(''(0P,99(F'',I2,''.'',I2,'':1X))'')') ms%iwf,ID
+   60 if (ms%lentry /= 4) then
+        ms%iwf = ms%iwf + 1
+        if (ms%lentry /= 10) go to 10
 !               Take care of setup for sparse vector
-        IMAG = 0
-        do 70 J = LOCBEG, LASTI
-          IMAG = max(abs(IMAG), IDAT(J))
+        ms%imag = 0
+        do 70 J = ms%locbeg, ms%lasti
+          ms%imag = max(abs(ms%imag), IDAT(J))
    70   continue
-        call MESSFI
+        call MESSFI(ms)
 !  Format forms:     12345678901234567890   123456789012345678  1234567
 !                    (1P,99(Edd.ddEd:1X))   (0P,99(Fxx.xx:1X))  (99Idd)
 !++ CODE for ~.C. is active
-        if (FMTF(8:8) == 'F') then
-          FMTSP=                                                        &
-     &      '(99(' // FMTI(4:6) // ''') '',0P,' // FMTF(8:18)
+        if (ms%fmtf(8:8) == 'F') then
+          ms%d_fmtsp=                                                        &
+     &      '(99(' // ms%fmti(4:6) // ''') '',0P,' // ms%fmtf(8:18)
         else
-          FMTSP=                                                        &
-     &     '(99(' // FMTI(4:6) // ''')'' ,1P,' // FMTF(8:20)
+          ms%d_fmtsp=                                                        &
+     &     '(99(' // ms%fmti(4:6) // ''')'' ,1P,' // ms%fmtf(8:20)
         end if
-        IWF = IWF + KDI + 1
+        ms%iwf = ms%iwf + ms%kdi + 1
         go to 10
       end if
 !
-      LBUF = LBUF + IWF
-      write (BUF(J:LBUF),FMTF) FOUT
+      ms%lbuf = ms%lbuf + ms%iwf
+      write (ms%buf(J:ms%lbuf),ms%fmtf) FOUT
       go to 10
 !                                     Get format for a vector or matrix
   100 ICOL = 1
-      if (FDAT(LOCBEG) < 0.0_wp) then
+      if (FDAT(ms%locbeg) < 0.0_wp) then
         NEG = 1
-      else if (FDAT(LOCBEG) >= 0.0_wp) then
+      else if (FDAT(ms%locbeg) >= 0.0_wp) then
         NEG = 0
       else
 !               Must be a Nan
@@ -297,9 +319,9 @@
         go to 110
       end if
 
-      FBIG = abs(FDAT(LOCBEG))
+      FBIG = abs(FDAT(ms%locbeg))
       FSMA = FBIG
-  110 do 120 J = LOCBEG, LASTI, INC
+  110 do 120 J = ms%locbeg, ms%lasti, ms%inc
         if (FDAT(J) <= 0.0_wp) then
           if (FDAT(J) == 0.0_wp) then
             FDAT(J) = 0.0_wp
@@ -314,35 +336,35 @@
           FSMA = min(FSMA, abs(FDAT(J)))
         end if
   120 continue
-      if (NCOL /= 0) then
+      if (ms%nroco(2) /= 0) then
          ICOL = ICOL + 1
-         LOCBEG = LOCBEG + NDIM
-         LASTI = LASTI + NDIM
-         if (ICOL <= NCOL) go to 110
+         ms%locbeg = ms%locbeg + ms%ndim
+         ms%lasti = ms%lasti + ms%ndim
+         if (ICOL <= ms%nroco(2)) go to 110
       end if
-      IWF = 2
+      ms%iwf = 2
       go to 40
 !                                    Floating point vector output
   200 continue
-      write(BUF(LSTRT:LBUF),FMTF)(FDAT(K),K=MPT,MPT+INC*(KLINE-1),INC)
+      write(ms%buf(ms%lstrt:ms%lbuf),ms%fmtf)(FDAT(K),K=ms%mpt,ms%mpt+ms%inc*(ms%kline-1),ms%inc)
 
 !      print '(/A/)', BUF(1:LBUF)
 
-      MPT = MPT + KLINE * INC
+      ms%mpt = ms%mpt + ms%kline * ms%inc
       go to 10
 !                                    Floating point matrix output
   300 continue
-      write (BUF(LSTRT:LBUF), FMTF) (FDAT(K), K = MPT, LASTI, NDIM)
+      write (ms%buf(ms%lstrt:ms%lbuf), ms%fmtf) (FDAT(K), K = ms%mpt, ms%lasti, ms%ndim)
       go to 10
 !                                    Table output
   400 continue
-      write (BUF(LSTRT:LBUF), FMTF) (FDAT(K), K = MPT, MPT+KLINE-1)
+      write (ms%buf(ms%lstrt:ms%lbuf), ms%fmtf) (FDAT(K), K = ms%mpt, ms%mpt+ms%kline-1)
       go to 10
 
 !                                   Sparse vector output
   500 continue
-      write (BUF(1:LBUF), FMTSP) (IDAT(K),FDAT(K),K=MPT,MPT+KLINE-1)
-      MPT = MPT + KLINE
+      write (ms%buf(1:ms%lbuf), ms%d_fmtsp) (IDAT(K),FDAT(K),K=ms%mpt,ms%mpt+ms%kline-1)
+      ms%mpt = ms%mpt + ms%kline
       go to 10
 
     end subroutine dmess
@@ -910,8 +932,9 @@
 ! XARGOK Set .true. if call is from program that will print data from
 !   FDAT.
 
-    subroutine MESS(MACT, TEXT, IDAT)
+    subroutine MESS(ms, MACT, TEXT, IDAT)
 
+        type(mess_state), intent(inout) :: ms  !! the state of the message processor
         integer, parameter :: LNMSG = 128
         integer, parameter :: LNERR = 79
   !
@@ -977,54 +1000,21 @@
         integer    MACT(*), IDAT(*)
         character  TEXT(*)*(*)
   !
-        integer    I, ICOL, INCM(MECONT:MEIMAT), INERR, IOUT, IROW, IROW1,&
-       &    ITEXTR, ITXTSV, J, JJ, K, K1, K2, KDILAB, KK, KNT, KOLWID, KP,&
-       &    KS, LASKNT, LBUF1, LBUF2, LINSTR, M,                          &
-       &    MBNDHI(MEVBAS:MEVLAS), MBNDLO(MEVBAS:MEVLAS), MTEXT(2),       &
-       &    MTEXTC, MTEXTR, NLINE, NROCO(2), NSKIP, NTEXTR, NTXTSV
-        logical   GETW, FIRST
-        character ERMSG*63, ERMSG1*27
+        integer INCM(MECONT:MEIMAT), IOUT, ITEXTR, J, JJ, K, K1, K2, KK, KP, KS, LBUF1, LBUF2, MBNDHI(MEVBAS:MEVLAS), MBNDLO(MEVBAS:MEVLAS)
+        logical GETW
         character C
 
         character, parameter :: SC = '$'
 
-        save  FIRST, I, ICOL, INERR, IROW, IROW1, ITXTSV, KDILAB, KNT,    &
-       &   LASKNT, M, MTEXT, NLINE, NSKIP, NTEXTR, NTXTSV
-        save /CMESSI/, /CMESSC/
-        equivalence (MTEXT(1), MTEXTR), (MTEXT(2), MTEXTC)
   !
   ! ************************** Data from common block ********************
   !
         integer, parameter :: LENBUF = 250
 
-        logical          XARG, GOTFMT, XARGOK
-        integer          ERRCNT, EUNIT, ICHAR0, IRC, IVAR(MEVBAS:MEVLAS), &
-       &   IMAG, INC, ITEXT, IWF, IWG, KDF, KDFDEF, KDI, KDIAG, KDJ,      &
-       &   KLINE, KSCRN, KSHIFT, KSPEC, KT, MAXERR, LASTI, LBUF, LENLIN,  &
-       &   LENOUT, LENTRY, LENTXT, LHEAD, LINERR, LINMSG, LOCBEG, LPRINT, &
-       &   LSTOP, LSTRT, LTEXT, MAXWID(2), MDAT(5), MPT, MUNIT, NCOL,     &
-       &   NDIM, NFDAT, NIDAT, NMDAT, NROW, NTEXT, OUNIT, SUNIT, TABSPA
   !
-        character BUF*(LENBUF), DOLS*72, FMTC*7, FMTF*20, FMTG*15,        &
-       &  FMTI*7, FMTIM(2)*7, FMTJ*7, FMTR*7, FMTT*15
-        common /CMESSI/ SUNIT, LHEAD, KDFDEF, LINMSG, LINERR, MUNIT,      &
-       &   EUNIT, KSCRN, KDIAG, MAXERR, LSTOP, LPRINT, KDF, NTEXT, NIDAT, &
-       &   NFDAT, NMDAT, MDAT, TABSPA, ERRCNT, ICHAR0, IMAG, INC, IRC,    &
-       &   ITEXT, IWF, IWG, KDI, KDJ, KLINE, KSHIFT, KSPEC, KT, LASTI,    &
-       &   LBUF, LENLIN, LENOUT, LENTRY, LENTXT, LOCBEG, LSTRT, LTEXT,    &
-       &   MAXWID, MPT, NROW, NCOL, NDIM, OUNIT, GOTFMT, XARG, XARGOK
-        common /CMESSC / BUF, DOLS, FMTF, FMTG, FMTI, FMTJ, FMTT, FMTIM
-        equivalence (IVAR(MEVBAS), SUNIT)
-        equivalence (FMTIM(1), FMTR), (FMTIM(2), FMTC)
   !
-        equivalence (NROCO, NROW)
-        equivalence (MAXWID(1), LINSTR), (MAXWID(2), KOLWID)
   ! ************************** End of stuff from common block ************
   !
-        data INERR, FIRST / 0, .true. /
-        data ERMSG /                                                      &
-       &' reports error: Stop level = x, Print level = y, Error index = '/
-        data ERMSG1 / ': Print level = y, Index = ' /
   !                 50  51, 52  53  54 55 56 57 58
         data INCM /  1,  1,  4,  1,  2, 0, 0, 2, 6 /
         data MBNDLO /  0, 0, -50,  39,  39, -99, -99,         0,          &
@@ -1039,208 +1029,220 @@
   ! ************************* Start of Executable Code *******************
   !
   !
-        NSKIP = 0
-        if (FIRST) then
-           FIRST = .false.
+        ms%m_nskip = 0
+        if (ms%m_first) then
+           ms%m_first = .false.
   ! Initialize common block
-           SUNIT = -1
-           LHEAD = 1
-           LINMSG = LNMSG
-           LINERR = LNERR
-           MUNIT = 0
-           EUNIT = 0
-           KSCRN = 0
-           MAXERR = 0
-           TABSPA = 6
-           LSTOP = 3
-           LPRINT = 3
-           ERRCNT = 0
-           ICHAR0 = ICHAR('0')
-           KDI = 1
-           KDJ = 6
-           LENLIN = LNMSG
-           LENTRY = 1
-           OUNIT = 0
+           ms%ivar(10) = -1
+           ms%ivar(11) = 1
+           ms%ivar(13) = LNMSG
+           ms%ivar(14) = LNERR
+           ms%ivar(15) = 0
+           ms%ivar(16) = 0
+           ms%ivar(17) = 0
+           ms%ivar(19) = 0
+           ms%ivar(32) = 6
+           ms%ivar(20) = 3
+           ms%ivar(21) = 3
+           ms%ivar(33) = 0
+           ms%ichar0 = ICHAR('0')
+           ms%kdi = 1
+           ms%kdj = 6
+           ms%lenlin = LNMSG
+           ms%lentry = 1
+           ms%ounit = 0
   !++ CODE for ~.C. is active
-           DOLS(1:40) = '$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$'
-           DOLS(41:72) ='$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$'
-           FMTI = '(99I01)'
-           FMTJ = '(99I06)'
-           FMTG = '(1P,99Exx.xx)  '
+           ms%dols(1:40) = '$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$'
+           ms%dols(41:72) ='$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$'
+           ms%fmti = '(99I01)'
+           ms%fmtj = '(99I06)'
+           ms%fmtg = '(1P,99Exx.xx)  '
         else
   !               1  2  3   4    5    6    7    8   9   10   11
-           go to (5,10,20,850,1160,1620,1130,1530,960,1210,1220), LENTRY
+           go to (5,10,20,850,1160,1620,1130,1530,960,1210,1220), ms%lentry
         end if
   !                             First entry for a message
-      5 LBUF = 0
+      5 ms%lbuf = 0
   !                             Usual continuation entry
-     10 I = 1
-        NTEXT = 1
-        ITEXT = 1
-        LENTXT = len(TEXT(1))
-        NIDAT = 1
-        NFDAT = 1
-        NMDAT = 1
+     10 ms%m_i = 1
+        ms%ivar(23) = 1
+        ms%itext = 1
+        ms%lentxt = len(TEXT(1))
+        ms%ivar(24) = 1
+        ms%ivar(25) = 1
+        ms%ivar(26) = 1
         go to 120
   !                     Continuation entry when have a non printing error
   ! Skip all actions -- Inside non-printing error message.
-     20 I = 1
-     30 K = MACT(I)
+     20 ms%m_i = 1
+     30 K = MACT(ms%m_i)
         if (K <= MERET) then
            if (K == MERET) go to 120
            if (K == MECONT) return
            if (K <= -MEGBAS) go to 180
-           I = I + 2
+           ms%m_i = ms%m_i + 2
         else
            if (K > MEIMAT) then
               if (K > MEMAXI) go to 180
               K = MEIVEC + mod(K - MEIVEC, 2)
            end if
-           I = I + INCM(K)
+           ms%m_i = ms%m_i + INCM(K)
         end if
         go to 30
   !
   ! Print BUF
-     40 call MESSPR
+     40 call MESSPR(ms)
   !                             Usual place to end an action request.
-    100 I = I + INCM(M)
+    100 ms%m_i = ms%m_i + INCM(ms%m_m)
   !                             Pick up the next action request
-    120 M = MACT(I)
-        if (M > MEGBAS) go to 140
-        I = I + 2
-        if (abs(M) > MEVLAS) go to 180
-        if (M > 0) then
-           IVAR(M) = MACT(I-1)
-           if (IVAR(M) < MBNDLO(M)) then
-              IVAR(M) = MBNDLO(M)
-           else if (IVAR(M) > MBNDHI(M)) then
-              IVAR(M) = MBNDHI(M)
+    120 ms%m_m = MACT(ms%m_i)
+        if (ms%m_m > MEGBAS) go to 140
+        ms%m_i = ms%m_i + 2
+        if (abs(ms%m_m) > MEVLAS) go to 180
+        if (ms%m_m > 0) then
+           ms%ivar(ms%m_m) = MACT(ms%m_i-1)
+           if (ms%ivar(ms%m_m) < MBNDLO(ms%m_m)) then
+              ms%ivar(ms%m_m) = MBNDLO(ms%m_m)
+           else if (ms%ivar(ms%m_m) > MBNDHI(ms%m_m)) then
+              ms%ivar(ms%m_m) = MBNDHI(ms%m_m)
            end if
   !            MEHEAD, MEDDIG, MEMLIN, MEELIN, MEMUNI, MEEUNI
-           go to (122,    124,    126,    126,    128,    128), M - MESUNI
-           if (M /= MENTXT) go to 120
-           ITEXT = (NTEXT-1) / LENTXT
-           NTEXT = NTEXT - LENTXT*ITEXT
-           ITEXT = ITEXT + 1
+           go to (122,    124,    126,    126,    128,    128), ms%m_m - MESUNI
+           if (ms%m_m /= MENTXT) go to 120
+           ms%itext = (ms%ivar(23)-1) / ms%lentxt
+           ms%ivar(23) = ms%ivar(23) - ms%lentxt*ms%itext
+           ms%itext = ms%itext + 1
            go to 120
-    122    if (LHEAD /= 0) then
+    122    if (ms%ivar(11) /= 0) then
            end if
            go to 120
-    124    KDF = KDFDEF
+    124    ms%ivar(22) = ms%ivar(12)
            go to 120
-    126    LENLIN = LINMSG
+    126    ms%lenlin = ms%ivar(13)
            go to 120
-    128    if (IVAR(M) /= 0) then
-              K = abs(IVAR(M))
+    128    if (ms%ivar(ms%m_m) /= 0) then
+              K = abs(ms%ivar(ms%m_m))
            end if
-           OUNIT = MUNIT
+           ms%ounit = ms%ivar(15)
            go to 120
         end if
-        if (M == -MESUNI) then
-           if (SUNIT <= 0) SUNIT = MESSGS()
+        if (ms%m_m == -MESUNI) then
+           if (ms%ivar(10) <= 0) ms%ivar(10) = MESSGS()
         end if
   !
-        MACT(I-1) = IVAR(-M)
+        MACT(ms%m_i-1) = ms%ivar(-ms%m_m)
         go to 120
   !  ME ..    CONT  RET EMES ETXT  FSPV TABL
-    140 go to (170, 200, 310, 400, 1200, 910, 180), M-MEGBAS
-        if (M <= MEGVCI) go to 1000
+    140 go to (170, 200, 310, 400, 1200, 910, 180), ms%m_m-MEGBAS
+        if (ms%m_m <= MEGVCI) go to 1000
         go to 180
   !
   ! Action MECONT -- Continue message on next entry
-    170 LENTRY = 2
+    170 ms%lentry = 2
         return
   !
   ! Some kind of error in message specification.
     180 continue
   !++ CODE for ~.C. is active
-        BUF(1:57) =                                                       &
+        ms%buf(1:57) =                                                       &
        &   'Actions in MESS terminated due to error in usage of MESS.'
-        LBUF = 57
+        ms%lbuf = 57
   !
   ! Action MERET -- Finish a message.
-    200 LENTRY = 1
-        J = INERR
-        INERR = 0
-        if (J >= 2) INERR = -2
+    200 ms%lentry = 1
+        J = ms%m_inerr
+        ms%m_inerr = 0
+        if (J >= 2) ms%m_inerr = -2
         if (J > 0) go to 330
   !                       Finish print before exit.
-        call MESSPR
+        call MESSPR(ms)
         return
   !
   ! Action MEEMES -- Start an error message
-    310 LENTRY = 3
-        ERRCNT = ERRCNT + 1
-        IMAG = max( 0, min(999, MACT(I+2)))
-        K = MACT(I+1)
-        MAXERR = max(MAXERR, 1000*K + IMAG)
+    310 ms%lentry = 3
+        ms%last_text = ''
+        ms%capturing = .true.
+        ms%ivar(33) = ms%ivar(33) + 1
+        ms%imag = max( 0, min(999, MACT(ms%m_i+2)))
+        K = MACT(ms%m_i+1)
+        ms%ivar(19) = max(ms%ivar(19), 1000*K + ms%imag)
         KS = K / 10
         KP = K - 10 * KS
-        if (KS <= min(LSTOP, 8)) then
-           if (KP <= LPRINT) then
-              INERR = -1
+        if (KS <= min(ms%ivar(20), 8)) then
+           if (KP <= ms%ivar(21)) then
+              ms%m_inerr = -1
               go to 20
            end if
-           INERR = 1
+           ms%m_inerr = 1
         else
-           INERR = 2
+           ms%m_inerr = 2
         end if
-        OUNIT = EUNIT
-        LENLIN = LINERR
+        ms%ounit = ms%ivar(16)
+        ms%lenlin = ms%ivar(14)
   !                        Output a blank line.
-        BUF(1:1) = ' '
-        LBUF = 1
-    330 call MESSPR
+        ms%buf(1:1) = ' '
+        ms%lbuf = 1
+    330 call MESSPR(ms)
   !                        Put out line of $'s
-        if (LHEAD /= 0) then
-           LBUF = min(len(DOLS), LENLIN)
+        if (ms%ivar(11) /= 0) then
+           ms%lbuf = min(len(ms%dols), ms%lenlin)
   !++ CODE for ~.C. is active
-           BUF(1:LBUF) = DOLS(1:LBUF)
-           if (INERR<0) BUF(5:37)=' Fatal error -- Program stopped. '
-           call MESSPR
+           ms%buf(1:ms%lbuf) = ms%dols(1:ms%lbuf)
+           if (ms%m_inerr<0) then
+              if (ms%stop_on_fatal) then
+                 ms%buf(5:37)=' Fatal error -- Program stopped. '
+              else
+                 ms%buf(5:37)=' Fatal error.                    '
+              end if
+           end if
+           call MESSPR(ms)
         end if
-        if (INERR <= 0) then
+        if (ms%m_inerr <= 0) then
   !                                 Just finished an error message
-           if (INERR /= 0) stop
-           OUNIT = MUNIT
-           LENLIN = LINMSG
+           ms%capturing = .false.
+           if (ms%m_inerr /= 0) then
+              ms%fatal = .true.
+              if (ms%stop_on_fatal) stop
+           end if
+           ms%ounit = ms%ivar(15)
+           ms%lenlin = ms%ivar(13)
            return
         end if
   !                     Just starting an error message get program name
-        NTEXTR = 0
+        ms%m_ntextr = 0
         go to 410
   !                     Got the program name in BUF.
-    370 LBUF = min(LBUF, 40)
+    370 ms%lbuf = min(ms%lbuf, 40)
         if (KS == 0) then
-           ERMSG1(17:17) = char(KP + ICHAR0)
-           BUF(LBUF+1:LBUF+len(ERMSG1)) = ERMSG1
-           LBUF = LBUF + len(ERMSG1)
+           ms%m_ermsg1(17:17) = char(KP + ms%ichar0)
+           ms%buf(ms%lbuf+1:ms%lbuf+len(ms%m_ermsg1)) = ms%m_ermsg1
+           ms%lbuf = ms%lbuf + len(ms%m_ermsg1)
         else
-           ERMSG(30:30) = char(KS + ICHAR0)
-           ERMSG(47:47) = char(KP + ICHAR0)
-           BUF(LBUF+1:LBUF+len(ERMSG)) = ERMSG
-           LBUF = LBUF + len(ERMSG)
+           ms%m_ermsg(30:30) = char(KS + ms%ichar0)
+           ms%m_ermsg(47:47) = char(KP + ms%ichar0)
+           ms%buf(ms%lbuf+1:ms%lbuf+len(ms%m_ermsg)) = ms%m_ermsg
+           ms%lbuf = ms%lbuf + len(ms%m_ermsg)
         end if
-        LSTRT = LBUF + 1
-        call MESSFI
-        LBUF = LBUF + KDI
-        write (BUF(LSTRT:LBUF), FMTI) IMAG
+        ms%lstrt = ms%lbuf + 1
+        call MESSFI(ms)
+        ms%lbuf = ms%lbuf + ms%kdi
+        write (ms%buf(ms%lstrt:ms%lbuf), ms%fmti) ms%imag
   !          Finish up the start error message action.
-        if (MACT(I+3) < 0) go to 40
-        if (MACT(I+3) /= 0) then
-           ITEXT = (MACT(I+3)-1) / LENTXT
-           NTEXT = MACT(I+3) - LENTXT*ITEXT
-           ITEXT = ITEXT + 1
+        if (MACT(ms%m_i+3) < 0) go to 40
+        if (MACT(ms%m_i+3) /= 0) then
+           ms%itext = (MACT(ms%m_i+3)-1) / ms%lentxt
+           ms%ivar(23) = MACT(ms%m_i+3) - ms%lentxt*ms%itext
+           ms%itext = ms%itext + 1
         end if
-        KSPEC = 13
+        ms%kspec = 13
         go to 480
   !                  Take care of any left over print from error header
-    390 if (LBUF /= 0) call MESSPR
+    390 if (ms%lbuf /= 0) call MESSPR(ms)
   !
   ! Action METEXT -- Print string from TEXT
-    400 LENTRY = 4
-        NTEXTR = NTEXT
-        ITEXTR = ITEXT
+    400 ms%lentry = 4
+        ms%m_ntextr = ms%ivar(23)
+        ITEXTR = ms%itext
   !                  Continue with print from TEXT
   ! K     take at most K-1 chars., but if 0 take max number
   ! K1    is last loc. used from TEXT if LENTXT is BIG.
@@ -1249,74 +1251,74 @@
   ! LSTRT is first character position in BUF
   ! LBUF  is last used character position in BUF
 
-    410 LSTRT = LBUF + 1
-        K2 = min(LENTXT, NTEXT + (LENBUF - LSTRT))
-        K = index(TEXT(ITEXT)(NTEXT:K2), SC)
+    410 ms%lstrt = ms%lbuf + 1
+        K2 = min(ms%lentxt, ms%ivar(23) + (LENBUF - ms%lstrt))
+        K = index(TEXT(ms%itext)(ms%ivar(23):K2), SC)
         if (K == 0) then
   ! Want to take all that we can.
-           LBUF = LSTRT + K2 - NTEXT
-           BUF(LSTRT:LBUF) = TEXT(ITEXT)(NTEXT:K2)
-           if (K2 == LENTXT) then
-             ITEXT = ITEXT + 1
-             NTEXT = 1
-             if (LBUF <= LENLIN) go to 410
+           ms%lbuf = ms%lstrt + K2 - ms%ivar(23)
+           ms%buf(ms%lstrt:ms%lbuf) = TEXT(ms%itext)(ms%ivar(23):K2)
+           if (K2 == ms%lentxt) then
+             ms%itext = ms%itext + 1
+             ms%ivar(23) = 1
+             if (ms%lbuf <= ms%lenlin) go to 410
            else
-             NTEXT = K2 + 1
+             ms%ivar(23) = K2 + 1
            end if
-           KSPEC = 12
-           if (ITEXT - ITEXTR < 4000) go to 480
-           KSPEC = 2
+           ms%kspec = 12
+           if (ms%itext - ITEXTR < 4000) go to 480
+           ms%kspec = 2
            go to 430
         end if
-        LBUF = LBUF + K - 1
-        if (K >= 2) BUF(LSTRT:LBUF) = TEXT(ITEXT)(NTEXT:NTEXT+K-2)
+        ms%lbuf = ms%lbuf + K - 1
+        if (K >= 2) ms%buf(ms%lstrt:ms%lbuf) = TEXT(ms%itext)(ms%ivar(23):ms%ivar(23)+K-2)
   !        Jump to location below if get $ after computing an NSKIP.
     415 continue
-        NTEXT = NTEXT + K + 1
-        if (NTEXT > LENTXT) then
-           ITEXT = ITEXT + 1
-           if (NTEXT == LENTXT + 1) then
-              C = TEXT(ITEXT-1)(LENTXT:LENTXT)
-              NTEXT = 1
+        ms%ivar(23) = ms%ivar(23) + K + 1
+        if (ms%ivar(23) > ms%lentxt) then
+           ms%itext = ms%itext + 1
+           if (ms%ivar(23) == ms%lentxt + 1) then
+              C = TEXT(ms%itext-1)(ms%lentxt:ms%lentxt)
+              ms%ivar(23) = 1
            else
-              C = TEXT(ITEXT)(1:1)
-              NTEXT = 2
+              C = TEXT(ms%itext)(1:1)
+              ms%ivar(23) = 2
            end if
         else
-           C = TEXT(ITEXT)(NTEXT-1:NTEXT-1)
+           C = TEXT(ms%itext)(ms%ivar(23)-1:ms%ivar(23)-1)
         end if
         if (C == ' ') then
   !                Special code to take care of " " following "$".
-           NTEXT = NTEXT - 1
-           if (NTEXT == 0) then
-              ITEXT = ITEXT - 1
-              NTEXT = LENTXT
+           ms%ivar(23) = ms%ivar(23) - 1
+           if (ms%ivar(23) == 0) then
+              ms%itext = ms%itext - 1
+              ms%ivar(23) = ms%lentxt
            end if
            go to 410
         end if
-        if (NTEXTR == 0) then
-           if (LENTRY == 3) go to 370
+        if (ms%m_ntextr == 0) then
+           if (ms%lentry == 3) go to 370
            go to 1510
         end if
-        KSPEC = index('BERNIMFJG(T', C)
-    430 if (LBUF > LENLIN) go to 480
+        ms%kspec = index('BERNIMFJG(T', C)
+    430 if (ms%lbuf > ms%lenlin) go to 480
   !              1   2   3   4   5   6   7   8   9  10  11  12, 13
   !              B   E   R   N   I   M   F   J   G   (   T done end err
-        go to (455,480,450,460,700,680,900,700,900,600,690,410,390), KSPEC
+        go to (455,480,450,460,700,680,900,700,900,600,690,410,390), ms%kspec
   !               No match  -- Check for setting NSKIP
         if (((C >= '0') .and. (C <= '9')) .or. (C == '-')) then
-           NSKIP = 0
+           ms%m_nskip = 0
            K1 = 1
            if (C /= '-') go to 436
            K1 = -1
-    433    C = TEXT(ITEXT)(NTEXT:NTEXT)
-           NTEXT = NTEXT + 1
-           if (NTEXT >= LENTXT) then
-              ITEXT = ITEXT + 1
-              NTEXT = 1
+    433    C = TEXT(ms%itext)(ms%ivar(23):ms%ivar(23))
+           ms%ivar(23) = ms%ivar(23) + 1
+           if (ms%ivar(23) >= ms%lentxt) then
+              ms%itext = ms%itext + 1
+              ms%ivar(23) = 1
            end if
     436    if ((C >= '0') .and. (C <= '9')) then
-              NSKIP = 10 * NSKIP + K1 * (ICHAR(C) - ICHAR0)
+              ms%m_nskip = 10 * ms%m_nskip + K1 * (ICHAR(C) - ms%ichar0)
               go to 433
            end if
            if (C == '$') then
@@ -1326,180 +1328,181 @@
         end if
   !
   ! Continue with the text.
-    440 LBUF = LBUF + 1
-        BUF(LBUF:LBUF) = C
+    440 ms%lbuf = ms%lbuf + 1
+        ms%buf(ms%lbuf:ms%lbuf) = C
         go to 410
   !                        Reset NTEXT for $R
-    450 NTEXT = NTEXTR
-        ITEXT = ITEXTR
+    450 ms%ivar(23) = ms%m_ntextr
+        ms%itext = ITEXTR
   !                             Done with METEXT action.
-    455 NMDAT = 1
+    455 ms%ivar(26) = 1
         go to 100
   !           At this point want to output all in BUF
-    460 do 470 LBUF = LBUF, 1, -1
-           if (BUF(LBUF:LBUF) /= ' ') go to 480
-    470 continue
-    480 LBUF2 = LBUF
+    460 do while (ms%lbuf >= 1)
+           if (ms%buf(ms%lbuf:ms%lbuf) /= ' ') exit
+           ms%lbuf = ms%lbuf - 1
+        end do
+    480 LBUF2 = ms%lbuf
         if (LBUF2 == 0) then
-           LBUF = 1
-           BUF(1:1) = ' '
-        else if (LBUF > LENLIN) then
-           do 485 K = LENLIN+1, LENLIN/3, -1
-              if (BUF(K:K) == ' ') then
-                 LBUF = K - 1
+           ms%lbuf = 1
+           ms%buf(1:1) = ' '
+        else if (ms%lbuf > ms%lenlin) then
+           do 485 K = ms%lenlin+1, ms%lenlin/3, -1
+              if (ms%buf(K:K) == ' ') then
+                 ms%lbuf = K - 1
                  go to 490
               end if
     485    continue
-           LBUF = LENLIN
+           ms%lbuf = ms%lenlin
         end if
-    490 LBUF1 = LBUF
-        call MESSPR
+    490 LBUF1 = ms%lbuf
+        call MESSPR(ms)
         if (LBUF1 >= LBUF2) then
   !                       The entire buffer has been printed.
-           if (KSPEC <= 2) go to 455
-           if (KSPEC /= 4) go to 430
+           if (ms%kspec <= 2) go to 455
+           if (ms%kspec /= 4) go to 430
            go to 410
         end if
   !                       Remove trailing blanks
         do 510 LBUF1 = LBUF1+1, LBUF2
-           if (BUF(LBUF1:LBUF1) /= ' ') go to 520
+           if (ms%buf(LBUF1:LBUF1) /= ' ') go to 520
     510 continue
   !                       Shift the contents of the buffer.
-    520 LBUF = LBUF2-LBUF1+1
-        LSTRT = 1
-    530 if (LBUF >= LBUF1) then
+    520 ms%lbuf = LBUF2-LBUF1+1
+        ms%lstrt = 1
+    530 if (ms%lbuf >= LBUF1) then
   !                              Take care of overlap.
-           K = 2*LBUF1 - LSTRT
-           BUF(LSTRT:LBUF1-1) = BUF(LBUF1:K-1)
-           LSTRT = LBUF1
+           K = 2*LBUF1 - ms%lstrt
+           ms%buf(ms%lstrt:LBUF1-1) = ms%buf(LBUF1:K-1)
+           ms%lstrt = LBUF1
            LBUF1 = K
            go to 530
         end if
-        if (LBUF >= LSTRT) BUF(LSTRT:LBUF) = BUF(LBUF1:LBUF2)
+        if (ms%lbuf >= ms%lstrt) ms%buf(ms%lstrt:ms%lbuf) = ms%buf(LBUF1:LBUF2)
         go to 430
   !
   ! Get information on user format
-    600 KSPEC = 8
+    600 ms%kspec = 8
   !              I,   i,   F,   f,   E,   e,   G,   g
         go to (604, 604, 601, 601, 602, 602, 602, 602),                   &
-       &   index('IiFfEeGg',TEXT(ITEXT)(NTEXT:NTEXT))
+       &   index('IiFfEeGg',TEXT(ms%itext)(ms%ivar(23):ms%ivar(23)))
         go to 180
     601 continue
   !++ CODE for ~.C. is active
-        FMTG='(0P,99F'
+        ms%fmtg='(0P,99F'
         go to 603
     602 continue
   !++ CODE for ~.C. is active
-        FMTG='(1P,99'//TEXT(ITEXT)(NTEXT:NTEXT)
-    603 KSPEC = 9
-    604 IMAG = 0
+        ms%fmtg='(1P,99'//TEXT(ms%itext)(ms%ivar(23):ms%ivar(23))
+    603 ms%kspec = 9
+    604 ms%imag = 0
         GETW = .true.
-        K = NTEXT
-        FMTT = ' '
+        K = ms%ivar(23)
+        ms%fmtt = ' '
     606 continue
-           NTEXT = NTEXT + 1
-           if (NTEXT > LENTXT) then
-              ITEXT = ITEXT + 1
-              NTEXT = 1
+           ms%ivar(23) = ms%ivar(23) + 1
+           if (ms%ivar(23) > ms%lentxt) then
+              ms%itext = ms%itext + 1
+              ms%ivar(23) = 1
            end if
   !++ CODE for ~.C. is active
-           FMTT(NTEXT-K:NTEXT-K) = TEXT(ITEXT)(NTEXT:NTEXT)
+           ms%fmtt(ms%ivar(23)-K:ms%ivar(23)-K) = TEXT(ms%itext)(ms%ivar(23):ms%ivar(23))
   !++ END
-           JJ = ichar(TEXT(ITEXT)(NTEXT:NTEXT)) - ICHAR0
+           JJ = ichar(TEXT(ms%itext)(ms%ivar(23):ms%ivar(23))) - ms%ichar0
            if (GETW) then
               if ((JJ >= 0) .and. (JJ <= 9)) then
-                 IMAG = 10*IMAG + JJ
+                 ms%imag = 10*ms%imag + JJ
               else
-                 if (TEXT(ITEXT)(NTEXT:NTEXT) == ')')  go to 610
-                 if (TEXT(ITEXT)(NTEXT:NTEXT) /= '.')  go to 180
+                 if (TEXT(ms%itext)(ms%ivar(23):ms%ivar(23)) == ')')  go to 610
+                 if (TEXT(ms%itext)(ms%ivar(23):ms%ivar(23)) /= '.')  go to 180
                  GETW = .false.
               end if
            else
-              if (TEXT(ITEXT)(NTEXT:NTEXT) == ')') go to 610
+              if (TEXT(ms%itext)(ms%ivar(23):ms%ivar(23)) == ')') go to 610
               if ((JJ < 0) .or. (JJ > 9)) go to 180
            end if
         go to 606
   !
-    610 NTEXT = NTEXT + 1
-        if (NTEXT > LENTXT) then
-           ITEXT = ITEXT + 1
-           NTEXT = 1
+    610 ms%ivar(23) = ms%ivar(23) + 1
+        if (ms%ivar(23) > ms%lentxt) then
+           ms%itext = ms%itext + 1
+           ms%ivar(23) = 1
         end if
   !++ CODE for ~.C. is active
-        if (KSPEC == 8) then
-           KDJ = IMAG
-           FMTJ(5:7) = FMTT
+        if (ms%kspec == 8) then
+           ms%kdj = ms%imag
+           ms%fmtj(5:7) = ms%fmtt
         else
-           IWG = IMAG
-           FMTG(8:15) = FMTT
+           ms%iwg = ms%imag
+           ms%fmtg(8:15) = ms%fmtt
         end if
-        if (TEXT(ITEXT)(NTEXT:NTEXT) == SC) go to 410
-        if (KSPEC == 8) go to 700
-        if (XARGOK) return
+        if (TEXT(ms%itext)(ms%ivar(23):ms%ivar(23)) == SC) go to 410
+        if (ms%kspec == 8) go to 700
+        if (ms%xargok) return
         go to 440
   !
   !                         Print from MDAT
-    680 IOUT = MDAT(NMDAT)
-        if (NMDAT >= 6) then
-           MDAT(NMDAT) = MDAT(NMDAT) + 1
+    680 IOUT = ms%ivar(26+ms%ivar(26))
+        if (ms%ivar(26) >= 6) then
+           ms%ivar(26+ms%ivar(26)) = ms%ivar(26+ms%ivar(26)) + 1
         else
-           NMDAT = NMDAT + 1
+           ms%ivar(26) = ms%ivar(26) + 1
         end if
         go to 720
   !
   !                         Process a tab
-    690 LSTRT = LBUF + 1
-        LBUF = min(LBUF + TABSPA - mod(LBUF, TABSPA), LENLIN+1)
-        BUF(LSTRT:LBUF) = ' '
+    690 ms%lstrt = ms%lbuf + 1
+        ms%lbuf = min(ms%lbuf + ms%ivar(32) - mod(ms%lbuf, ms%ivar(32)), ms%lenlin+1)
+        ms%buf(ms%lstrt:ms%lbuf) = ' '
         go to 850
   !                         Print from IDAT
-    700 NIDAT = NIDAT + NSKIP
-        NSKIP = 0
-        IOUT = IDAT(NIDAT)
-        NIDAT = NIDAT + 1
-    720 LSTRT = LBUF + 1
-        IMAG = IOUT
-        if (KSPEC >= 8) then
-           LBUF = LBUF + KDJ
-        write (BUF(LSTRT:LBUF), FMTJ) IOUT
+    700 ms%ivar(24) = ms%ivar(24) + ms%m_nskip
+        ms%m_nskip = 0
+        IOUT = IDAT(ms%ivar(24))
+        ms%ivar(24) = ms%ivar(24) + 1
+    720 ms%lstrt = ms%lbuf + 1
+        ms%imag = IOUT
+        if (ms%kspec >= 8) then
+           ms%lbuf = ms%lbuf + ms%kdj
+        write (ms%buf(ms%lstrt:ms%lbuf), ms%fmtj) IOUT
            go to 850
         end if
   !
   !                Get format for integer output.
-        call MESSFI
-        LBUF = LBUF + KDI
-        write (BUF(LSTRT:LBUF), FMTI) IOUT
+        call MESSFI(ms)
+        ms%lbuf = ms%lbuf + ms%kdi
+        write (ms%buf(ms%lstrt:ms%lbuf), ms%fmti) IOUT
   !                         Entry here to check line after numeric output.
-    850 if (LBUF <= LENLIN) go to 410
-        KSPEC = 12
+    850 if (ms%lbuf <= ms%lenlin) go to 410
+        ms%kspec = 12
         go to 480
   !
   !                          Take care of output for extra argument.
-    900 if (XARGOK) return
+    900 if (ms%xargok) return
         go to 180
   !
   ! Action METABL -- Start a table
-    910 GOTFMT = MACT(I+1) /= 1
-        if (.not. GOTFMT) then
-           IROW = 0
-           KOLWID = 0
+    910 ms%gotfmt = MACT(ms%m_i+1) /= 1
+        if (.not. ms%gotfmt) then
+           ms%m_irow = 0
+           ms%maxwid(2) = 0
         end if
-        LENTRY = 9
-        if (LBUF /= 0) call MESSPR
+        ms%lentry = 9
+        if (ms%lbuf /= 0) call MESSPR(ms)
     920 continue
-        BUF = ' '
-        NROW = 1
-        NCOL = MACT(I+3)
-        ICOL = I + 3
-    940 ICOL = ICOL + 1
-        JJ = MACT(ICOL)
-        KLINE = mod(JJ, 100)
-        LENOUT = JJ / 100000
-        NCOL = NCOL - max(KLINE, 1)
-        if (GOTFMT) then
+        ms%buf = ' '
+        ms%nroco(1) = 1
+        ms%nroco(2) = MACT(ms%m_i+3)
+        ms%m_icol = ms%m_i + 3
+    940 ms%m_icol = ms%m_icol + 1
+        JJ = MACT(ms%m_icol)
+        ms%kline = mod(JJ, 100)
+        ms%lenout = JJ / 100000
+        ms%nroco(2) = ms%nroco(2) - max(ms%kline, 1)
+        if (ms%gotfmt) then
   !                                 Print the data
-           LSTRT = LBUF + 1
-           LBUF = min(LBUF + KLINE * LENOUT, LENBUF)
+           ms%lstrt = ms%lbuf + 1
+           ms%lbuf = min(ms%lbuf + ms%kline * ms%lenout, LENBUF)
            JJ = JJ / 100
            KK = mod(JJ, 10)
   !              Text,   I   I',   F    E    G
@@ -1508,388 +1511,388 @@
   !                             Integer output
     941    continue
   !++ CODE for ~.C. is active
-           KDI = LENOUT
-           FMTI(5:5) = char(LENOUT / 10 + ichar0)
-           FMTI(6:6) = char(mod(LENOUT, 10) + ichar0)
+           ms%kdi = ms%lenout
+           ms%fmti(5:5) = char(ms%lenout / 10 + ms%ichar0)
+           ms%fmti(6:6) = char(mod(ms%lenout, 10) + ms%ichar0)
   !++ END
            if (KK == 3) then
-              write (BUF(LSTRT:LBUF), FMTI) MACT(I+1)
+              write (ms%buf(ms%lstrt:ms%lbuf), ms%fmti) MACT(ms%m_i+1)
               go to 960
            end if
   !                            Regular integer output
-           NIDAT = NIDAT + NSKIP
-           NSKIP = 0
+           ms%ivar(24) = ms%ivar(24) + ms%m_nskip
+           ms%m_nskip = 0
   !++ CODE for ~.C. is active
-           write (BUF(LSTRT:LBUF), FMTI) (IDAT(K), K = NIDAT,             &
-       &      NIDAT+KLINE-1)
-           NIDAT = NIDAT + KLINE
+           write (ms%buf(ms%lstrt:ms%lbuf), ms%fmti) (IDAT(K), K = ms%ivar(24),             &
+       &      ms%ivar(24)+ms%kline-1)
+           ms%ivar(24) = ms%ivar(24) + ms%kline
            go to 960
   !                           Various floating point output
     943    continue
   !++ CODE for ~.C. is active
-           FMTF = '(0P,99F  .  )'
+           ms%fmtf = '(0P,99F  .  )'
   !++ END
            go to 946
     944    continue
   !++ CODE for ~.C. is active
-           FMTF = '(1P,99G  .  )'
+           ms%fmtf = '(1P,99G  .  )'
   !++ END
            go to 946
     945    continue
   !++ CODE for ~.C. is active
-           FMTF = '(1P,99E  .  )'
+           ms%fmtf = '(1P,99E  .  )'
   !++ END
     946    JJ = mod(JJ/10, 100)
   !++ CODE for ~.C. is active
-           FMTF(8:8) = char(ICHAR0 + LENOUT / 10)
-           FMTF(9:9) = char(ICHAR0 + mod(LENOUT, 10))
-           FMTF(11:11) = char(ICHAR0 + JJ / 10)
-           FMTF(12:12) = char(ICHAR0 + mod(JJ, 10))
-           if (.not. XARGOK) go to 180
-           MPT = NFDAT
-           NFDAT = NFDAT + KLINE
+           ms%fmtf(8:8) = char(ms%ichar0 + ms%lenout / 10)
+           ms%fmtf(9:9) = char(ms%ichar0 + mod(ms%lenout, 10))
+           ms%fmtf(11:11) = char(ms%ichar0 + JJ / 10)
+           ms%fmtf(12:12) = char(ms%ichar0 + mod(JJ, 10))
+           if (.not. ms%xargok) go to 180
+           ms%mpt = ms%ivar(25)
+           ms%ivar(25) = ms%ivar(25) + ms%kline
            return
   !                           Text output
-    948    K1 = NTEXT + LBUF - LSTRT
-           BUF(LSTRT:LBUF) = TEXT(ITEXT)(NTEXT:K1-1)
-           NTEXT = K1
+    948    K1 = ms%ivar(23) + ms%lbuf - ms%lstrt
+           ms%buf(ms%lstrt:ms%lbuf) = TEXT(ms%itext)(ms%ivar(23):K1-1)
+           ms%ivar(23) = K1
         else
   !                                 Print the heading
-           KT = 1
-           call MESSMH(TEXT)
-           if (KT < 0) go to 180
+           ms%kt = 1
+           call MESSMH(ms, TEXT)
+           if (ms%kt < 0) go to 180
         end if
-    960 if ((LBUF <= MDAT(NROW)) .and. (NCOL > 0)) go to 940
-        if (NROW == 1) then
-           JJ = LBUF
-           LBUF = MDAT(1)
-           call MESSPR
-           LBUF = JJ
+    960 if ((ms%lbuf <= ms%ivar(26+ms%nroco(1))) .and. (ms%nroco(2) > 0)) go to 940
+        if (ms%nroco(1) == 1) then
+           JJ = ms%lbuf
+           ms%lbuf = ms%ivar(26+1)
+           call MESSPR(ms)
+           ms%lbuf = JJ
         else
-           if (IROW == 0) then
-              if (NROW == 2) then
+           if (ms%m_irow == 0) then
+              if (ms%nroco(1) == 2) then
   !++ CODE for ~.C. is active
-                 if (SUNIT <= 0) SUNIT = MESSGS()
-                 rewind(SUNIT)
+                 if (ms%ivar(10) <= 0) ms%ivar(10) = MESSGS()
+                 rewind(ms%ivar(10))
               end if
            end if
-           write(SUNIT) BUF(5:MDAT(NROW))
+           write(ms%ivar(10)) ms%buf(5:ms%ivar(26+ms%nroco(1)))
         end if
-        if (LBUF > MDAT(NROW)) then
-           BUF(5:LBUF - MDAT(NROW) + 4) = BUF(MDAT(NROW)+1:LBUF)
-           LBUF = LBUF - MDAT(NROW) + 4
-           NROW = NROW + 1
-           if (.not. GOTFMT) then
-              if (NROW > 5) go to 180
-              MDAT(NROW) = LBUF
+        if (ms%lbuf > ms%ivar(26+ms%nroco(1))) then
+           ms%buf(5:ms%lbuf - ms%ivar(26+ms%nroco(1)) + 4) = ms%buf(ms%ivar(26+ms%nroco(1))+1:ms%lbuf)
+           ms%lbuf = ms%lbuf - ms%ivar(26+ms%nroco(1)) + 4
+           ms%nroco(1) = ms%nroco(1) + 1
+           if (.not. ms%gotfmt) then
+              if (ms%nroco(1) > 5) go to 180
+              ms%ivar(26+ms%nroco(1)) = ms%lbuf
            end if
-           if (NCOL == 0) go to 960
+           if (ms%nroco(2) == 0) go to 960
            go to 940
         end if
-        LBUF = 0
-        if (.not. GOTFMT) then
-           GOTFMT = .true.
-           IROW = IROW - 1
+        ms%lbuf = 0
+        if (.not. ms%gotfmt) then
+           ms%gotfmt = .true.
+           ms%m_irow = ms%m_irow - 1
            go to 920
         end if
-        MACT(I+1) = MACT(I+1) + 1
-        if (MACT(I+1) <= MACT(I+2)) go to 999
-        MACT(I+1) = 1
-        if (NROW == 1) go to 999
-        endfile SUNIT
+        MACT(ms%m_i+1) = MACT(ms%m_i+1) + 1
+        if (MACT(ms%m_i+1) <= MACT(ms%m_i+2)) go to 999
+        MACT(ms%m_i+1) = 1
+        if (ms%nroco(1) == 1) go to 999
+        endfile ms%ivar(10)
         KK = 1
     994 KK = KK + 1
-        if (KK > NROW) go to 999
-        rewind(SUNIT)
-        IROW = -1
+        if (KK > ms%nroco(1)) go to 999
+        rewind(ms%ivar(10))
+        ms%m_irow = -1
         K = KK
-    995 LBUF = 5
-        IROW = IROW + 1
-        if (IROW /= 0) then
-           write(BUF(1:4), '(I4)') mod(IROW, 10000)
+    995 ms%lbuf = 5
+        ms%m_irow = ms%m_irow + 1
+        if (ms%m_irow /= 0) then
+           write(ms%buf(1:4), '(I4)') mod(ms%m_irow, 10000)
         else
-           BUF(1:4) = ' '
+           ms%buf(1:4) = ' '
         end if
         do 996 J = 2, K
-           if (J == K) LBUF = MDAT(KK)
-           read(SUNIT, END = 994) BUF(5:LBUF)
+           if (J == K) ms%lbuf = ms%ivar(26+KK)
+           read(ms%ivar(10), END = 994) ms%buf(5:ms%lbuf)
     996 continue
-        K = NROW
-        call MESSPR
+        K = ms%nroco(1)
+        call MESSPR(ms)
         go to 995
-    999 LENTRY = 1
+    999 ms%lentry = 1
         return
   !
   !                          Get started with vector or matrix output
-   1000 INC = 1
-        LOCBEG = NIDAT
-        if (M > MEGMAT) then
+   1000 ms%inc = 1
+        ms%locbeg = ms%ivar(24)
+        if (ms%m_m > MEGMAT) then
   ! Have a user set increment between entries of a vector.
-          M = MEIVEC + 2 * (M - MEIVCI)
-          I = I + 1
-          INC = MACT(I)
+          ms%m_m = MEIVEC + 2 * (ms%m_m - MEIVCI)
+          ms%m_i = ms%m_i + 1
+          ms%inc = MACT(ms%m_i)
         end if
-        XARG = M > MEJMAT
-        if (XARG) then
-           M = M - 4
-           LOCBEG = NFDAT
-           if (.not. XARGOK) go to 40
+        ms%xarg = ms%m_m > MEJMAT
+        if (ms%xarg) then
+           ms%m_m = ms%m_m - 4
+           ms%locbeg = ms%ivar(25)
+           if (.not. ms%xargok) go to 40
         end if
-        GOTFMT = M > MEIMAT
-        if (GOTFMT) M = M - 2
-        LOCBEG = LOCBEG + NSKIP
-        NSKIP = 0
-        MPT = LOCBEG
-        if (M == MEIMAT) go to 1300
+        ms%gotfmt = ms%m_m > MEIMAT
+        if (ms%gotfmt) ms%m_m = ms%m_m - 2
+        ms%locbeg = ms%locbeg + ms%m_nskip
+        ms%m_nskip = 0
+        ms%mpt = ms%locbeg
+        if (ms%m_m == MEIMAT) go to 1300
   !                           Take care of setup for vector output
-        KNT = 0
-        LASKNT = MACT(I+1)
-        if (LASKNT <= 0) then
-           LASKNT = -LASKNT
-           KNT = LOCBEG - 1
-           if (LASKNT <= KNT) go to 40
+        ms%m_knt = 0
+        ms%m_lasknt = MACT(ms%m_i+1)
+        if (ms%m_lasknt <= 0) then
+           ms%m_lasknt = -ms%m_lasknt
+           ms%m_knt = ms%locbeg - 1
+           if (ms%m_lasknt <= ms%m_knt) go to 40
         end if
-        IMAG = LASKNT
-        LASTI = LOCBEG + INC * (LASKNT - 1 - KNT)
-        NCOL = 0
+        ms%imag = ms%m_lasknt
+        ms%lasti = ms%locbeg + ms%inc * (ms%m_lasknt - 1 - ms%m_knt)
+        ms%nroco(2) = 0
   !                          Get format for label output.
-        call MESSFI
-        FMTR = FMTI
-        KDILAB = KDI+1
-        LINSTR = 2*KDILAB+2
-        if (XARG) then
-           if (.not. GOTFMT) go to 1150
-           IWF = IWG
-           FMTF = FMTG
+        call MESSFI(ms)
+        ms%fmtim(1) = ms%fmti
+        ms%m_kdilab = ms%kdi+1
+        ms%maxwid(1) = 2*ms%m_kdilab+2
+        if (ms%xarg) then
+           if (.not. ms%gotfmt) go to 1150
+           ms%iwf = ms%iwg
+           ms%fmtf = ms%fmtg
            go to 1160
         end if
-        call MESSFD(IDAT)
+        call MESSFD(ms, IDAT)
   !                                          After integer format
-        LENOUT = KDI
-        NIDAT = LASTI + 1
+        ms%lenout = ms%kdi
+        ms%ivar(24) = ms%lasti + 1
   !                                          Common code continues here
-   1080 NLINE = (LENLIN - LINSTR + 1) / LENOUT
-        if (LBUF == 0) go to 1090
-        K = max(LINSTR, LBUF+1)
-        if (((K-LINSTR)/LENOUT + (LENLIN-K+1)/LENOUT) < NLINE) K = K + &
-       &   LENOUT - mod(K-LINSTR, LENOUT)
-        KLINE = (LENLIN - K + 1) / LENOUT
-        if (KLINE < min(LASKNT-KNT, NLINE/2)) go to 1085
-        LINSTR = K - LENOUT * ((K - LINSTR) / LENOUT)
-        if (KLINE >= LASKNT-KNT)  then
-           KLINE = LASKNT - KNT
-           K = LBUF + 1
+   1080 ms%m_nline = (ms%lenlin - ms%maxwid(1) + 1) / ms%lenout
+        if (ms%lbuf == 0) go to 1090
+        K = max(ms%maxwid(1), ms%lbuf+1)
+        if (((K-ms%maxwid(1))/ms%lenout + (ms%lenlin-K+1)/ms%lenout) < ms%m_nline) K = K + &
+       &   ms%lenout - mod(K-ms%maxwid(1), ms%lenout)
+        ms%kline = (ms%lenlin - K + 1) / ms%lenout
+        if (ms%kline < min(ms%m_lasknt-ms%m_knt, ms%m_nline/2)) go to 1085
+        ms%maxwid(1) = K - ms%lenout * ((K - ms%maxwid(1)) / ms%lenout)
+        if (ms%kline >= ms%m_lasknt-ms%m_knt)  then
+           ms%kline = ms%m_lasknt - ms%m_knt
+           K = ms%lbuf + 1
         end if
-        KNT = KNT + KLINE
-        BUF(LBUF+1:K) = ' '
-        LBUF = K
+        ms%m_knt = ms%m_knt + ms%kline
+        ms%buf(ms%lbuf+1:K) = ' '
+        ms%lbuf = K
         go to 1110
-   1085 call MESSPR
+   1085 call MESSPR(ms)
    1090 continue
   !++ CODE for ~.C. is active
-        BUF = ' '
-        write (BUF(1:KDILAB), FMTR) KNT+1
-        BUF(KDILAB:KDILAB) = '-'
-        KLINE = min(NLINE, LASKNT - KNT)
-        KNT = KNT + KLINE
-        write (BUF(KDILAB+1:2*KDILAB), FMTR) KNT
-        BUF(2*KDILAB:LINSTR-1) = ':'
-        LBUF = LINSTR
-   1110 LSTRT = LBUF
-        LBUF = LBUF + LENOUT * KLINE - 1
-        if (XARG) return
+        ms%buf = ' '
+        write (ms%buf(1:ms%m_kdilab), ms%fmtim(1)) ms%m_knt+1
+        ms%buf(ms%m_kdilab:ms%m_kdilab) = '-'
+        ms%kline = min(ms%m_nline, ms%m_lasknt - ms%m_knt)
+        ms%m_knt = ms%m_knt + ms%kline
+        write (ms%buf(ms%m_kdilab+1:2*ms%m_kdilab), ms%fmtim(1)) ms%m_knt
+        ms%buf(2*ms%m_kdilab:ms%maxwid(1)-1) = ':'
+        ms%lbuf = ms%maxwid(1)
+   1110 ms%lstrt = ms%lbuf
+        ms%lbuf = ms%lbuf + ms%lenout * ms%kline - 1
+        if (ms%xarg) return
   !                                    Integer output
   !++ CODE for ~.C. is active
-        write (BUF(LSTRT:LBUF), FMTI) (IDAT(K), K = MPT,                  &
-       &    MPT+INC*(KLINE-1), INC)
-        MPT = MPT + KLINE * INC
+        write (ms%buf(ms%lstrt:ms%lbuf), ms%fmti) (IDAT(K), K = ms%mpt,                  &
+       &    ms%mpt+ms%inc*(ms%kline-1), ms%inc)
+        ms%mpt = ms%mpt + ms%kline * ms%inc
   !
   !                                     Entry here after vector output.
-   1130 if (MPT <= LASTI) go to 1085
+   1130 if (ms%mpt <= ms%lasti) go to 1085
         go to 40
   !                                          Get other format
-   1150 LENTRY = 5
+   1150 ms%lentry = 5
         return
   !                                          After other format
-   1160 LENOUT = IWF
-        LENTRY = 7
-        NFDAT = LASTI + 1
+   1160 ms%lenout = ms%iwf
+        ms%lentry = 7
+        ms%ivar(25) = ms%lasti + 1
         go to 1080
 
 
   !                         Sparse vector output.
-   1200 XARG = .true.
-        if (.not. XARGOK) go to 40
-        GOTFMT = .false.
-        MPT = 1
-        LOCBEG = 1
-        INC = 1
-        LASKNT = MACT(I+1)
-        LASTI = LASKNT
-        LENTRY = 10
+   1200 ms%xarg = .true.
+        if (.not. ms%xargok) go to 40
+        ms%gotfmt = .false.
+        ms%mpt = 1
+        ms%locbeg = 1
+        ms%inc = 1
+        ms%m_lasknt = MACT(ms%m_i+1)
+        ms%lasti = ms%m_lasknt
+        ms%lentry = 10
         return
 
   !                Entry after getting format for sparse data output.
-   1210 LENOUT = IWF
-        LENTRY = 11
-        NLINE = LENLIN / IWF
+   1210 ms%lenout = ms%iwf
+        ms%lentry = 11
+        ms%m_nline = ms%lenlin / ms%iwf
 
-   1220 call MESSPR
-        KLINE = min(LASKNT - MPT + 1, NLINE)
-        if (KLINE <= 0) go to 40
-        LBUF = LENOUT * KLINE
+   1220 call MESSPR(ms)
+        ms%kline = min(ms%m_lasknt - ms%mpt + 1, ms%m_nline)
+        if (ms%kline <= 0) go to 40
+        ms%lbuf = ms%lenout * ms%kline
         return
 
   !
   !                           Take care of setup for matrix output
    1300 continue
-        NDIM = MACT(I+1)
-        if (NDIM <= 0) then
-           if (NDIM == 0) go to 40
-           INC = -NDIM
-           NDIM = 1
+        ms%ndim = MACT(ms%m_i+1)
+        if (ms%ndim <= 0) then
+           if (ms%ndim == 0) go to 40
+           ms%inc = -ms%ndim
+           ms%ndim = 1
         end if
-        ICOL = 1
-        IROW1 = 1
-        NROW = MACT(I+2)
-        if (NROW <= 0) then
-           if (NROW == 0) go to 40
-           IROW1 = -NROW / 100000
-           NROW = -NROW - 99999 * IROW1 - 1
+        ms%m_icol = 1
+        ms%m_irow1 = 1
+        ms%nroco(1) = MACT(ms%m_i+2)
+        if (ms%nroco(1) <= 0) then
+           if (ms%nroco(1) == 0) go to 40
+           ms%m_irow1 = -ms%nroco(1) / 100000
+           ms%nroco(1) = -ms%nroco(1) - 99999 * ms%m_irow1 - 1
         end if
-        NCOL = MACT(I+3)
-        if (NCOL <= 0) then
-           if (NCOL == 0) go to 40
-           ICOL = -NCOL / 100000
-           NCOL = -NCOL - 99999 * IROW1 - 1
+        ms%nroco(2) = MACT(ms%m_i+3)
+        if (ms%nroco(2) <= 0) then
+           if (ms%nroco(2) == 0) go to 40
+           ms%m_icol = -ms%nroco(2) / 100000
+           ms%nroco(2) = -ms%nroco(2) - 99999 * ms%m_irow1 - 1
         end if
-        NTXTSV = NTEXT
-        ITXTSV = ITEXT
-        IRC = 1
+        ms%m_ntxtsv = ms%ivar(23)
+        ms%m_itxtsv = ms%itext
+        ms%irc = 1
   !                        Compute widths for row and column labels
-   1320 MAXWID(IRC) = 0
-        MTEXT(IRC) = MACT(I+IRC+3)
-        IMAG = NROCO(IRC)
-        KLINE = IMAG
-   1330 NTEXT = MTEXT(IRC)
-        if (NTEXT >= 0) then
-           if (NTEXT == 0) then
-              LTEXT = 5
+   1320 ms%maxwid(ms%irc) = 0
+        ms%m_mtext(ms%irc) = MACT(ms%m_i+ms%irc+3)
+        ms%imag = ms%nroco(ms%irc)
+        ms%kline = ms%imag
+   1330 ms%ivar(23) = ms%m_mtext(ms%irc)
+        if (ms%ivar(23) >= 0) then
+           if (ms%ivar(23) == 0) then
+              ms%ltext = 5
            else
   !                        Go get row/column widths
-              KT = 2
-              call MESSMH(TEXT)
-              if (KT < 0) then
-                 MTEXT(IRC) = 0
+              ms%kt = 2
+              call MESSMH(ms, TEXT)
+              if (ms%kt < 0) then
+                 ms%m_mtext(ms%irc) = 0
                  go to 1330
               end if
            end if
-           call MESSFI
-           MAXWID(IRC) = max(MAXWID(IRC), LTEXT + KDI+1)
-           FMTIM(IRC) = FMTI
+           call MESSFI(ms)
+           ms%maxwid(ms%irc) = max(ms%maxwid(ms%irc), ms%ltext + ms%kdi+1)
+           ms%fmtim(ms%irc) = ms%fmti
         end if
-        IRC = IRC + 1
-        if (IRC == 2) go to 1320
+        ms%irc = ms%irc + 1
+        if (ms%irc == 2) go to 1320
   !                 Widths for Row and column titles have been computed.
-        KSHIFT = 1
-        LASTI = LOCBEG + INC * (NROW - IROW1)
-        if (XARG) then
-           if (.not. GOTFMT) go to 1610
+        ms%kshift = 1
+        ms%lasti = ms%locbeg + ms%inc * (ms%nroco(1) - ms%m_irow1)
+        if (ms%xarg) then
+           if (.not. ms%gotfmt) go to 1610
   !++ CODE for ~.C. is active
-           IWF = IWG
-           FMTF = FMTG
+           ms%iwf = ms%iwg
+           ms%fmtf = ms%fmtg
            go to 1620
         end if
-        call MESSFD(IDAT)
+        call MESSFD(ms, IDAT)
   !
-        If (KDI >= KOLWID) then
-           LENOUT = KDI
+        If (ms%kdi >= ms%maxwid(2)) then
+           ms%lenout = ms%kdi
         else
-           KSHIFT = (KOLWID - KDI + 2) /2
-           LENOUT = KOLWID
+           ms%kshift = (ms%maxwid(2) - ms%kdi + 2) /2
+           ms%lenout = ms%maxwid(2)
   !++ CODE for ~.C. is active
-           KDI = KOLWID
-           FMTI(5:5) = char(ICHAR0 + KOLWID / 10)
-           FMTI(6:6) = char(ICHAR0 + mod(KOLWID, 10))
+           ms%kdi = ms%maxwid(2)
+           ms%fmti(5:5) = char(ms%ichar0 + ms%maxwid(2) / 10)
+           ms%fmti(6:6) = char(ms%ichar0 + mod(ms%maxwid(2), 10))
         end if
-        NIDAT = NIDAT + NDIM*NCOL
+        ms%ivar(24) = ms%ivar(24) + ms%ndim*ms%nroco(2)
   !                              Continue with commmon code
-   1390 NLINE = (LENLIN - LINSTR) / LENOUT
-        if (LBUF <= LINSTR) go to 1420
-   1400 call MESSPR
-   1420 IROW = IROW1
-        KLINE = min(NLINE, NCOL-ICOL+1)
+   1390 ms%m_nline = (ms%lenlin - ms%maxwid(1)) / ms%lenout
+        if (ms%lbuf <= ms%maxwid(1)) go to 1420
+   1400 call MESSPR(ms)
+   1420 ms%m_irow = ms%m_irow1
+        ms%kline = min(ms%m_nline, ms%nroco(2)-ms%m_icol+1)
   !                       Output column labels (if any)
-        if (MTEXTC < 0) go to 1480
-        NTEXT = MTEXTC
-        IMAG = ICOL
-        KT = 3
-        call MESSMH(TEXT)
-        if (KT < 0) go to 180
+        if (ms%m_mtext(2) < 0) go to 1480
+        ms%ivar(23) = ms%m_mtext(2)
+        ms%imag = ms%m_icol
+        ms%kt = 3
+        call MESSMH(ms, TEXT)
+        if (ms%kt < 0) go to 180
   !                       Return from output of column labels.
-        MTEXTC = NTEXT
-   1480 ICOL = ICOL + KLINE
-   1490 call MESSPR
+        ms%m_mtext(2) = ms%ivar(23)
+   1480 ms%m_icol = ms%m_icol + ms%kline
+   1490 call MESSPR(ms)
   !
   !                      Output row labels (if any)
-        if (MTEXTR < 0) go to 1520
-        if (MTEXTR == 0) then
-           BUF(LBUF+1:LBUF+4) = 'Row '
-           LBUF = LBUF + 4
+        if (ms%m_mtext(1) < 0) go to 1520
+        if (ms%m_mtext(1) == 0) then
+           ms%buf(ms%lbuf+1:ms%lbuf+4) = 'Row '
+           ms%lbuf = ms%lbuf + 4
            go to 1515
         end if
-        NTEXT = MTEXTR
-        ITEXT = (NTEXT-1) / LENTXT
-        NTEXT = NTEXT - ITEXT * LENTXT
-        ITEXT = ITEXT + 1
+        ms%ivar(23) = ms%m_mtext(1)
+        ms%itext = (ms%ivar(23)-1) / ms%lentxt
+        ms%ivar(23) = ms%ivar(23) - ms%itext * ms%lentxt
+        ms%itext = ms%itext + 1
 
   !                     Go get text for row label
-        NTEXTR = 0
+        ms%m_ntextr = 0
         go to 410
   !                     Return from getting text for row label
    1510 if (C /= '#') then
-           MTEXTR = NTEXT + LENTXT * (ITEXT-1)
-           BUF(LBUF+1:LINSTR) = ' '
+           ms%m_mtext(1) = ms%ivar(23) + ms%lentxt * (ms%itext-1)
+           ms%buf(ms%lbuf+1:ms%maxwid(1)) = ' '
            go to 1520
         end if
    1515 continue
-        write (BUF(LBUF+1:LINSTR), FMTR) IROW
-   1520 LSTRT = LINSTR + 1
-        LBUF = LINSTR + LENOUT*KLINE
-        LASTI = MPT + NDIM * KLINE - 1
-        if (XARG) return
+        write (ms%buf(ms%lbuf+1:ms%maxwid(1)), ms%fmtim(1)) ms%m_irow
+   1520 ms%lstrt = ms%maxwid(1) + 1
+        ms%lbuf = ms%maxwid(1) + ms%lenout*ms%kline
+        ms%lasti = ms%mpt + ms%ndim * ms%kline - 1
+        if (ms%xarg) return
   !                                    Integer output
-           write (BUF(LSTRT:LBUF), FMTI) (IDAT(K), K=MPT,LASTI,NDIM)
+           write (ms%buf(ms%lstrt:ms%lbuf), ms%fmti) (IDAT(K), K=ms%mpt,ms%lasti,ms%ndim)
   !
   !                                     Entry here after matrix output.
-   1530 MPT = MPT + INC
-        IROW = IROW + 1
+   1530 ms%mpt = ms%mpt + ms%inc
+        ms%m_irow = ms%m_irow + 1
   !
-        if (IROW <= NROW) go to 1490
-        if (ICOL > NCOL) then
-           NTEXT = NTXTSV
-           ITEXT = ITXTSV
+        if (ms%m_irow <= ms%nroco(1)) go to 1490
+        if (ms%m_icol > ms%nroco(2)) then
+           ms%ivar(23) = ms%m_ntxtsv
+           ms%itext = ms%m_itxtsv
            go to 40
         end if
-        MPT = NDIM*(ICOL-1) + 1
-        MTEXTR = MACT(I+4)
-        call MESSPR
-        LBUF = 1
-        BUF(1:1) = ' '
+        ms%mpt = ms%ndim*(ms%m_icol-1) + 1
+        ms%m_mtext(1) = MACT(ms%m_i+4)
+        call MESSPR(ms)
+        ms%lbuf = 1
+        ms%buf(1:1) = ' '
         go to 1400
   !                                Need to get format for matrix print.
-   1610 LENTRY = 6
+   1610 ms%lentry = 6
         return
   !                                Entry after got format for matrix print
-   1620 If (IWF >= KOLWID) then
-           LENOUT = IWF
+   1620 If (ms%iwf >= ms%maxwid(2)) then
+           ms%lenout = ms%iwf
         else
-           KSHIFT = (KOLWID - IWF + 2) /2
-           LENOUT = KOLWID
-           write (FMTF(7:8), '(I2)') KOLWID
+           ms%kshift = (ms%maxwid(2) - ms%iwf + 2) /2
+           ms%lenout = ms%maxwid(2)
+           write (ms%fmtf(7:8), '(I2)') ms%maxwid(2)
         end if
-        NFDAT = NFDAT + NDIM*NCOL
-        LENTRY = 8
+        ms%ivar(25) = ms%ivar(25) + ms%ndim*ms%nroco(2)
+        ms%lentry = 8
         go to 1390
       end subroutine mess
   !*************************************************************************
@@ -1898,8 +1901,9 @@
   !>
   ! Get the format for data to be printed in vectors and arrays.
 
-      subroutine MESSFD(IDAT)
+      subroutine MESSFD(ms, IDAT)
 
+        type(mess_state), intent(inout) :: ms  !! the state of the message processor
         integer :: J !! Temporary index.
         integer :: K !! Temporary index.
         integer :: IDAT(*) !! Input array to [[MESS]]
@@ -1911,50 +1915,31 @@
         integer, parameter :: MEVBAS = 10
         integer, parameter :: MEVLAS = 33
 
-        logical          XARG, GOTFMT, XARGOK
-        integer          ERRCNT, EUNIT, ICHAR0, IRC, IVAR(MEVBAS:MEVLAS), &
-       &   IMAG, INC, ITEXT, IWF, IWG, KDF, KDFDEF, KDI, KDIAG, KDJ,      &
-       &   KLINE, KSCRN, KSHIFT, KSPEC, KT, MAXERR, LASTI, LBUF, LENLIN,  &
-       &   LENOUT, LENTRY, LENTXT, LHEAD, LINERR, LINMSG, LOCBEG, LPRINT, &
-       &   LSTOP, LSTRT, LTEXT, MAXWID(2), MDAT(5), MPT, MUNIT, NCOL,     &
-       &   NDIM, NFDAT, NIDAT, NMDAT, NROW, NTEXT, OUNIT, SUNIT, TABSPA
   !
-        character BUF*(LENBUF), DOLS*72, FMTC*7, FMTF*20, FMTG*15,        &
-       &  FMTI*7, FMTIM(2)*7, FMTJ*7, FMTR*7, FMTT*15
-        common /CMESSI/ SUNIT, LHEAD, KDFDEF, LINMSG, LINERR, MUNIT,      &
-       &   EUNIT, KSCRN, KDIAG, MAXERR, LSTOP, LPRINT, KDF, NTEXT, NIDAT, &
-       &   NFDAT, NMDAT, MDAT, TABSPA, ERRCNT, ICHAR0, IMAG, INC, IRC,    &
-       &   ITEXT, IWF, IWG, KDI, KDJ, KLINE, KSHIFT, KSPEC, KT, LASTI,    &
-       &   LBUF, LENLIN, LENOUT, LENTRY, LENTXT, LOCBEG, LSTRT, LTEXT,    &
-       &   MAXWID, MPT, NROW, NCOL, NDIM, OUNIT, GOTFMT, XARG, XARGOK
-        common /CMESSC / BUF, DOLS, FMTF, FMTG, FMTI, FMTJ, FMTT, FMTIM
-        equivalence (IVAR(MEVBAS), SUNIT)
-        equivalence (FMTIM(1), FMTR), (FMTIM(2), FMTC)
   !
-        save /CMESSI/, /CMESSC/
   !
-        if (GOTFMT) then
-           KDI = KDJ
-           FMTI = FMTJ
+        if (ms%gotfmt) then
+           ms%kdi = ms%kdj
+           ms%fmti = ms%fmtj
            return
         end if
         K = 1
         IMAX = 1
         IMIN = 0
-     10 do 20 J = LOCBEG, LASTI, INC
+     10 do 20 J = ms%locbeg, ms%lasti, ms%inc
            IMAX = max(IMAX, IDAT(J))
            IMIN = MIN(IMIN, IDAT(J))
      20 continue
-        if (NCOL /= 0) then
+        if (ms%nroco(2) /= 0) then
            K = K + 1
-           LOCBEG = LOCBEG + NDIM
-           LASTI = LASTI + NDIM
-           if (K <= NCOL) go to 10
+           ms%locbeg = ms%locbeg + ms%ndim
+           ms%lasti = ms%lasti + ms%ndim
+           if (K <= ms%nroco(2)) go to 10
         end if
-        IMAG = IMAX
-        if ((IMAG/10) + IMIN < 0) IMAG = IMIN
-        KDI = -KDI
-        call MESSFI
+        ms%imag = IMAX
+        if ((ms%imag/10) + IMIN < 0) ms%imag = IMIN
+        ms%kdi = -ms%kdi
+        call MESSFI(ms)
         return
       end subroutine messfd
   !*************************************************************************
@@ -1968,8 +1953,9 @@
   ! I, K, KD are used in determining number of characters needed to
   !          represent IMAG.
 
-      subroutine MESSFI()
+      subroutine MESSFI(ms)
 
+        type(mess_state), intent(inout) :: ms  !! the state of the message processor
         integer I, K, KD
   !
   ! For comments on other variables, see the listing for MESS.
@@ -1977,50 +1963,31 @@
         integer, parameter :: MEVBAS = 10
         integer, parameter :: MEVLAS = 33
 
-        logical          XARG, GOTFMT, XARGOK
-        integer          ERRCNT, EUNIT, ICHAR0, IRC, IVAR(MEVBAS:MEVLAS), &
-       &   IMAG, INC, ITEXT, IWF, IWG, KDF, KDFDEF, KDI, KDIAG, KDJ,      &
-       &   KLINE, KSCRN, KSHIFT, KSPEC, KT, MAXERR, LASTI, LBUF, LENLIN,  &
-       &   LENOUT, LENTRY, LENTXT, LHEAD, LINERR, LINMSG, LOCBEG, LPRINT, &
-       &   LSTOP, LSTRT, LTEXT, MAXWID(2), MDAT(5), MPT, MUNIT, NCOL,     &
-       &   NDIM, NFDAT, NIDAT, NMDAT, NROW, NTEXT, OUNIT, SUNIT, TABSPA
   !
-        character BUF*(LENBUF), DOLS*72, FMTC*7, FMTF*20, FMTG*15,        &
-       &  FMTI*7, FMTIM(2)*7, FMTJ*7, FMTR*7, FMTT*15
-        common /CMESSI/ SUNIT, LHEAD, KDFDEF, LINMSG, LINERR, MUNIT,      &
-       &   EUNIT, KSCRN, KDIAG, MAXERR, LSTOP, LPRINT, KDF, NTEXT, NIDAT, &
-       &   NFDAT, NMDAT, MDAT, TABSPA, ERRCNT, ICHAR0, IMAG, INC, IRC,    &
-       &   ITEXT, IWF, IWG, KDI, KDJ, KLINE, KSHIFT, KSPEC, KT, LASTI,    &
-       &   LBUF, LENLIN, LENOUT, LENTRY, LENTXT, LOCBEG, LSTRT, LTEXT,    &
-       &   MAXWID, MPT, NROW, NCOL, NDIM, OUNIT, GOTFMT, XARG, XARGOK
-        common /CMESSC / BUF, DOLS, FMTF, FMTG, FMTI, FMTJ, FMTT, FMTIM
-        equivalence (IVAR(MEVBAS), SUNIT)
-        equivalence (FMTIM(1), FMTR), (FMTIM(2), FMTC)
   !
-        save /CMESSI/, /CMESSC/
   !
         KD = 1
-        if (KDI < 0) then
+        if (ms%kdi < 0) then
   !              KDI < 0 to flag need for extra space -- avoids overflows
-           KDI = -KDI
+           ms%kdi = -ms%kdi
            KD = 2
         end if
         K = 1
-        if (IMAG < 0) then
-           IMAG = -IMAG
+        if (ms%imag < 0) then
+           ms%imag = -ms%imag
            KD = KD + 1
         end if
-        I = IMAG / 10
+        I = ms%imag / 10
         if (I /= 0) then
      10    K = 10 * K
            KD = KD + 1
            if (I >= K) go to 10
         end if
-        if (KD /= KDI) then
-           KDI = KD
+        if (KD /= ms%kdi) then
+           ms%kdi = KD
   !++ CODE for ~.C. is active
-           FMTI(5:5) = char(ICHAR0 + KDI / 10)
-           FMTI(6:6) = char(ICHAR0 + mod(KDI, 10))
+           ms%fmti(5:5) = char(ms%ichar0 + ms%kdi / 10)
+           ms%fmti(6:6) = char(ms%ichar0 + mod(ms%kdi, 10))
         end if
         return
       end subroutine messfi
@@ -2054,8 +2021,9 @@
   !>
   ! Processing of multiple headings.
 
-      subroutine MESSMH(TEXT)
+      subroutine MESSMH(ms, TEXT)
 
+        type(mess_state), intent(inout) :: ms  !! the state of the message processor
         character*(*) :: TEXT(*) !! Original input character vector.
 
         integer :: J !! Used as a temporary index.
@@ -2063,7 +2031,6 @@
         integer :: KB !! Number of initial blanks
         integer :: KK !! Used as a temporary index.
         integer :: L !! Used as a temporary index.
-        integer :: LFLGDB !! 2 in usual case, 3 if see a "$ ".
         integer :: LSTRDB !! Value of LSTRT when see a "$ ".
         integer :: LTXTDB !! Value of LTEXT when see a "$ ".
         character :: C
@@ -2071,7 +2038,6 @@
         character, parameter :: SC = '$'
 
   ! For comments on other variables, see the listing for MESS.
-        integer   KOLWID, LINSTR
 
         integer, parameter :: LENBUF = 250
         integer, parameter :: MEVBAS = 10
@@ -2084,153 +2050,131 @@
   !            error results in no headings.)
   !     KT = 3 Output column headings.  (Set to -1 on fatal error.)
 
-        logical          XARG, GOTFMT, XARGOK
-        integer          ERRCNT, EUNIT, ICHAR0, IRC, IVAR(MEVBAS:MEVLAS), &
-       &   IMAG, INC, ITEXT, IWF, IWG, KDF, KDFDEF, KDI, KDIAG, KDJ,      &
-       &   KLINE, KSCRN, KSHIFT, KSPEC, KT, MAXERR, LASTI, LBUF, LENLIN,  &
-       &   LENOUT, LENTRY, LENTXT, LHEAD, LINERR, LINMSG, LOCBEG, LPRINT, &
-       &   LSTOP, LSTRT, LTEXT, MAXWID(2), MDAT(5), MPT, MUNIT, NCOL,     &
-       &   NDIM, NFDAT, NIDAT, NMDAT, NROW, NTEXT, OUNIT, SUNIT, TABSPA
   !
-        character BUF*(LENBUF), DOLS*72, FMTC*7, FMTF*20, FMTG*15,        &
-       &  FMTI*7, FMTIM(2)*7, FMTJ*7, FMTR*7, FMTT*15
-        common /CMESSI/ SUNIT, LHEAD, KDFDEF, LINMSG, LINERR, MUNIT,      &
-       &   EUNIT, KSCRN, KDIAG, MAXERR, LSTOP, LPRINT, KDF, NTEXT, NIDAT, &
-       &   NFDAT, NMDAT, MDAT, TABSPA, ERRCNT, ICHAR0, IMAG, INC, IRC,    &
-       &   ITEXT, IWF, IWG, KDI, KDJ, KLINE, KSHIFT, KSPEC, KT, LASTI,    &
-       &   LBUF, LENLIN, LENOUT, LENTRY, LENTXT, LOCBEG, LSTRT, LTEXT,    &
-       &   MAXWID, MPT, NROW, NCOL, NDIM, OUNIT, GOTFMT, XARG, XARGOK
-        common /CMESSC / BUF, DOLS, FMTF, FMTG, FMTI, FMTJ, FMTT, FMTIM
-        equivalence (IVAR(MEVBAS), SUNIT)
-        equivalence (FMTIM(1), FMTR), (FMTIM(2), FMTC)
   !
-        equivalence (MAXWID(1), LINSTR), (MAXWID(2), KOLWID)
 
-        save /CMESSI/, /CMESSC/
-        save LFLGDB
-        data LFLGDB / 2 /
   !
-        if (NTEXT /= 0) then
-           ITEXT = (NTEXT-1) / LENTXT
-           NTEXT = NTEXT - ITEXT * LENTXT
-           ITEXT = ITEXT + 1
+        if (ms%ivar(23) /= 0) then
+           ms%itext = (ms%ivar(23)-1) / ms%lentxt
+           ms%ivar(23) = ms%ivar(23) - ms%itext * ms%lentxt
+           ms%itext = ms%itext + 1
         end if
-        do 300 J = 1, max(1,KLINE)
-           if (NTEXT == 0) then
-              K = KOLWID
+        do 300 J = 1, max(1,ms%kline)
+           if (ms%ivar(23) == 0) then
+              K = ms%maxwid(2)
               go to 210
            end if
-           LFLGDB = 2
-           LTEXT = 0
+           ms%mh_lflgdb = 2
+           ms%ltext = 0
     110    continue
-           L = index(TEXT(ITEXT)(NTEXT:LENTXT), SC)
+           L = index(TEXT(ms%itext)(ms%ivar(23):ms%lentxt), SC)
            if (L == 0) then
-              LTEXT = LTEXT + LENTXT - NTEXT + 1
-              if (LTEXT < 80) then
-                 ITEXT = ITEXT + 1
-                 NTEXT = 1
+              ms%ltext = ms%ltext + ms%lentxt - ms%ivar(23) + 1
+              if (ms%ltext < 80) then
+                 ms%itext = ms%itext + 1
+                 ms%ivar(23) = 1
                  go to 110
               end if
-              LTEXT = 0
-              if (KT == 3) go to 310
+              ms%ltext = 0
+              if (ms%kt == 3) go to 310
               go to 160
            end if
-           NTEXT = NTEXT + L + 1
-           LTEXT = L + LTEXT - 1
-           if (NTEXT > LENTXT) then
-              ITEXT = ITEXT + 1
-              if (NTEXT == LENTXT + 1) then
-                 C = TEXT(ITEXT-1)(LENTXT:LENTXT)
-                 NTEXT = 1
+           ms%ivar(23) = ms%ivar(23) + L + 1
+           ms%ltext = L + ms%ltext - 1
+           if (ms%ivar(23) > ms%lentxt) then
+              ms%itext = ms%itext + 1
+              if (ms%ivar(23) == ms%lentxt + 1) then
+                 C = TEXT(ms%itext-1)(ms%lentxt:ms%lentxt)
+                 ms%ivar(23) = 1
               else
-                 C = TEXT(ITEXT)(1:1)
-                 NTEXT = 2
+                 C = TEXT(ms%itext)(1:1)
+                 ms%ivar(23) = 2
               end if
            else
-              C = TEXT(ITEXT)(NTEXT-1:NTEXT-1)
+              C = TEXT(ms%itext)(ms%ivar(23)-1:ms%ivar(23)-1)
            end if
-           if (C == 'H') go to (180, 190, 200), KT
-           if (C == 'E') go to (180, 310, 200), KT
-           if (C == '#') go to (140, 310, 200), KT
+           if (C == 'H') go to (180, 190, 200), ms%kt
+           if (C == 'E') go to (180, 310, 200), ms%kt
+           if (C == '#') go to (140, 310, 200), ms%kt
            if (C == ' ') then
   !  Special code to set for removing the "$" preceding a blank.
-              LSTRDB = LSTRT
-              LFLGDB = 3
-              LTXTDB = LTEXT
-              LTEXT = LTEXT + 1
+              LSTRDB = ms%lstrt
+              ms%mh_lflgdb = 3
+              LTXTDB = ms%ltext
+              ms%ltext = ms%ltext + 1
               go to 110
            end if
-           if (KT /= 1) go to 160
-    140    LTEXT = LTEXT + 2
+           if (ms%kt /= 1) go to 160
+    140    ms%ltext = ms%ltext + 2
            go to 110
-    160    KT = -KT
+    160    ms%kt = -ms%kt
            go to 310
   !
-    180    KOLWID = KOLWID + LENOUT
-           if (LTEXT == 0) go to 300
-           KB = KOLWID-LTEXT
+    180    ms%maxwid(2) = ms%maxwid(2) + ms%lenout
+           if (ms%ltext == 0) go to 300
+           KB = ms%maxwid(2)-ms%ltext
            if (KB < 0) stop                                            &
        &   'Stopped in MESS -- Column width too small in a heading.'
-           if (XARG)  KB = 1 + KB/2
-           LSTRT = LBUF + KB + 1
-           LBUF = LBUF + KOLWID
-           if (LBUF <= LENLIN) MDAT(NROW) = LBUF
-           KOLWID = 0
+           if (ms%xarg)  KB = 1 + KB/2
+           ms%lstrt = ms%lbuf + KB + 1
+           ms%lbuf = ms%lbuf + ms%maxwid(2)
+           if (ms%lbuf <= ms%lenlin) ms%ivar(26+ms%nroco(1)) = ms%lbuf
+           ms%maxwid(2) = 0
            go to 220
   !
   !                                  Set up column widths
-    190    MAXWID(IRC) = max(MAXWID(IRC), LTEXT)
+    190    ms%maxwid(ms%irc) = max(ms%maxwid(ms%irc), ms%ltext)
            go to 300
   !
   !                                  Output matrix column
-    200    K = KOLWID
-           if (C /= '#') K = LTEXT
-    210    KB = LENOUT - KOLWID
+    200    K = ms%maxwid(2)
+           if (C /= '#') K = ms%ltext
+    210    KB = ms%lenout - ms%maxwid(2)
            if (J == 1) then
   !                        Special setup for the first column.
-              if (XARG) KB = (KB + 1) / 2
-              KB = KB + KSHIFT + LINSTR - LBUF
+              if (ms%xarg) KB = (KB + 1) / 2
+              KB = KB + ms%kshift + ms%maxwid(1) - ms%lbuf
            end if
-           KB = KB + KOLWID - K
-           LSTRT = LBUF + KB + 1
-           LBUF = LSTRT + K - 1
+           KB = KB + ms%maxwid(2) - K
+           ms%lstrt = ms%lbuf + KB + 1
+           ms%lbuf = ms%lstrt + K - 1
   !                                  Set initial blanks
     220    continue
-           if (KB > 0) BUF(LSTRT-KB:LSTRT-1) = ' '
+           if (KB > 0) ms%buf(ms%lstrt-KB:ms%lstrt-1) = ' '
   !                                  Move characters
-           if (NTEXT == 0) then
-              BUF(LSTRT:LSTRT+3) = 'Col '
+           if (ms%ivar(23) == 0) then
+              ms%buf(ms%lstrt:ms%lstrt+3) = 'Col '
               C = '#'
-              LSTRT = LSTRT+4
+              ms%lstrt = ms%lstrt+4
            else
-              K = NTEXT - LTEXT - LFLGDB
+              K = ms%ivar(23) - ms%ltext - ms%mh_lflgdb
               if (K <= 0) then
-                 KK = max(0, 3-NTEXT)
-                 BUF(LSTRT:LSTRT-K-KK)=TEXT(ITEXT-1)(LENTXT+K:LENTXT-KK)
-                 LSTRT = LSTRT-K-KK+1
+                 KK = max(0, 3-ms%ivar(23))
+                 ms%buf(ms%lstrt:ms%lstrt-K-KK)=TEXT(ms%itext-1)(ms%lentxt+K:ms%lentxt-KK)
+                 ms%lstrt = ms%lstrt-K-KK+1
                  K = 1
               end if
-              if (NTEXT > 3) then
-                 BUF(LSTRT:LSTRT+NTEXT-K-3) = TEXT(ITEXT)(K:NTEXT-3)
-                 LSTRT = LSTRT + NTEXT - K - 2
+              if (ms%ivar(23) > 3) then
+                 ms%buf(ms%lstrt:ms%lstrt+ms%ivar(23)-K-3) = TEXT(ms%itext)(K:ms%ivar(23)-3)
+                 ms%lstrt = ms%lstrt + ms%ivar(23) - K - 2
               end if
            end if
-           if (LFLGDB == 3) then
+           if (ms%mh_lflgdb == 3) then
   !  Special code to remove the "$" preceding a blank.  Only works for 1.
-              do 250 L = LSTRDB + LTXTDB + max(0, KB), LSTRT
-                 BUF(L:L) = BUF(L+1:L+1)
+              do 250 L = LSTRDB + LTXTDB + max(0, KB), ms%lstrt
+                 ms%buf(L:L) = ms%buf(L+1:L+1)
     250       continue
-              LFLGDB = 2
-              LSTRT = LSTRT - 1
+              ms%mh_lflgdb = 2
+              ms%lstrt = ms%lstrt - 1
            end if
            if (C == '#') then
   !                                  Output column index
-              write (BUF(LSTRT:LBUF), FMTC) IMAG + J - 1
-              if (NTEXT /= 0) NTEXT = K
+              write (ms%buf(ms%lstrt:ms%lbuf), ms%fmtim(2)) ms%imag + J - 1
+              if (ms%ivar(23) /= 0) ms%ivar(23) = K
               go to 300
            end if
   !                                  Set trailing blanks
-           if (LSTRT <= LBUF) BUF(LSTRT:LBUF) = ' '
+           if (ms%lstrt <= ms%lbuf) ms%buf(ms%lstrt:ms%lbuf) = ' '
     300 continue
     310 return
       end subroutine messmh
@@ -2240,71 +2184,55 @@
   !>
   ! Prints the buffer for [[MESS]]
 
-      subroutine MESSPR()
+      subroutine MESSPR(ms)
 
-        integer   :: NSCRN !! Number of lines currently on CRT from messages.
+        type(mess_state), intent(inout) :: ms  !! the state of the message processor
         integer   :: K
         character :: SCRNAM*12
-        save      NSCRN
   !
   ! For comments on other variables, see the listing for MESS.
         integer, parameter :: LENBUF = 250
         integer, parameter :: MEVBAS = 10
         integer, parameter :: MEVLAS = 33
 
-        logical          XARG, GOTFMT, XARGOK
-        integer          ERRCNT, EUNIT, ICHAR0, IRC, IVAR(MEVBAS:MEVLAS), &
-       &   IMAG, INC, ITEXT, IWF, IWG, KDF, KDFDEF, KDI, KDIAG, KDJ,      &
-       &   KLINE, KSCRN, KSHIFT, KSPEC, KT, MAXERR, LASTI, LBUF, LENLIN,  &
-       &   LENOUT, LENTRY, LENTXT, LHEAD, LINERR, LINMSG, LOCBEG, LPRINT, &
-       &   LSTOP, LSTRT, LTEXT, MAXWID(2), MDAT(5), MPT, MUNIT, NCOL,     &
-       &   NDIM, NFDAT, NIDAT, NMDAT, NROW, NTEXT, OUNIT, SUNIT, TABSPA
   !
-        character BUF*(LENBUF), DOLS*72, FMTC*7, FMTF*20, FMTG*15,        &
-       &  FMTI*7, FMTIM(2)*7, FMTJ*7, FMTR*7, FMTT*15
-        common /CMESSI/ SUNIT, LHEAD, KDFDEF, LINMSG, LINERR, MUNIT,      &
-       &   EUNIT, KSCRN, KDIAG, MAXERR, LSTOP, LPRINT, KDF, NTEXT, NIDAT, &
-       &   NFDAT, NMDAT, MDAT, TABSPA, ERRCNT, ICHAR0, IMAG, INC, IRC,    &
-       &   ITEXT, IWF, IWG, KDI, KDJ, KLINE, KSHIFT, KSPEC, KT, LASTI,    &
-       &   LBUF, LENLIN, LENOUT, LENTRY, LENTXT, LOCBEG, LSTRT, LTEXT,    &
-       &   MAXWID, MPT, NROW, NCOL, NDIM, OUNIT, GOTFMT, XARG, XARGOK
-        common /CMESSC / BUF, DOLS, FMTF, FMTG, FMTI, FMTJ, FMTT, FMTIM
-        equivalence (IVAR(MEVBAS), SUNIT)
-        equivalence (FMTIM(1), FMTR), (FMTIM(2), FMTC)
   !
-        save /CMESSI/, /CMESSC/
-        data NSCRN / 0 /
   !
-        if (LBUF /= 0) then
-     10   if (BUF(LBUF:LBUF) == ' ') then
-            if (LBUF > 1) then
-              LBUF = LBUF - 1
+        if (ms%lbuf /= 0) then
+     10   if (ms%buf(ms%lbuf:ms%lbuf) == ' ') then
+            if (ms%lbuf > 1) then
+              ms%lbuf = ms%lbuf - 1
               go to 10
             end if
           end if
-          if (OUNIT <= 0) then
-            if (KSCRN > 0) then
-              if (NSCRN >= KSCRN) then
+          if (ms%capturing) ms%last_text = ms%last_text // ms%buf(1:ms%lbuf) // new_line('a')
+          if (.not. ms%print) then
+            ms%lbuf = 0
+            return
+          end if
+          if (ms%ounit <= 0) then
+            if (ms%ivar(17) > 0) then
+              if (ms%pr_nscrn >= ms%ivar(17)) then
                 print '('' Type "Enter" to continue'')'
                 read (*, *)
-                NSCRN = 0
+                ms%pr_nscrn = 0
               end if
-              NSCRN = NSCRN + 1
+              ms%pr_nscrn = ms%pr_nscrn + 1
             end if
-            print '(1X, A)', BUF(1:LBUF)
-            if (OUNIT == 0) go to 20
+            print '(1X, A)', ms%buf(1:ms%lbuf)
+            if (ms%ounit == 0) go to 20
           end if
   !++ CODE for ~.C. is active
-          K = abs(OUNIT)
-          write (K, '(A)', ERR=30) BUF(1:LBUF)
-     20   LBUF = 0
+          K = abs(ms%ounit)
+          write (K, '(A)', ERR=30) ms%buf(1:ms%lbuf)
+     20   ms%lbuf = 0
         end if
         return
   !++ CODE for ~.C. is active
   !              See if opening fixes the error
      30 write(SCRNAM, '(A, I2.2, A)') 'MESSF_', K, '.tmp'
         open (UNIT=K, STATUS='UNKNOWN', FILE=SCRNAM)
-        write (K, '(A)') BUF(1:LBUF)
+        write (K, '(A)') ms%buf(1:ms%lbuf)
         return
   !++ END
       end subroutine messpr
@@ -2318,8 +2246,9 @@
   !  This routine intended for use by library subroutines getting text in
   !  the form of a Fortran character string.
 
-      subroutine MESSFT(MACT, FTEXT)
+      subroutine MESSFT(ms, MACT, FTEXT)
 
+        type(mess_state), intent(inout) :: ms  !! the state of the message processor
         integer MACT(*)
         character FTEXT*(*)
   !
@@ -2334,25 +2263,7 @@
         integer, parameter :: MEVBAS = 10
         integer, parameter :: MEVLAS = 33
 
-        logical          XARG, GOTFMT, XARGOK
-        integer          ERRCNT, EUNIT, ICHAR0, IRC, IVAR(MEVBAS:MEVLAS), &
-       &   IMAG, INC, ITEXT, IWF, IWG, KDF, KDFDEF, KDI, KDIAG, KDJ,      &
-       &   KLINE, KSCRN, KSHIFT, KSPEC, KT, MAXERR, LASTI, LBUF, LENLIN,  &
-       &   LENOUT, LENTRY, LENTXT, LHEAD, LINERR, LINMSG, LOCBEG, LPRINT, &
-       &   LSTOP, LSTRT, LTEXT, MAXWID(2), MDAT(5), MPT, MUNIT, NCOL,     &
-       &   NDIM, NFDAT, NIDAT, NMDAT, NROW, NTEXT, OUNIT, SUNIT, TABSPA
   !
-        character BUF*(LENBUF), DOLS*72, FMTC*7, FMTF*20, FMTG*15,        &
-       &  FMTI*7, FMTIM(2)*7, FMTJ*7, FMTR*7, FMTT*15
-        common /CMESSI/ SUNIT, LHEAD, KDFDEF, LINMSG, LINERR, MUNIT,      &
-       &   EUNIT, KSCRN, KDIAG, MAXERR, LSTOP, LPRINT, KDF, NTEXT, NIDAT, &
-       &   NFDAT, NMDAT, MDAT, TABSPA, ERRCNT, ICHAR0, IMAG, INC, IRC,    &
-       &   ITEXT, IWF, IWG, KDI, KDJ, KLINE, KSHIFT, KSPEC, KT, LASTI,    &
-       &   LBUF, LENLIN, LENOUT, LENTRY, LENTXT, LOCBEG, LSTRT, LTEXT,    &
-       &   MAXWID, MPT, NROW, NCOL, NDIM, OUNIT, GOTFMT, XARG, XARGOK
-        common /CMESSC / BUF, DOLS, FMTF, FMTG, FMTI, FMTJ, FMTT, FMTIM
-        equivalence (IVAR(MEVBAS), SUNIT)
-        equivalence (FMTIM(1), FMTR), (FMTIM(2), FMTC)
 
         do J = 1, 100, 2
            K = abs(MACT(J))
@@ -2360,25 +2271,25 @@
         end do
         K = MACT(J)
         MACT(J) = MECONT
-        call MESS(MACT, TEXT, IDAT)
+        call MESS(ms, MACT, TEXT, IDAT)
         MACT(J) = K
         K = len(FTEXT)
-        NTEXT = 1
+        ms%ivar(23) = 1
         if (K /= 0) then
            if (FTEXT(1:1) == '0') then
-              NTEXT = 2
+              ms%ivar(23) = 2
               K = K - 1
-              if (LBUF == 0) then
-                 BUF(1:1) = ' '
-                 LBUF = 1
+              if (ms%lbuf == 0) then
+                 ms%buf(1:1) = ' '
+                 ms%lbuf = 1
               end if
            end if
-           call MESSPR
-           LBUF = K
-           BUF(1:K) = FTEXT(NTEXT:NTEXT+K-1)
+           call MESSPR(ms)
+           ms%lbuf = K
+           ms%buf(1:K) = FTEXT(ms%ivar(23):ms%ivar(23)+K-1)
         end if
-        ICHAR0 = ICHAR('0')
-        if (MACT(J) /= MECONT) call mess(MACT(J), TEXT, IDAT)
+        ms%ichar0 = ICHAR('0')
+        if (MACT(J) /= MECONT) call mess(ms, MACT(J), TEXT, IDAT)
 
       end subroutine messft
 !*************************************************************************

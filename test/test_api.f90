@@ -120,6 +120,7 @@
     call test_extended_type()
     call test_equation_groups()
     call test_errors()
+    call test_engine_errors()
 
     if (n_failed > 0) then
         write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'
@@ -193,7 +194,7 @@ contains
             tlast = s%t()
             err = max(err, maxval(abs(s%y() - [cos(s%t()), -sin(s%t()), sin(s%t()), cos(s%t())])))
             if (event == DIVA_OUTPUT .and. n_output == 2) then
-                tq = s%t() - 0.3_wp * s%h()
+                tq = s%t() - 0.01_wp
                 call s%interpolate(tq, yq)
                 call check(maxval(abs(yq - [cos(tq), -sin(tq), sin(tq), cos(tq)])) < 1.0e-8_wp, &
                            'interpolate() within the last step')
@@ -378,6 +379,27 @@ contains
         call check(maxval(abs(y - [cos(6.0_wp), -sin(6.0_wp), sin(6.0_wp), cos(6.0_wp)])) < 1.0e-8_wp, &
                    'solution accurate')
     end subroutine test_equation_groups
+
+    subroutine test_engine_errors()
+        !! errors found by the engine: returned with the message, not printed,
+        !! and the program is not stopped
+        type(diva_solver) :: s
+        integer :: event
+        write (*, '(A)') 'errors from the engine are returned, not printed:'
+        call s%initialize(neq=2, order=2, derivs=two_body)
+        call s%set_tolerance(1.0e-13_wp)
+        call s%set_step(hmin=0.5_wp)
+        call s%set_messages(print=.false.)
+        call s%start(0.0_wp, [1.0_wp, 0.0_wp, 0.0_wp, 1.0_wp], tf=10.0_wp)
+        do
+            call s%advance(event)
+            if (event == DIVA_FINISHED .or. event == DIVA_ERROR) exit
+        end do
+        call check(event == DIVA_ERROR, 'step size < HMIN reported as DIVA_ERROR')
+        call check(index(s%message(), 'HMIN') > 0, 'message() has the text of the error')
+        call s%advance(event)
+        call check(event == DIVA_ERROR, 'advance after a fatal error is rejected')
+    end subroutine test_engine_errors
 
     subroutine test_errors()
         type(diva_solver) :: s

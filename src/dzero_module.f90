@@ -14,7 +14,7 @@
 
     module dzero_module
 
-    use messages_module, only: dmess
+    use messages_module, only: dmess, mess_state
     use diva_constants, only: wp
 
     implicit none
@@ -42,6 +42,7 @@
         real(wp) :: xo = 0.0_wp
         real(wp) :: xx = 0.0_wp
         real(wp) :: xxmxol = 0.0_wp
+        type(mess_state), public :: ms  !! state of the message processor
     end type dzero_state
 
     public :: dzero
@@ -335,11 +336,11 @@
         fdat(3) = me%div
         idat(1) = me%ktyp
         idat(2) = me%ks
-        call dmess(mact1, mtxtab, idat, fdat)
+        call dmess(me%ms, mact1, mtxtab, idat, fdat)
         if (mode == 0) then
             fdat(1) = x2
             fdat(2) = f2
-            call dmess(mact1, mtxtac, idat, fdat)
+            call dmess(me%ms, mact1, mtxtac, idat, fdat)
         end if
     end if
     if (mode /= 0) then
@@ -715,7 +716,7 @@
 
         subroutine issue_message()
             me%mact(4) = mloc(me%mact(3)-2)
-            call dmess(me%mact, mtxtaa, idat, fdat)
+            call dmess(me%ms, me%mact, mtxtaa, idat, fdat)
             me%lmode = mode
         end subroutine issue_message
 

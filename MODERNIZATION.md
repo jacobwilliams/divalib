@@ -124,8 +124,8 @@ and each has a regression test in
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
 | 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
 | 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: every routine; no GO TO is left. | done |
-| 9 | New object-oriented user API: `divalib` / `diva_solver` (Phase 3 below). | in progress: steps 1, 2 done |
-| 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
+| 9 | New object-oriented user API: `divalib` / `diva_solver` (Phase 3 below). | done |
+| 10 | Thread-safe error reporting (Phase 4 below). | done |
 
 ## Plan
 
@@ -515,7 +515,45 @@ it: with gfortran 15, private procedures of `fvode_core` that its
 submodules call are not linkable.
 
 
-### Phase 4 -- error reporting (step 10)
+### Phase 4 -- error reporting (step 10) -- done
+
+- **Message state:** the message processor (`MESS`/`DMESS`, about 2,400
+  lines) keeps its formatting. Its state moved into a `mess_state` type,
+  as Phase 1 did for the integrator, by a script:
+  - the common blocks `CMESSI`/`CMESSC` are gone;
+  - the `IVAR` settings (`SUNIT`...`ERRCNT`, set and read by index) are
+    `ivar(10:33)`;
+  - `NROCO` holds `NROW`/`NCOL`, and the `MAXWID`/`LINSTR`/`KOLWID`,
+    `FMTIM` and `MTEXT` equivalences are resolved;
+  - SAVEd locals and modified DATA (`FIRST`, `INERR`, `ERMSG`, ...) are
+    components.
+- **One processor per solver:** each `diva_class` holds one `mess_state`,
+  and each `dzero_state` holds another. All the message routines take it
+  as their first argument, and OPTCHK got it as an argument.
+- **New options in `mess_state`, with the MATH77 behaviour as default so
+  the compat comparison stays exact:**
+  - `print`: whether messages are printed;
+  - `stop_on_fatal`: whether the program stops after a fatal error;
+  - the text of the last error message is captured in `last_text`;
+  - `fatal` records that a fatal error occurred.
+- **New `diva_class` methods:** `set_message_options(print,
+  stop_on_fatal)`, `last_message()`, `fatal_error()`, and
+  `message_settings(mact)` for MESS settings such as the number of digits
+  (used by the `drdivx` driver).
+- **`diva_solver`** never stops the program:
+  - engine errors give `DIVA_ERROR`, and warnings give `DIVA_WARNING`,
+    with the text in `s%message()`;
+  - `s%set_messages(print)` sets whether they are also printed;
+  - `test_api` checks an engine error that is not printed.
+- **Thread safety:**
+  - the audit for COMMON, SAVE and modified DATA is clean for the whole
+    library;
+  - `test/test_threads.f90` runs 40 integrations (two problems, events,
+    some with errors) in parallel with OpenMP and requires bit-identical
+    results to serial runs; `pixi run test-threads` runs it, and so does CI;
+  - it passed 10 runs out of 10 with 10 threads.
+
+The original plan for this phase:
 
 - `MESS`/`DMESS` hold global state and print directly.
 - Replace them with per-solver status and message information, plus an

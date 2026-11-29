@@ -29,6 +29,9 @@ jobs:
     - name: Compatibility tests (against the original MATH77 code)
       run: pixi run compat
 
+    - name: Thread safety test (OpenMP)
+      run: pixi run test-threads
+
     - name: Create coverage report
       run: |
         mkdir -p ${{ env.COV_DIR }}
