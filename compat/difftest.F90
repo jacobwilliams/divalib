@@ -1,6 +1,6 @@
 ! Differential test driver for DIVA.
 ! Built twice: against the original MATH77 F77 objects (default) and against
-! the refactored diva_module (-DNEWLIB). Each scenario is selected by a
+! the refactored diva_core (-DNEWLIB). Each scenario is selected by a
 ! command-line integer; output is printed at full precision so the two
 ! builds can be diffed.
 !
@@ -21,7 +21,7 @@
 
 module prob
 #ifdef NEWLIB
-    use diva_module
+    use diva_core
 #endif
     implicit none
     integer, parameter :: wp = kind(1.0d0)
@@ -59,6 +59,7 @@ contains
             ! extrapolating G-stop: t = 2.5
             do
                 g7(1) = t(1) - t7
+                if (iprob == 4) g7(1) = y(1) - 0.8_wp
                 if (ngx > 1) g7(2) = y(1) + 0.3_wp
                 MECALL(divag)(t, y, f, kord, iflag, nstop, g7, gt7)
                 if (iflag /= 4) exit
@@ -492,6 +493,18 @@ program difftest
         kord(45:46) = [2, 4]
         kord(50:51) = [-2, 4]; f(300:301) = [1.0e-9_wp, 1.0_wp]
         iopt(1:6) = [16, 50, 300, 18, 45, 0]
+    case (79) ! extrapolating G-stop on a discontinuity, then restart
+        iprob = 4; neq = 2; neqp = 2; nyout = 2; ngx = 1
+        y(1:2) = [0.0_wp, 1.0_wp]
+        tspecs(4) = 3.0_wp
+        restart_at_gstop = .true.
+        iopt(1:7) = [16, 50, 300, 7, 1, 1, 0]; kord(50) = 2; f(300) = 1.0e-9_wp
+    case (80) ! as 79, with no output interval (TSPECS(3) large)
+        iprob = 4; neq = 2; neqp = 2; nyout = 2; ngx = 1
+        y(1:2) = [0.0_wp, 1.0_wp]
+        tspecs(3:4) = [1.0e30_wp, 3.0_wp]
+        restart_at_gstop = .true.
+        iopt(1:7) = [16, 50, 300, 7, 1, 1, 0]; kord(50) = 2; f(300) = 1.0e-9_wp
     case default
         stop 'bad scenario'
     end select

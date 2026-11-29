@@ -183,7 +183,7 @@
 
     use iso_fortran_env, only: wp => real64
     use benchmark_problems
-    use diva_module, only: diva_class
+    use divalib, only: diva_solver
     use ddeabm_module, only: ddeabm_class
     use fvode, only: CV_ADAMS, CV_NORMAL, li
     use fvode_core, only: cvode_solver
@@ -198,8 +198,6 @@
     integer, parameter, public :: SOLVER_DDEABM = 3
     integer, parameter, public :: SOLVER_FVODE = 4
     integer, parameter, public :: NUM_SOLVERS = 4
-
-    real(wp), allocatable :: yfinal(:)  !! DIVA solution at the final time
 
     public :: solver_name, run_solver
 
@@ -236,71 +234,52 @@
     end subroutine run_solver
 
     subroutine run_diva(ip, tol, order, y, ok)
+        !! DIVA, through the object oriented interface (divalib)
         integer, intent(in) :: ip, order
         real(wp), intent(in) :: tol
         real(wp), intent(out) :: y(:)
         logical, intent(out) :: ok
-        type(diva_class) :: s
-        real(wp) :: tspecs(4), ydiva(16), f(300)
-        integer :: kord(60), iopt(8), neq, n, ncall
+        type(diva_solver) :: s
+        real(wp), allocatable :: yd(:)
+        integer :: n, istat
         n = problem_neq(ip) / 2
         y = problem_y0(ip)
-        ydiva = 0.0_wp; f = 0.0_wp; kord = 0; iopt = 0
         if (order == 2) then
             ! DIVA's layout for second order equations: [x1, x1', x2, x2', ...]
-            neq = n
-            ydiva(1:2*n:2) = y(1:n)
-            ydiva(2:2*n:2) = y(n+1:)
-            iopt(1:6) = [16, 50, 100, 17, 2, 0]
+            allocate (yd(2*n))
+            yd(1:2*n:2) = y(1:n)
+            yd(2:2*n:2) = y(n+1:)
+            call s%initialize(neq=n, order=2, derivs=diva_derivs2)
         else
-            neq = problem_neq(ip)
-            ydiva(1:neq) = y
-            iopt(1:4) = [16, 50, 100, 0]
+            yd = y
+            call s%initialize(neq=size(y), derivs=diva_derivs1)
         end if
-        kord(50) = neq        ! one tolerance group: all equations
-        f(100) = tol          ! absolute error tolerance
-        tspecs = [0.0_wp, 1.0e-3_wp, problem_tf(ip), problem_tf(ip)]  ! t, initial h (not critical), dt out, tf
-        allocate (yfinal(size(y)))
-        kord(1) = 0
-        ncall = 0
-        do
-            ncall = ncall + 1
-            call s%diva(tspecs, ydiva, f, kord, neq, derivs, output, 4, size(ydiva), &
-                        size(f), size(kord), iopt)
-            ! kord(1) = 1: done.  kord(1) > 1: a diagnostic was printed (e.g. the
-            ! tolerance is too small and was increased); calling again continues.
-            if (kord(1) == 1 .or. ncall > 20) exit
-        end do
-        ok = kord(1) == 1
-        y = yfinal
-        deallocate (yfinal)
-    contains
-        subroutine derivs(me, t, yy, ff, kk)
-            class(diva_class), intent(inout) :: me
-            real(wp) :: t(*), yy(*), ff(*)
-            integer :: kk(*)
-            real(wp) :: ydot(4)
-            if (order == 2) then
-                call rhs2(t(1), yy(1:2*n:2), yy(2:2*n:2), ff(1:n))
-            else
-                call rhs(t(1), yy(1:neq), ydot(1:neq))
-                ff(1:neq) = ydot(1:neq)
-            end if
-        end subroutine derivs
-        subroutine output(me, ts, yy, ff, kk)
-            class(diva_class), intent(inout) :: me
-            real(wp) :: ts(*), yy(*), ff(*)
-            integer :: kk(*)
-            if (kk(1) == 3) then  ! the final point
-                if (order == 2) then
-                    yfinal(1:n) = yy(1:2*n:2)
-                    yfinal(n+1:) = yy(2:2*n:2)
-                else
-                    yfinal = yy(1:neq)
-                end if
-            end if
-        end subroutine output
+        call s%set_tolerance(tol)
+        call s%set_step(h0=1.0e-3_wp)
+        call s%start(0.0_wp, yd, tf=problem_tf(ip))
+        call s%integrate(problem_tf(ip), yd, istat)
+        ok = istat == 0
+        if (order == 2) then
+            y(1:n) = yd(1:2*n:2)
+            y(n+1:) = yd(2:2*n:2)
+        else
+            y = yd
+        end if
     end subroutine run_diva
+
+    subroutine diva_derivs1(me, t, y, f)
+        class(diva_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:)
+        real(wp), intent(out) :: f(:)
+        call rhs(t, y, f)
+    end subroutine diva_derivs1
+
+    subroutine diva_derivs2(me, t, y, f)
+        class(diva_solver), intent(inout) :: me
+        real(wp), intent(in) :: t, y(:)
+        real(wp), intent(out) :: f(:)
+        call rhs2(t, y(1::2), y(2::2), f)
+    end subroutine diva_derivs2
 
     subroutine run_ddeabm(ip, tol, y, ok)
         integer, intent(in) :: ip

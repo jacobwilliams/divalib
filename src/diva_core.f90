@@ -43,7 +43,7 @@
 !  ALL RIGHTS RESERVED.
 !  Based on Government Sponsored Research NAS7-03001.
 
-    module diva_module
+    module diva_core
 
     use messages_module
     use diva_constants
@@ -1898,6 +1898,8 @@
       integer :: next !! the current state of DIVAA (named by the label in the
                       !! original code: s0660 is label 660, etc.)
       logical :: SKIPCK
+      logical :: RESTRT !! a restart was requested by the user in this call (the next
+                        !! output point may then be the same as before)
       integer, parameter :: s0660 = 660, s0670 = 670, s0680 = 680, s0690 = 690, &
           s0700 = 700, s0710 = 710, s0720 = 720, s0730 = 730, s0740 = 740, s0750 = 750, &
           s0760 = 760, s0770 = 770, s0780 = 780, s0790 = 790, s0800 = 800, s0810 = 810, &
@@ -2004,6 +2006,7 @@
          if (KORD(1) < 0) KORD(1) = me%kord1i
       end if
 
+      RESTRT = .false.
       next = s0660
       machine: do
       select case (next)
@@ -2062,6 +2065,7 @@
 !     **** USER HAS REQUESTED A RESTART
             me%kord2i = -5
             me%igflg = 0
+            RESTRT = .true.
             if ((KORD(2) >= 2) .and. (me%lsc < 3)) me%kord2i = -8
             if ((me%kord1i <= 3) .or. (me%kord1i == 5)) then
                next = s1890
@@ -2073,6 +2077,7 @@
             end if
             next = s0710
       case (s0710)
+            RESTRT = .false.
 !                Set up for a discontinuity
             XP = TSPECS(1)
             if (KORD(2) == 3) then
@@ -2127,6 +2132,7 @@
             me%ksstrt = me%kstep + 2
             next = s1115
       case (s0720)
+            RESTRT = .false.
 ! ********
 ! INITIALIZE FOR STARTING AN INTEGRATION
 ! ********
@@ -3293,7 +3299,10 @@
             end if
             next = s0670
       case (s2080)
-            if (K /= me%kmark) then
+            ! After a restart the next output point need not have changed (e.g.
+            ! the restart is at an event before TSPECS(4)), so this is not an
+            ! error.  (Bug in original MATH77 code.)
+            if ((K /= me%kmark) .or. RESTRT) then
                next = s2070
                cycle machine
             end if
@@ -6075,5 +6084,5 @@
 !*************************************************************************
 
 !*************************************************************************
-    end module diva_module
+    end module diva_core
 !*************************************************************************

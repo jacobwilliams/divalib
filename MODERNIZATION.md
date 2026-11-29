@@ -78,7 +78,19 @@ and each has a regression test in
    - **Test:** regression test 4 (option 18 groups sharing one tolerance
      group).
 
-6. **`drdivx.f` demo driver segfaulted.**
+6. **A restart at an event before the next output point gave a spurious
+   error** (DIVAA, label 2080).
+   - **Symptom:** after a restart (`KORD(1) = 0` in DIVAO, e.g. at a G-stop
+     where the derivatives change), DIVA recomputes the next output point.
+     If that point is unchanged, which happens whenever the event comes
+     before it (for example with no output interval), DIVA reported
+     "Print points not properly ordered" and stopped.
+   - **Fix:** a flag, `RESTRT`, is set when a restart is requested. While
+     it is set, an unchanged output point is accepted, and the flag is
+     cleared when the restart begins (labels 710/720).
+   - **Tests:** harness scenario 80, and the `test_api` restart test.
+
+7. **`drdivx.f` demo driver segfaulted.**
    - **Symptom:** the driver crashed when run.
    - **Cause:** it passes `DIVAF` and `DIVAO` as arguments but does not
      declare them `EXTERNAL`, so the compiler treated them as variables.
@@ -87,7 +99,7 @@ and each has a regression test in
 
 ### In the earlier f90 refactor in this repository
 
-7. **`DIVADB` printed zeros instead of about 20 internal variables.**
+8. **`DIVADB` printed zeros instead of about 20 internal variables.**
    - **Cause:** commit `307f4ad` commented out the `EQUIVALENCE` statements
      in `divamc_module` (`rvc2`↔`dnoise`, `dvc1`↔`tg`, `dvc2`↔`hc`). The
      debug dump relies on them.
@@ -112,7 +124,7 @@ and each has a regression test in
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
 | 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
 | 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: every routine; no GO TO is left. | done |
-| 9 | New object-oriented user API. | planned |
+| 9 | New object-oriented user API: `divalib` / `diva_solver` (Phase 3 below). | in progress: step 1 done |
 | 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
 
 ## Plan
@@ -392,14 +404,41 @@ call s%set_order_groups(...)         ! option 19
 
 Option 9 (saving the solution) is left out at first.
 
-**Open decisions:**
+**Decisions taken (the proposed defaults):**
 
-- how callbacks are passed: as procedure arguments to `initialize`
-  (proposed), or as deferred procedures of an abstract type;
-- whether `diva_core` stays public (proposed: yes);
-- the names;
-- whether options 9, 10 and DIVADB are offered in `divalib`, or only in
-  `diva_core`.
+- callbacks are procedure arguments, and `me` is `class(diva_solver)`;
+- `diva_core` stays public;
+- the names are `divalib`, `diva_solver` and `DIVA_*`;
+- options 9 and 10 are only available through `diva_core`; DIVADB is
+  available as `s%dump()`.
+
+**Step 1 -- done.**
+
+- `src/divalib.f90` implements the API on top of the engine (now in
+  module `diva_core`, file `src/diva_core.f90`).
+- **Events from `advance`:** `DIVA_INITIAL`, `DIVA_OUTPUT`, `DIVA_FINAL`,
+  `DIVA_N_STEPS`, `DIVA_POINT`, `DIVA_STEP`, `DIVA_STEP_CHANGE`,
+  `DIVA_EVENT`, `DIVA_FINISHED`, `DIVA_WARNING`, `DIVA_ERROR`. The output
+  events have DIVA's `KORD(1)` values.
+- **Event functions:** one routine `g(me, t, y, g)` computes all of them;
+  the first `n_interpolating` are interpolating, the rest extrapolating.
+  The solver runs the DIVAG protocol itself.
+- **Option 18 groups:** the solver keeps only the requested group's
+  derivatives, so the user's routine can always compute all of them.
+  `me%group()` tells which group is wanted, for anyone who wants to skip
+  the work.
+- **Default initial step:** `1e-3*(tf - t0)`, or `1e-3` if there is no
+  `tf`.
+- **`test/test_api.f90` (37 checks):**
+  - `integrate` and `advance`, with exact solutions, including output
+    points, interpolation, interpolating events, and an extrapolating
+    event with a restart;
+  - tolerance groups, mixed orders, an extended solver type carrying
+    data, option 18 groups, and returned errors;
+  - a bit-for-bit comparison with a direct `diva_core` run.
+- **Benchmarks:** the DIVA runs now go through `divalib`; the results
+  are identical.
+- **Writing the API found MATH77 bug 6** (restart at an event).
 
 ## Benchmarks
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Compatibility tests: compare the modern diva_module against the original
+# Compatibility tests: compare the modern diva_core against the original
 # MATH77 F77 code (compat/math77, with the bug fixes in compat/patches applied).
 #
 #   1. difftest.F90 is built against both libraries and every scenario is
@@ -23,7 +23,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
 FC=${FC:-gfortran}
-NSC=${NSC:-78}
+NSC=${NSC:-80}
 FL=(-g -O0 -fno-range-check)
 B="$here/build"
 
@@ -44,10 +44,10 @@ orig_objs=(d1mach.o diva.o divadb.o divag.o dmess.o dzero.o mess.o optchk.o)
 # --- modern library --------------------------------------------------------
 NFL=("${FL[@]}")
 if [ -n "${COVERAGE:-}" ]; then NFL+=(--coverage); fi
-(cd "$B/new" && for f in diva_constants messages_module dzero_module diva_module; do
+(cd "$B/new" && for f in diva_constants messages_module dzero_module diva_core; do
     "$FC" "${NFL[@]}" -c "$root/src/$f.f90" || exit 1
 done) || exit 1
-new_objs=(diva_constants.o messages_module.o dzero_module.o diva_module.o)
+new_objs=(diva_constants.o messages_module.o dzero_module.o diva_core.o)
 
 # --- harness ---------------------------------------------------------------
 (cd "$B/orig" && "$FC" "${FL[@]}" -cpp "$here/difftest.F90" "${orig_objs[@]}" \
@@ -104,8 +104,8 @@ if [ -n "${COVERAGE:-}" ]; then
         n=$(basename "$t" .f90)
         "$FC" "${NFL[@]}" "$t" "${new_objs[@]}" -o "$n" && ./"$n" > /dev/null
     done
-    gcov diva_module.gcda dzero_module.gcda > /dev/null 2>&1)
-    echo "coverage: $B/new/diva_module.f90.gcov $B/new/dzero_module.f90.gcov"
+    gcov diva_core.gcda dzero_module.gcda > /dev/null 2>&1)
+    echo "coverage: $B/new/diva_core.f90.gcov $B/new/dzero_module.f90.gcov"
 fi
 
 if [ $fail = 0 ]; then echo "All compatibility tests PASSED"; else echo "Compatibility tests FAILED"; fi

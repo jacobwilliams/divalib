@@ -15,7 +15,7 @@
 
     program drdiva
 
-    use diva_module
+    use diva_core
     use iso_fortran_env, only: wp => real64, error_unit
 
     implicit none

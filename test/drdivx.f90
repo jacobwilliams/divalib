@@ -18,7 +18,7 @@
 
     program drdivx
 
-    use diva_module
+    use diva_core
     use messages_module, only: dmess
     use iso_fortran_env, only: wp => real64, error_unit
 
