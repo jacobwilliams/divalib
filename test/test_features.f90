@@ -276,6 +276,18 @@
         call s%integrate(3.0_wp, y, istat)
         call check(istat == 0 .and. abs(y(1)/exp(3.0_wp) - 1) < 1.0e-7_wp, 'DIVA_NO_CHECK: integration done')
 
+        ! a tolerance too small for the precision: a warning; DIVA raises it
+        call s%initialize(neq=2, derivs=oscillator)
+        call s%set_messages(print=.false.)
+        call s%set_tolerance(1.0e-18_wp)
+        call s%start(0.0_wp, [1.0_wp, 0.0_wp])
+        call s%integrate(3.0_wp, y, istat)
+        call check(istat == DIVA_WARNING .and. len(s%message()) > 0, &
+                   'integrate: tolerance too small gives DIVA_WARNING, with the message')
+        call check(exact(y, 3.0_wp, 1.0e-10_wp), 'and the integration reached tout')
+        call s%integrate(4.0_wp, y, istat)
+        call check(istat == 0 .and. s%message() == '', 'the next call: no warning (none repeated)')
+
         ! the order groups (option 19) of the two-equation oscillator
         call order_groups([-1, 2], 'same order for both equations', .true.)
         call order_groups([-2, 2], 'order not increased', .false.)

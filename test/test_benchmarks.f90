@@ -183,7 +183,7 @@
 
     use iso_fortran_env, only: wp => real64
     use benchmark_problems
-    use divalib, only: diva_solver
+    use divalib, only: diva_solver, DIVA_WARNING
     use ddeabm_module, only: ddeabm_class
     use fvode, only: CV_ADAMS, CV_NORMAL, li
     use fvode_core, only: cvode_solver
@@ -259,7 +259,7 @@
         call s%set_messages(print=.false.)  ! (e.g. "tolerance too small" at 1e-13)
         call s%start(0.0_wp, yd, tf=problem_tf(ip))
         call s%integrate(problem_tf(ip), yd, istat)
-        ok = istat == 0
+        ok = istat == 0 .or. istat == DIVA_WARNING   ! (e.g. tolerance too small at 1e-13)
         if (order == 2) then
             y(1:n) = yd(1:2*n:2)
             y(n+1:) = yd(2:2*n:2)

@@ -413,7 +413,9 @@ call s%set_order_groups(...)         ! option 19
   3, 4, 5 and 8 and TSPECS. `y` uses DIVA's layout: `d_i` values for each
   equation.
 - `call s%integrate(tout, y, istat)` interpolates to `tout`; it uses
-  option 2 on the fly.
+  option 2 on the fly.  `istat` is 0, `DIVA_EVENT` (stopped at an event), `DIVA_ERROR`, or
+  `DIVA_WARNING`: `tout` was reached, but DIVA gave a warning on the way
+  (in `s%message()`). Before, warnings were dropped silently.
 - `call s%advance(event)` is an event loop. The events are `diva_output`,
   `diva_step`, `diva_event_found` (with `s%event_index()`), `diva_finished`
   and errors. After a G-stop, `s%restart()` or `s%discontinuity(dy)` can

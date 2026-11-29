@@ -649,23 +649,31 @@
     subroutine integrate(me, tout, y, status)
         !! Integrate to `tout` and return the solution there.  Returns early
         !! (with `status = DIVA_EVENT`) at a zero of an event function, with
-        !! `y` and [[diva_solver:t]] at the event.
+        !! `y` and [[diva_solver:t]] at the event.  If DIVA gave a warning on
+        !! the way (e.g. that the tolerance is too small for the precision),
+        !! the integration still reaches `tout`, `status` is `DIVA_WARNING`,
+        !! and [[diva_solver:message]] has the (last) warning.
         class(diva_solver), intent(inout) :: me
         real(wp), intent(in) :: tout     !! where the solution is wanted
         real(wp), intent(out) :: y(:)    !! the solution at `tout`
-        integer, intent(out), optional :: status !! 0, `DIVA_EVENT` or `DIVA_ERROR`
+        integer, intent(out), optional :: status !! 0, `DIVA_WARNING`, `DIVA_EVENT` or `DIVA_ERROR`
         integer :: event
+        logical :: warned
         if (.not. me%started) then
             call me%set_error('integrate: start has not been called')
             if (present(status)) status = DIVA_ERROR
             return
         end if
         me%tspecs(4) = tout
+        me%msg = ''
+        warned = .false.
         do
             call me%advance(event)
             select case (event)
             case (DIVA_FINAL, DIVA_FINISHED)
                 exit
+            case (DIVA_WARNING)
+                warned = .true.
             case (DIVA_EVENT)
                 y = me%yv(1:me%ny)
                 if (present(status)) status = DIVA_EVENT
@@ -676,7 +684,7 @@
             end select
         end do
         y = me%yv(1:me%ny)
-        if (present(status)) status = 0
+        if (present(status)) status = merge(DIVA_WARNING, 0, warned)
     end subroutine integrate
 
     subroutine restart(me, y)

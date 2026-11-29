@@ -79,6 +79,7 @@ Each `diva_solver` holds all of its own state, so any number of solvers
 can be used at the same time: interleaved, nested (an integration inside
 another's derivative or output routine), or in parallel threads. Errors
 are returned (`s%status()`, `s%message()`) and never stop the program;
+`integrate` returns `DIVA_WARNING` if DIVA gave a warning on the way;
 whether DIVA's messages are also printed is set with `s%set_messages`.
 
 The original MATH77 calling sequence (`IOPT`, `KORD`, `TSPECS` arrays) is
