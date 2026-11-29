@@ -45,3 +45,6 @@
 
 # compatibility test build output
 /compat/build
+
+# plots written by test_benchmarks
+/benchmarks

@@ -10,7 +10,7 @@ test = "fpm test"
 compat = "bash compat/run.sh"
 
 [dependencies]
-gfortran = "15.*"
+gfortran = "16.*"
 fpm = ">=0.13.0,<0.14"
 ford = ">=7.0.13,<8"
 lcov = ">=2.5,<3"

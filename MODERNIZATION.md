@@ -321,17 +321,133 @@ The original plan for this phase:
 
 ### Phase 3 -- object-oriented API (step 9)
 
-- Named, typed settings replace the `IOPT` integer codes and the packing
-  of tolerances and option data into `F`/`KORD`. Examples: tolerances,
-  error-control groups, equation orders, output points, G-stops, step-size
-  limits, reverse communication.
-- The solver allocates its own work space (difference tables etc.)
-  instead of requiring the user to size `F`, `KORD` and `TSPECS`.
-- Clear entry points, such as initialize / integrate to `tout` / step /
-  interpolate / G-stop handling, and status reporting through named
-  constants or an enum instead of `KORD(1)`/`KORD(2)` codes.
-- Callbacks are deferred type-bound procedures of an abstract solver type,
-  or procedure arguments; both receive the solver object.
+**Layers.**
+
+| Module | Contents | Who uses it |
+|---|---|---|
+| `divalib` (new) | `diva_solver`, named settings, status/event constants | applications |
+| `diva_core` (today's `diva_module`, renamed) | `diva_class`, the IOPT/KORD/F engine | compat harness, expert users |
+| `dzero_module` | stand-alone zero finder | unchanged |
+
+- `diva_solver` holds a `diva_class`. It builds the IOPT/KORD/F layout
+  from named settings and uses reverse communication internally
+  (options 13/14), so no user routine ever sees KORD codes.
+- After the API is settled, DIVAA is split into real procedures
+  underneath it, checked against the compat harness.
+
+**Setup.**
+
+```fortran
+call s%initialize(neq=2, order=2, derivs=f, status=istat) ! order: scalar or order(:)
+call s%set_tolerance(1.0e-10_wp)                          ! or tolerance groups (option 16):
+call s%add_tolerance_group(last=2, tol=1.0e-10_wp)
+call s%add_tolerance_group(last=4, tol=1.0e-8_wp, kind=diva_relative)
+call s%set_step(h0=, hmin=, hmax=, hinc=, hdec=, fixed=)   ! option 12
+call s%set_events(n_interpolating=, n_extrapolating=, g=, tol=) ! options 6, 7, 21
+call s%set_equation_groups([2, 4])   ! option 18
+call s%set_order_groups(...)         ! option 19
+```
+
+- The solver allocates its own work space; there is no IDIMF, IDIMK or
+  IDIMT.
+- Invalid settings return a status code and message; nothing is
+  printed and nothing stops.
+
+**Running.**
+
+- `call s%start(t0, y, tf=, output_interval=, output_points=, skip_initial=,
+  every_n_steps=, report_step_changes=, final=)`. These replace options 1,
+  3, 4, 5 and 8 and TSPECS. `y` uses DIVA's layout: `d_i` values for each
+  equation.
+- `call s%integrate(tout, y, istat)` interpolates to `tout`; it uses
+  option 2 on the fly.
+- `call s%advance(event)` is an event loop. The events are `diva_output`,
+  `diva_step`, `diva_event_found` (with `s%event_index()`), `diva_finished`
+  and errors. After a G-stop, `s%restart()` or `s%discontinuity(dy)` can
+  be called.
+
+**User routines.**
+
+- `derivs(me, t, y, f)`: `f(i)` is the highest derivative of equation `i`.
+- `g(me, t, y, g)`: the event functions. The solver runs the DIVAG
+  protocol itself.
+- `me` is `class(diva_solver)`, so users can extend the type to carry
+  data. `me%group()` gives the option 18 group being evaluated.
+
+**Queries.**
+
+- `s%t()`, `s%y()`, `s%h()`, `s%step_count()`;
+- `s%interpolate(t, y, yp)`;
+- `s%local_error()` (option 20);
+- `s%stats()`, `s%dump(unit, level)`;
+- `s%status()`, `s%message()`.
+
+**Steps.**
+
+1. Build `divalib` on the unchanged engine. Port the tests to it, and
+   add API tests that compare with exact solutions and with direct
+   engine runs.
+2. Split DIVAA into procedures underneath it.
+3. Phase 4 follows.
+
+Option 9 (saving the solution) is left out at first.
+
+**Open decisions:**
+
+- how callbacks are passed: as procedure arguments to `initialize`
+  (proposed), or as deferred procedures of an abstract type;
+- whether `diva_core` stays public (proposed: yes);
+- the names;
+- whether options 9, 10 and DIVADB are offered in `divalib`, or only in
+  `diva_core`.
+
+## Benchmarks
+
+`test/test_benchmarks.f90` (run by `fpm test`) compares DIVA with DDEABM
+and FVODE.
+
+- **Solvers:** DIVA; DDEABM; FVODE, the CVODE port, using Adams with
+  fixed-point iteration. DDEABM and FVODE are dev-dependencies.
+- **Problems:** four standard non-stiff test problems with exact
+  solutions:
+  - a Kepler orbit with e = 0.7, over 5.3 orbits;
+  - the Arenstorf orbit, over one period;
+  - a harmonic oscillator from t = 0 to 100;
+  - y' = y cos t, from t = 0 to 20.
+- **Measurement:** derivative evaluations against the maximum error at
+  the final time, for tolerances 1e-3 to 1e-13. The tolerance is
+  absolute for DIVA and `rtol = atol` for the others.
+- **Second order:** the second order problems are also integrated by
+  DIVA directly in that form ("DIVA (2nd order)").
+- **Plots** are written to `benchmarks/*.svg` and `*.png` with fplotlib.
+- **Checks:**
+  - every run succeeds;
+  - every solver converges: the error falls by at least 1e4 over the
+    tolerance range;
+  - DIVA needs no more than 3 times the evaluations of the best other
+    solver to reach an error of 1e-8.
+
+Evaluations needed for an error of 1e-8 (log-log interpolation; first
+run, gfortran 16):
+
+| problem | DIVA | DIVA (2nd order) | DDEABM | FVODE (Adams) |
+|---|---|---|---|---|
+| Kepler, e = 0.7 | 2143 | 1960 | 2264 | 4571 |
+| Arenstorf | 2100 | 2037 | 2464 | not reached |
+| oscillator | 1420 | 610 | 1453 | 5196 |
+| y' = y cos t | 430 | -- | 477 | 815 |
+
+DIVA does as well as DDEABM, or slightly better, and needs far fewer
+evaluations than FVODE's Adams method. Integrating the second order form
+directly reduces the cost further; on the oscillator it needs half the
+evaluations. At tol = 1e-13 DIVA reports that the tolerance is too small
+for the precision. It raises the tolerance and, when called again,
+continues.
+
+**Compiler:** the project now uses gfortran 16 (`pixi.toml`). FVODE needs
+it: with gfortran 15, private procedures of `fvode_core` that its
+submodules call are not linkable.
+
 
 ### Phase 4 -- error reporting (step 10)
 
