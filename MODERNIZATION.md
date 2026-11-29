@@ -524,6 +524,12 @@ sections that the MATH77 code marks with banner comments:
 - State codes are still the original label numbers, so a section is a
   range of codes and the code can be compared with MATH77.
 - The split was done by a script, and results are byte-identical.
+- **The states have names** that say what they do, e.g. `user_restart`,
+  `reduce_stepsize`, `test_hmin`, `call_divao`. Each is declared on its
+  own line with a description, and its value is still the MATH77 label
+  (`user_restart = 700`), so the sections are still label ranges and the
+  code can still be compared with `diva.f`. Done by a script; compat
+  results are unchanged.
 - The states within a section could later be replaced by structured code
   where a section's transitions are acyclic.
 
