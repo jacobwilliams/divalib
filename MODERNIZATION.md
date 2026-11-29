@@ -670,3 +670,71 @@ The original plan for this phase:
 
 Remaining compiler warnings are style warnings only: unused parameters,
 and comparisons of reals for equality, which are intended.
+
+## Potential improvements
+
+Not planned yet; roughly in order of value for the effort.
+
+### Small
+
+1. **Event direction and kind.** For each event function: report rising
+   zeros, falling zeros or both, and stop the integration or only report
+   the zero. Today every zero of `g` is reported and the caller filters.
+2. **Separate absolute and relative tolerances, per equation:**
+   `set_tolerance(rtol=, atol=)` with scalars or arrays, mapped onto
+   DIVA's tolerance groups (option 16).
+3. **More statistics in `stats()`:** rejected steps, restarts, the
+   largest order used.
+4. **An optional output callback for `integrate`**, called at the
+   output events, for users who prefer it to the `advance` loop.
+5. **Integrating to an array of times:** `integrate(touts, ys)`.
+
+### Medium
+
+6. **Dense output over the whole interval (option 9, "saving the
+   solution", left out of the API so far):** a solution object that gives
+   `y(t)` anywhere in the interval after the integration.
+7. **Equations of order above 2.** `MAXORD = 2` is a constant (MATH77
+   sets it in its precision conversion); check that the engine handles
+   higher orders before raising it.
+8. **A stiffness warning.** DIVACR already estimates
+   (step size) * (eigenvalue of the Jacobian) (`s`); warn when it stays
+   large, and point to a stiff solver (e.g. FVODE's BDF).
+9. **Recoverable errors in the derivative routine:** a way for `derivs`
+   to say that f is undefined at the point, so the step is reduced
+   instead of failing.
+10. **Single and quad precision.** The code uses `wp` throughout, and DIVA
+    was written for conversion (`KDIM = 16` in single precision); check
+    the precision-dependent constants and make the kind a build option.
+
+### Larger
+
+11. **A C interface (`bind(c)`)**, for use from C, Python and Julia.
+12. **Delay differential equations (DIVADE)**, if its source can be found
+    (see "Known gaps" above).
+13. **Stiff methods.** The MATH77 stiff code was never finished (the
+    remains are option 21 and `MAXSTF`); a research project. Pointing
+    stiff problems to FVODE is the practical answer.
+
+### Finishing work
+
+14. **Local error estimates (option 20).** The MATH77 code that stores
+    them is inactive (MATH77 bug 11), and `local_error()` was removed from
+    the API; it needs the code turned on, space in F, and the F77 patch.
+15. **Exact discontinuities in Y.** After the starting phase the weak
+    discontinuity method adds the jump at the start of the step, leaving
+    an error of about `|dy| h |df/dy|` (see bug 9); adding it at the
+    discontinuity would make it exact. `restart(y)` handles large jumps
+    exactly already.
+16. **An `example/` directory** built by fpm: the README examples, events,
+    discontinuities and variational equations, which also keeps the
+    documented code compiling.
+
+### Code structure and benchmarks
+
+17. **The rest of DIVAA's state machine.** 103 states remain. 17 are
+    reached from one place in another section (the handoffs between the
+    sections); the others could be replaced by structured code (loops,
+    `if`/`else`) section by section, checked against compat.
+18. **Step counts in the benchmarks**, to separate the cost per step from
+    the number of steps when comparing DIVA, DDEABM and FVODE.
