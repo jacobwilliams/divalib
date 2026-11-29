@@ -392,8 +392,6 @@
                 if (size(me%tol_codes) == 0) call me%set_tolerance(1.0_wp)
             end if
             if (size(me%tol_codes) == 0) call me%set_error('start: no error tolerance was set')
-            if (me%n_interp + me%n_extrap > 0 .and. .not. associated(me%g)) &
-                call me%set_error('start: no event function')
         end if
         if (me%istat /= 0) then
             if (present(status)) status = me%istat

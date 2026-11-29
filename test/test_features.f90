@@ -375,6 +375,19 @@
         end if
         call check(istat == DIVA_ERROR .and. index(s%message(), 'HMIN') > 0, 'hmin > hmax rejected')
 
+        ! an engine error during integrate
+        block
+            real(wp) :: y2(2)
+            call s%initialize(neq=2, derivs=oscillator)
+            call s%set_messages(print=.false.)
+            call s%set_tolerance(1.0e-13_wp)
+            call s%set_step(hmin=0.5_wp)
+            call s%start(0.0_wp, [1.0_wp, 0.0_wp])
+            call s%integrate(10.0_wp, y2, istat)
+            call check(istat == DIVA_ERROR .and. index(s%message(), 'HMIN') > 0, &
+                       'integrate returns DIVA_ERROR for an engine error')
+        end block
+
         ! the restart and discontinuity checks while integrating
         call s%initialize(neq=2, derivs=oscillator)
         call s%set_tolerance(1.0e-8_wp)

@@ -49,6 +49,7 @@
         case (14); f = exp(30.0_wp*x) - 2.0_wp             ! steep exponential
         case (15); f = x**200 - 0.5_wp                     ! extremely steep
         case (16); f = max(0.0_wp, x - 0.6_wp) - max(0.0_wp, 0.4_wp - x) ! zero on [.4,.6]
+        case (17); f = x - 1.0e6_wp - 0.3_wp               ! zero at 1e6 + 0.3
         case default; f = 0.0_wp
         end select
     end function fun
@@ -146,6 +147,12 @@
         call search(zs, 16, 0.0_wp, 1.0_wp, 1.0e-10_wp, x, mode, nf)
         call check(mode == 2 .and. x >= 0.4_wp - 1.0e-10_wp .and. x <= 0.6_wp + 1.0e-10_wp, &
                    'zero on an interval: x in [0.4, 0.6]')
+
+        ! a tolerance below the spacing of the numbers near the zero
+        call search(zs, 17, 1.0e6_wp, 1.0e6_wp + 1.0_wp, 1.0e-14_wp, x, mode, nf)
+        call check(mode == 3 .and. abs(x - 1.0e6_wp - 0.3_wp) < 1.0e-9_wp, &
+                   'tolerance 1e-14 at x = 1e6: mode 3, with the best bound')
+        call check(index(zs%last_message(), 'best bound') > 0, 'with a message')
 
         ! a zero outside the interval: DZERO looks beyond it
         call search(zs, 7, 1.0_wp, 2.0_wp, 1.0e-10_wp, x, mode, nf)

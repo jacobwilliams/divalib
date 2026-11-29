@@ -3577,6 +3577,9 @@
                      case (8); ERRTXT = ERRTXT // 'the error estimates require a step size < HMIN = ' // &
                                         str(me%hmin) // '.'
                      end select
+                     if (me%idat(2) < 1) then
+                        ! (no error estimate yet: nothing more to say)
+                     else
                      ERRTXT = ERRTXT // ' (Estimated error)/(requested error) for equation ' // &
                               str(me%idat(2)) // ' is ' // str(me%fdat(J)) // '.'
                      if (me%neptol < 0) then
@@ -3591,6 +3594,7 @@
                                  str(me%idat(4)) // ') = ' // str(me%fdat(J+1)) // '.'
                         if (me%kord1i == 6) ERRTXT = ERRTXT // ' Replacing F(' // str(me%idat(5)) // &
                                                      ') with ' // str(me%fdat(7)) // '.'
+                     end if
                      end if
                   end select
                   K = me%kord1i

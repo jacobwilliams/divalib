@@ -11,8 +11,8 @@
     private
 
     interface str
-        !! a number (or a list of numbers) as text
-        module procedure str_int, str_real, str_ints, str_reals
+        !! a number (or a list of integers) as text
+        module procedure str_int, str_real, str_ints
     end interface str
     public :: str
 
@@ -47,18 +47,6 @@
             s = s // str_int(v(i))
         end do
     end function str_ints
-
-    pure function str_reals(v) result(s)
-        !! a list of reals as text, separated by spaces
-        real(wp), intent(in) :: v(:)  !! the reals
-        character(len=:), allocatable :: s  !! the text
-        integer :: i
-        s = ''
-        do i = 1, size(v)
-            if (i > 1) s = s // ' '
-            s = s // str_real(v(i))
-        end do
-    end function str_reals
 
     end module diva_text
 !*************************************************************************

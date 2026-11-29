@@ -612,6 +612,16 @@ processor (`MESS`/`DMESS`, about 2,400 lines) was moved into a per-solver
 - **Message options** (`diva_class` and `dzero_state`):
   `set_message_options(print, stop_on_fatal, unit)`, `last_message()`,
   `fatal_error()`.
+- **The step size errors** (e.g. "h is so small that t + h = t") give
+  the error ratio and tolerance of the worst equation only when there is
+  an error estimate; before the first one, MATH77 reported "equation 0"
+  and a nonexistent tolerance.
+- **`test/test_engine.f90`** calls `diva_core` directly. It checks the
+  return code and the message of each setup error (options, storage,
+  orders, groups, output points), of the errors and warnings during the
+  integration, and of a call after a fatal error. It also checks weak
+  discontinuities and DIVAOP's option editing (-2, -6, -12, -1111,
+  option 2). Compat runs similar cases but does not compare messages.
 - **Compat harness:** messages are no longer compared, only the test
   programs' own output (solutions, outputs, return codes, statistics) and
   the exit codes. The harness sets `stop_on_fatal`, so both versions end
