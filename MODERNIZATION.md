@@ -124,7 +124,7 @@ and each has a regression test in
 | 6 | `DIVACO`: `intent(out)` arguments; unused slots of `ID`/`RD` set to zero instead of left undefined. | done |
 | 7 | All solver state in a `diva_class` derived type; COMMON blocks, EQUIVALENCE, SAVE and modified DATA removed from `diva_module`; all routines `recursive` and type-bound (Phase 1 below). | done |
 | 8 | Restructure GO TO / computed GO TO into structured code (Phase 2 below). Done: every routine; no GO TO is left. | done |
-| 9 | New object-oriented user API: `divalib` / `diva_solver` (Phase 3 below). | in progress: step 1 done |
+| 9 | New object-oriented user API: `divalib` / `diva_solver` (Phase 3 below). | in progress: steps 1, 2 done |
 | 10 | Thread-safe error reporting; replace or slim down `MESS`. | planned |
 
 ## Plan
@@ -439,6 +439,33 @@ Option 9 (saving the solution) is left out at first.
 - **Benchmarks:** the DIVA runs now go through `divalib`; the results
   are identical.
 - **Writing the API found MATH77 bug 6** (restart at an event).
+
+**Step 2 -- done.** DIVAA's state machine is now split into the twelve
+sections that the MATH77 code marks with banner comments:
+
+| section | what it does |
+|---|---|
+| `resume` | continues after a return to the user, or a restart or discontinuity requested by the user |
+| `start_integration` | initializes for starting an integration, and computes the initial derivatives |
+| `end_of_step` | updates variables at the end of a step, and tests for the various types of output |
+| `select_stepsize` | selects the step size for the next step |
+| `begin_step` | begins a new step: integration coefficients (DIVAHC), prediction (DIVAPR) |
+| `derivatives_and_corrector` | calls DIVAF (or returns), corrects (DIVACR), and tests the error |
+| `noise` | handles noise that limits the precision |
+| `starting_phase` | special logic for the first steps |
+| `error_too_big` | repeats the step with a smaller step size, or restarts |
+| `give_output` | interpolates to an output point and calls DIVAO (or returns) |
+| `next_output_point` | finds the next output point TMARK (and TMARKX) |
+| `return_and_errors` | returns to the user, continues after such a return, and processes errors |
+
+- Each section is a recursive internal procedure with its own small state
+  loop. DIVAA's executable part is a dispatcher that calls the section
+  owning the current state.
+- State codes are still the original label numbers, so a section is a
+  range of codes and the code can be compared with MATH77.
+- The split was done by a script, and results are byte-identical.
+- The states within a section could later be replaced by structured code
+  where a section's transitions are acyclic.
 
 ## Benchmarks
 

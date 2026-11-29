@@ -1900,6 +1900,7 @@
       logical :: SKIPCK
       logical :: RESTRT !! a restart was requested by the user in this call (the next
                         !! output point may then be the same as before)
+      integer, parameter :: s_return = 0   !! return to the caller
       integer, parameter :: s0660 = 660, s0670 = 670, s0680 = 680, s0690 = 690, &
           s0700 = 700, s0710 = 710, s0720 = 720, s0730 = 730, s0740 = 740, s0750 = 750, &
           s0760 = 760, s0770 = 770, s0780 = 780, s0790 = 790, s0800 = 800, s0810 = 810, &
@@ -2009,1536 +2010,1704 @@
       RESTRT = .false.
       next = s0660
       machine: do
-      select case (next)
-      case (s0660)
-            if (me%kord2i == 0) then
-               next = s1380
-               cycle machine
-            end if
-            if (me%kord2i > 0) then
-               next = s1840
-               cycle machine
-            end if
-            next = s0670
-      case (s0670)
-            if (me%kord2i == -1) then
-               next = s2140
-               cycle machine
-            end if
-            if (me%kord2i == -5) then
-               next = s0720
-               cycle machine
-            end if
-            if (me%kord2i+8 == 0) then
-               next = s0710
-               cycle machine
-            end if
-            next = s1840
-      case (s0680)
+         select case (next)
+         case (660:715)
+            call resume()
+         case (720:790)
+            call start_integration()
+         case (800:935)
+            call end_of_step()
+         case (940:1195)
+            call select_stepsize()
+         case (1200:1345)
+            call begin_step()
+         case (1350:1465)
+            call derivatives_and_corrector()
+         case (1470:1605)
+            call noise()
+         case (1610:1665)
+            call starting_phase()
+         case (1670:1755)
+            call error_too_big()
+         case (1760:1905)
+            call give_output()
+         case (1910:2095)
+            call next_output_point()
+         case (2100:2245)
+            call return_and_errors()
+         case default   ! s_return
+            exit machine
+         end select
+      end do machine
+
+      contains
+
+         recursive subroutine resume()
+            !! Entry: continue after a return to the user, or a restart or
+            !! discontinuity requested by the user.
+            section: do
+            select case (next)
+            case (s0660)
+                  if (me%kord2i == 0) then
+                     next = s1380
+                     cycle section
+                  end if
+                  if (me%kord2i > 0) then
+                     next = s1840
+                     cycle section
+                  end if
+                  next = s0670
+            case (s0670)
+                  if (me%kord2i == -1) then
+                     next = s2140
+                     cycle section
+                  end if
+                  if (me%kord2i == -5) then
+                     next = s0720
+                     cycle section
+                  end if
+                  if (me%kord2i+8 == 0) then
+                     next = s0710
+                     cycle section
+                  end if
+                  next = s1840
+            case (s0680)
 !     **** SPECIAL OUTPUT CASE (EXTRAPOLATION OR GSTOP)
-            select case (me%iop(17))
-            case (1)
-               next = s1220
-               cycle machine
-            case (2)
-               next = s1190
-               cycle machine
-            case (3)
-               next = s0830
-               cycle machine
-            case (4)
-               next = s0690
-               cycle machine
-            case (5)
-               next = s0690
-               cycle machine
-            case (6)
-               next = s2190
-               cycle machine
-            end select
-            next = s0690
-      case (s0690)
+                  select case (me%iop(17))
+                  case (1)
+                     next = s1220
+                     cycle section
+                  case (2)
+                     next = s1190
+                     cycle section
+                  case (3)
+                     next = s0830
+                     cycle section
+                  case (4)
+                     next = s0690
+                     cycle section
+                  case (5)
+                     next = s0690
+                     cycle section
+                  case (6)
+                     next = s2190
+                     cycle section
+                  end select
+                  next = s0690
+            case (s0690)
 !     **** RESET TMARK BEFORE GOING WHERE DIRECTED BY KEXIT
-            me%iop(17) = me%iop(17) - 2
-            next = s1890
-      case (s0700)
+                  me%iop(17) = me%iop(17) - 2
+                  next = s1890
+            case (s0700)
 !     **** USER HAS REQUESTED A RESTART
-            me%kord2i = -5
-            me%igflg = 0
-            RESTRT = .true.
-            if ((KORD(2) >= 2) .and. (me%lsc < 3)) me%kord2i = -8
-            if ((me%kord1i <= 3) .or. (me%kord1i == 5)) then
-               next = s1890
-               cycle machine
-            end if
-            if (me%kord2i == -5) then
-               next = s0720
-               cycle machine
-            end if
-            next = s0710
-      case (s0710)
-            RESTRT = .false.
+                  me%kord2i = -5
+                  me%igflg = 0
+                  RESTRT = .true.
+                  if ((KORD(2) >= 2) .and. (me%lsc < 3)) me%kord2i = -8
+                  if ((me%kord1i <= 3) .or. (me%kord1i == 5)) then
+                     next = s1890
+                     cycle section
+                  end if
+                  if (me%kord2i == -5) then
+                     next = s0720
+                     cycle section
+                  end if
+                  next = s0710
+            case (s0710)
+                  RESTRT = .false.
 !                Set up for a discontinuity
-            XP = TSPECS(1)
-            if (KORD(2) == 3) then
+                  XP = TSPECS(1)
+                  if (KORD(2) == 3) then
 !                Adjust for discontinuity in Y
-               J = 0
-               do I = 1, me%nte
-                  if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + I -1)
-                  K = 1
-                  J = J + me%kordi
-                  XP1 = Y(J)
-                  do
-                     Y(me%nyny + J - K) = Y(me%nyny + J - K) + XP1
-                     if (K >= me%kordi) exit
-                     XP1 = Y(J-K) + (me%tn - XP) * XP1 / dble(K)
-                     K = K + 1
-                  end do
-               end do
-            else
-               me%igflg = -3
-            end if
-            me%disadj = me%g(1,1)
-            XP1 = (XP - me%tn) / me%xi(1)
-            if (XP1 < CP25) then
-               K = 1
-               if (XP1 < CMP75) K = 2
-               TSPECS(1) = me%tn - me%xi(K)
-               TSPECS(2) = 2.0_wp*(me%tn - TSPECS(1))
-               call DIVAIN(me, TSPECS(1), Y, F, KORD)
-               do J = 1, me%ny
-                  Y(me%nyny + J - 1) = Y(J)
-               end do
+                     J = 0
+                     do I = 1, me%nte
+                        if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + I -1)
+                        K = 1
+                        J = J + me%kordi
+                        XP1 = Y(J)
+                        do
+                           Y(me%nyny + J - K) = Y(me%nyny + J - K) + XP1
+                           if (K >= me%kordi) exit
+                           XP1 = Y(J-K) + (me%tn - XP) * XP1 / dble(K)
+                           K = K + 1
+                        end do
+                     end do
+                  else
+                     me%igflg = -3
+                  end if
+                  me%disadj = me%g(1,1)
+                  XP1 = (XP - me%tn) / me%xi(1)
+                  if (XP1 < CP25) then
+                     K = 1
+                     if (XP1 < CMP75) K = 2
+                     TSPECS(1) = me%tn - me%xi(K)
+                     TSPECS(2) = 2.0_wp*(me%tn - TSPECS(1))
+                     call DIVAIN(me, TSPECS(1), Y, F, KORD)
+                     do J = 1, me%ny
+                        Y(me%nyny + J - 1) = Y(J)
+                     end do
 !          Move difference tables back one step
-               me%tn = TSPECS(1)
-               do
-                  call DIVABU(me, F, KORD)
-                  if (K /= 2) exit
-                  me%ksc = max(me%ksc - 1, 1)
-                  do K = max(1, me%ksc), me%iop(11)-1
-                     me%beta(K+1) = me%beta(K) * (me%xi(K) / (me%xi(K+1) - me%xi(1)))
-                  end do
-                  K = 0
-               end do
-            end if
+                     me%tn = TSPECS(1)
+                     do
+                        call DIVABU(me, F, KORD)
+                        if (K /= 2) exit
+                        me%ksc = max(me%ksc - 1, 1)
+                        do K = max(1, me%ksc), me%iop(11)-1
+                           me%beta(K+1) = me%beta(K) * (me%xi(K) / (me%xi(K+1) - me%xi(1)))
+                        end do
+                        K = 0
+                     end do
+                  end if
 !      Take step to discontinuity.
-            me%g(1,1) = (XP - me%tn)
-            me%erep = -abs(me%erep)
-            me%kis = 1000
-            me%ldis = 1
-            me%lsc = 0
-            me%linc = 0
-            me%hincc = C1P125
-            me%ksstrt = me%kstep + 2
-            next = s1115
-      case (s0720)
-            RESTRT = .false.
+                  me%g(1,1) = (XP - me%tn)
+                  me%erep = -abs(me%erep)
+                  me%kis = 1000
+                  me%ldis = 1
+                  me%lsc = 0
+                  me%linc = 0
+                  me%hincc = C1P125
+                  me%ksstrt = me%kstep + 2
+                  next = s1115
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine resume
+
+         recursive subroutine start_integration()
+            !! Initialize for starting an integration, and compute the initial
+            !! derivatives (by groups for variational equations, option 18).
+            section: do
+            select case (next)
+            case (s0720)
+                  RESTRT = .false.
 ! ********
 ! INITIALIZE FOR STARTING AN INTEGRATION
 ! ********
-            me%g(1,1) = TSPECS(2)
-            me%lsc = 8
-            me%linc = -5
-            me%lincd = 64
-            me%ldt = -4
-            me%kqmaxi = 0
-            me%eimin = CP3
-            me%eave = C10
-            me%xi(1) = C0
-            me%igflg = 0
-            me%kis = 0
-            me%ksstrt = 0
-            me%robnd = 0.0_wp
-            next = s0730
-      case (s0730)
+                  me%g(1,1) = TSPECS(2)
+                  me%lsc = 8
+                  me%linc = -5
+                  me%lincd = 64
+                  me%ldt = -4
+                  me%kqmaxi = 0
+                  me%eimin = CP3
+                  me%eave = C10
+                  me%xi(1) = C0
+                  me%igflg = 0
+                  me%kis = 0
+                  me%ksstrt = 0
+                  me%robnd = 0.0_wp
+                  next = s0730
+            case (s0730)
 
 
 ! GO COMPUTE INITIAL DERIVATIVES
-            me%kord2i = -6
+                  me%kord2i = -6
 !++  Code for VAREQ is active
-            me%ics = 0
-            me%icf = me%ne
-            next = s0740
-      case (s0740)
+                  me%ics = 0
+                  me%icf = me%ne
+                  next = s0740
+            case (s0740)
 !++  End
-            me%kord1i = me%kpred
-            next = s1360
-      case (s0750)
+                  me%kord1i = me%kpred
+                  next = s1360
+            case (s0750)
 !   RETURN AFTER COMPUTING INITIAL (OR NOISE TEST) DERIVATIVES
-            continue
+                  continue
 !++  Code for VAREQ is active
-            if (me%iop(18) == 0) then
-               next = s0790
-               cycle machine
-            end if
-            next = s0760
-      case (s0760)
+                  if (me%iop(18) == 0) then
+                     next = s0790
+                     cycle section
+                  end if
+                  next = s0760
+            case (s0760)
 !.    **** SPECIAL LOGIC TO COMPUTE VARIATIONAL DERIVATIVES
-            if (me%kord1i == 3) then
-               next = s0770
-               cycle machine
-            end if
-            me%kord1i = 3
-            KORD(3) = 0
-            next = s0770
-      case (s0770)
-            if (me%icf == me%nte) then
-               next = s0790
-               cycle machine
-            end if
-            if (me%kord2i == -6) then
-               if (me%ics == 1) then
-                  next = s0790
-                  cycle machine
-               end if
-            end if
-            me%ics = me%icf + 1
-            next = s0780
-      case (s0780)
-            KORD(3) = KORD(3) + 1
-            me%icf = me%iop(18) + KORD(3)
-            me%icf = abs(KORD(me%icf))
-            if (me%icf == 0) then
-               next = s0780
-               cycle machine
-            end if
-            next = s1360
-      case (s0790)
+                  if (me%kord1i == 3) then
+                     next = s0770
+                     cycle section
+                  end if
+                  me%kord1i = 3
+                  KORD(3) = 0
+                  next = s0770
+            case (s0770)
+                  if (me%icf == me%nte) then
+                     next = s0790
+                     cycle section
+                  end if
+                  if (me%kord2i == -6) then
+                     if (me%ics == 1) then
+                        next = s0790
+                        cycle section
+                     end if
+                  end if
+                  me%ics = me%icf + 1
+                  next = s0780
+            case (s0780)
+                  KORD(3) = KORD(3) + 1
+                  me%icf = me%iop(18) + KORD(3)
+                  me%icf = abs(KORD(me%icf))
+                  if (me%icf == 0) then
+                     next = s0780
+                     cycle section
+                  end if
+                  next = s1360
+            case (s0790)
 !++  End
-            me%ics = 1
-            me%icf = me%ne
+                  me%ics = 1
+                  me%icf = me%ne
 !++  Code for VAREQ is active
-            if (me%kord2i == 0) then
-               if (me%erep <= 0) then
-                  next = s2220
-                  cycle machine
-               end if
-               next = s1430
-               cycle machine
-            end if
+                  if (me%kord2i == 0) then
+                     if (me%erep <= 0) then
+                        next = s2220
+                        cycle section
+                     end if
+                     next = s1430
+                     cycle section
+                  end if
 !++  End
-            if (me%linc + 5 == 0) then
-               next = s0810
-               cycle machine
-            end if
+                  if (me%linc + 5 == 0) then
+                     next = s0810
+                     cycle section
+                  end if
 !     **** SOLUTION HAS BEEN INTERPOLATED AND F COMPUTED
-            continue
-            me%kord1i = 0
-            me%linc = me%linc - 1
-            if (me%linc + 9 < 0) then
-               next = s1510
-               cycle machine
-            end if
-            if (me%linc + 9 == 0) then
-               next = s1520
-               cycle machine
-            end if
-            TSPECS(1) = me%tn + (me%aa_tp + me%aa_tp)
-            me%aa_tp1 = F(me%kemax)
-            me%aa_tp2 = F(me%ndtf + me%numdt * me%kemax - me%numdt)
-            next = s1780
-      case (s0800)
+                  continue
+                  me%kord1i = 0
+                  me%linc = me%linc - 1
+                  if (me%linc + 9 < 0) then
+                     next = s1510
+                     cycle section
+                  end if
+                  if (me%linc + 9 == 0) then
+                     next = s1520
+                     cycle section
+                  end if
+                  TSPECS(1) = me%tn + (me%aa_tp + me%aa_tp)
+                  me%aa_tp1 = F(me%kemax)
+                  me%aa_tp2 = F(me%ndtf + me%numdt * me%kemax - me%numdt)
+                  next = s1780
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine start_integration
+
+         recursive subroutine end_of_step()
+            !! Update variables at the end of a step, and test for the various
+            !! types of output (end of step, output points, step counts, dumps).
+            section: do
+            select case (next)
+            case (s0800)
 ! END OF SPECIAL CODE FOR INITIALIZATION AT THE START
 ! ********
 ! UPDATE VARIABLES TO PREPARE FOR NEXT STEP
 ! ********
-            me%ldt = 0
-            me%eimin = C2P5M3+me%eimin*(C6*me%eave+me%eimax)/((me%eimin+C1)*(C6*me%eimax+me%eave))
-            next = s0810
-      case (s0810)
-            do J = 1, me%ny
-               Y(me%nyny + J - 1) = Y(J)
-            end do
-            me%tn = TSPECS(1)
+                  me%ldt = 0
+                  me%eimin = C2P5M3+me%eimin*(C6*me%eave+me%eimax)/((me%eimin+C1)*(C6*me%eimax+me%eave))
+                  next = s0810
+            case (s0810)
+                  do J = 1, me%ny
+                     Y(me%nyny + J - 1) = Y(J)
+                  end do
+                  me%tn = TSPECS(1)
 ! ********
 ! TEST FOR VARIOUS TYPES OF OUTPUT
 ! ********
 !     TEST FOR END OF STEP OUTPUT (OR IF DUMP OUTPUT TO BE TESTED FOR)
-            if (me%iop(6) == 0) then
-               next = s0840
-               cycle machine
-            end if
+                  if (me%iop(6) == 0) then
+                     next = s0840
+                     cycle section
+                  end if
 !   SET UP FOR END OF STEP OUTPUT
-            me%kord1i = 6
-            next = s1810
-      case (s0830)
+                  me%kord1i = 6
+                  next = s1810
+            case (s0830)
 !     SET UP AFTER OTHER COMPUTATIONS HAVE BEEN MADE (TSPECS(1)/=TN)
-            me%kord1i = 6
-            next = s0860
-      case (s0840)
+                  me%kord1i = 6
+                  next = s0860
+            case (s0840)
 !     TEST FOR AN OUTPUT POINT
-            if (me%g(1,1) * (me%tmarka(1) - me%tn) <= 0) then
-               next = s1760
-               cycle machine
-            end if
+                  if (me%g(1,1) * (me%tmarka(1) - me%tn) <= 0) then
+                     next = s1760
+                     cycle section
+                  end if
 !     TEST FOR TOO MANY STEPS OUTPUT
-            continue
-            if (me%ksout > me%kstep) then
-               next = s0890
-               cycle machine
-            end if
-            me%kord1i = 4
-            next = s0860
-      case (s0860)
-            if (TSPECS(1) == me%tn) then
-               next = s1810
-               cycle machine
-            end if
-            next = s0870
-      case (s0870)
+                  continue
+                  if (me%ksout > me%kstep) then
+                     next = s0890
+                     cycle section
+                  end if
+                  me%kord1i = 4
+                  next = s0860
+            case (s0860)
+                  if (TSPECS(1) == me%tn) then
+                     next = s1810
+                     cycle section
+                  end if
+                  next = s0870
+            case (s0870)
 !     GO INTERPOLATE VALUES AT END OF LAST STEP
-            TSPECS(1) = me%tn
-            next = s1780
-      case (s0880)
+                  TSPECS(1) = me%tn
+                  next = s1780
+            case (s0880)
 !     CONTINUE AFTER TOO MANY STEPS OUTPUT
-            continue
-            me%ksout = me%kstep + me%iop(4)
-            next = s0890
-      case (s0890)
-            continue
+                  continue
+                  me%ksout = me%kstep + me%iop(4)
+                  next = s0890
+            case (s0890)
+                  continue
 !++  Code for DUMP is active
-            if (me%iop(9) == 0) then
-               next = s0920
-               cycle machine
-            end if
+                  if (me%iop(9) == 0) then
+                     next = s0920
+                     cycle section
+                  end if
 !++  Code for DUMP is active
-            me%kqmxis = me%kqmaxi
-            me%kis = me%kis + 1
-            if (me%kis /= 0) then
-               next = s0920
-               cycle machine
-            end if
-            next = s0900
-      case (s0900)
+                  me%kqmxis = me%kqmaxi
+                  me%kis = me%kis + 1
+                  if (me%kis /= 0) then
+                     next = s0920
+                     cycle section
+                  end if
+                  next = s0900
+            case (s0900)
 !.   TIME TO DUMP THE SOLUTION
-            me%kord1i = 9
+                  me%kord1i = 9
 !.    SET TO UPDATE THE DIFFERENCE TABLE
-            if (me%ldt == 1) then
-               next = s1810
-               cycle machine
-            end if
+                  if (me%ldt == 1) then
+                     next = s1810
+                     cycle section
+                  end if
 ! Note that doing this update can lead to very small differences in the
 ! results because of round off differences.
-            me%ldt = -2
-            next = s1780
-      case (s0920)
+                  me%ldt = -2
+                  next = s1780
+            case (s0920)
 !++  End
 ! END OF TESTING FOR VARIOUS TYPES OF OUTPUT
 !   TEST IF STEPSIZE MAY BE INCREASED OR IF TESTS SHOULD BE MADE
 !   FOR DECREASING THE STEPSIZE (OR IF STARTING OR USER SELECTING H)
-            me%kstep = me%kstep + 1
-            if (me%linc == 0) then
-               next = s0980
-               cycle machine
-            end if
-            if (me%linc > 0) then
-               next = s0940
-               cycle machine
-            end if
-            continue
+                  me%kstep = me%kstep + 1
+                  if (me%linc == 0) then
+                     next = s0980
+                     cycle section
+                  end if
+                  if (me%linc > 0) then
+                     next = s0940
+                     cycle section
+                  end if
+                  continue
 !     **** ONLY POSSIBLE VALUES AT THIS POINT ARE
 !          LINC = -2 OR -5
-            if (me%linc + 5 == 0) then
-               next = s1110
-               cycle machine
-            end if
-            next = s1120
-      case (s0940)
+                  if (me%linc + 5 == 0) then
+                     next = s1110
+                     cycle section
+                  end if
+                  next = s1120
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine end_of_step
+
+         recursive subroutine select_stepsize()
+            !! Select the step size for the next step: increase, keep or
+            !! reduce it, within the limits HMIN and HMAX.
+            section: do
+            select case (next)
+            case (s0940)
 ! ********
 ! ERROR ESTIMATES INDICATE STEPSIZE CAN BE INCREASED
 ! ********
-            me%hc = me%hincc
-            if (me%linc > 1) me%hc = me%hc ** me%linc
-            me%g(1,1) = me%hc * me%g(1,1)
+                  me%hc = me%hincc
+                  if (me%linc > 1) me%hc = me%hc ** me%linc
+                  me%g(1,1) = me%hc * me%g(1,1)
 !     TEST IF NEW STEPSIZE IS TOO BIG
-            if (abs(me%g(1,1)) > me%hmax) then
-               if (me%hmax <= 0) then
-                  next = s0970
-                  cycle machine
-               end if
-               next = s0960
-               cycle machine
-            end if
-            next = s0950
-      case (s0950)
-            me%eave = me%eimax
-            me%robnd = CP3 + me%hincc
-            next = s1110
-      case (s0960)
+                  if (abs(me%g(1,1)) > me%hmax) then
+                     if (me%hmax <= 0) then
+                        next = s0970
+                        cycle section
+                     end if
+                     next = s0960
+                     cycle section
+                  end if
+                  next = s0950
+            case (s0950)
+                  me%eave = me%eimax
+                  me%robnd = CP3 + me%hincc
+                  next = s1110
+            case (s0960)
 !     NEW STEPSIZE IS TOO BIG
-            if (abs(me%xi(1)) >= me%hmaxp9) then
-               next = s0970
-               cycle machine
-            end if
-            me%g(1,1) = sign(me%hmax, me%g(1,1))
-            next = s0950
-      case (s0970)
+                  if (abs(me%xi(1)) >= me%hmaxp9) then
+                     next = s0970
+                     cycle section
+                  end if
+                  me%g(1,1) = sign(me%hmax, me%g(1,1))
+                  next = s0950
+            case (s0970)
 !     RESTORE THE OLD STEPSIZE
-            me%g(1,1) = me%xi(1)
-            me%linc = 0
-            next = s1150
-      case (s0980)
+                  me%g(1,1) = me%xi(1)
+                  me%linc = 0
+                  next = s1150
+            case (s0980)
 ! END OF CODE FOR CASE WHEN ERROR ESTIMATES INDICATE STEPSIZE INCREASE
 ! ********
 ! TEST IF ESTIMATED ERRORS INDICATE STEPSIZE SHOULD BE DECREASED
 ! ********
-            me%robnd = C1P3
-            if (me%eimax <= me%eave) then
-               next = s0990
-               cycle machine
-            end if
-            me%eave = me%eave + CP4 * (me%eimax - me%eave)
-            if ((me%eimax * me%emax) < C1M3) then
-               next = s1000
-               cycle machine
-            end if
-            next = s1010
-      case (s0990)
-            me%eave = me%eimax
-            if ((me%eimax * me%emax) >= me%eimin) then
-               next = s1010
-               cycle machine
-            end if
-            next = s1000
-      case (s1000)
-            me%robnd = CP3 + (me%sigma(me%kqmaxs)/me%sigma(me%kqmaxs-1))
-            next = s1180
-      case (s1010)
+                  me%robnd = C1P3
+                  if (me%eimax <= me%eave) then
+                     next = s0990
+                     cycle section
+                  end if
+                  me%eave = me%eave + CP4 * (me%eimax - me%eave)
+                  if ((me%eimax * me%emax) < C1M3) then
+                     next = s1000
+                     cycle section
+                  end if
+                  next = s1010
+            case (s0990)
+                  me%eave = me%eimax
+                  if ((me%eimax * me%emax) >= me%eimin) then
+                     next = s1010
+                     cycle section
+                  end if
+                  next = s1000
+            case (s1000)
+                  me%robnd = CP3 + (me%sigma(me%kqmaxs)/me%sigma(me%kqmaxs-1))
+                  next = s1180
+            case (s1010)
 !     TEST IF STEPSIZE SHOULD BE REDUCED
-            if (me%emax * me%eimax < EXR * me%eave) then
-               next = s1180
-               cycle machine
-            end if
+                  if (me%emax * me%eimax < EXR * me%eave) then
+                     next = s1180
+                     cycle section
+                  end if
 ! ********
 ! ERROR ESTIMATES INDICATE STEPSIZE SHOULD BE REDUCED
 ! ********
-            me%hc = me%hdec
-            if (me%eimin <= EIMINO) then
-               next = s1030
-               cycle machine
-            end if
-            me%eimin = EIMINO
-            me%hc = CP875
-            next = s1030
-      case (s1030)
-            me%g(1,1) = me%hc * me%xi(1)
-            if (me%lsc == 1) then
-               next = s1080
-               cycle machine
-            end if
-            if (me%lsc > 1) then
-               next = s1090
-               cycle machine
-            end if
-            next = s1040
-      case (s1040)
-            if (abs(me%g(1,1)) >= me%hmin) then
-               next = s1090
-               cycle machine
-            end if
-            if (abs(CP875*me%xi(1)) <= me%hmin) then
-               if (me%linc < 0) then
-                  next = s1050
-                  cycle machine
-               end if
-               next = s0970
-               cycle machine
-            end if
-            me%g(1,1) = sign(me%hmin, me%g(1,1))
-            next = s1090
-      case (s1050)
+                  me%hc = me%hdec
+                  if (me%eimin <= EIMINO) then
+                     next = s1030
+                     cycle section
+                  end if
+                  me%eimin = EIMINO
+                  me%hc = CP875
+                  next = s1030
+            case (s1030)
+                  me%g(1,1) = me%hc * me%xi(1)
+                  if (me%lsc == 1) then
+                     next = s1080
+                     cycle section
+                  end if
+                  if (me%lsc > 1) then
+                     next = s1090
+                     cycle section
+                  end if
+                  next = s1040
+            case (s1040)
+                  if (abs(me%g(1,1)) >= me%hmin) then
+                     next = s1090
+                     cycle section
+                  end if
+                  if (abs(CP875*me%xi(1)) <= me%hmin) then
+                     if (me%linc < 0) then
+                        next = s1050
+                        cycle section
+                     end if
+                     next = s0970
+                     cycle section
+                  end if
+                  me%g(1,1) = sign(me%hmin, me%g(1,1))
+                  next = s1090
+            case (s1050)
 !     STEPSIZE IS TOO SMALL TO BE REDUCED
 !     SET UP ERROR INDICATORS AND PREPARE FOR RETURN TO USER
-            me%kord1i = 8
-            next = s2240
-      case (s1070)
+                  me%kord1i = 8
+                  next = s2240
+            case (s1070)
 !     PROCEED WITH CURRENT STEPSIZE DESPITE ERROR BEING TOO BIG
-            me%g(1,1) = me%xi(1)
-            TSPECS(2) = me%g(1,1)
-            me%emax = C0
-            me%linc = 0
-            if (me%kord1i < 2) then
-               next = s1420
-               cycle machine
-            end if
-            next = s1430
-      case (s1080)
+                  me%g(1,1) = me%xi(1)
+                  TSPECS(2) = me%g(1,1)
+                  me%emax = C0
+                  me%linc = 0
+                  if (me%kord1i < 2) then
+                     next = s1420
+                     cycle section
+                  end if
+                  next = s1430
+            case (s1080)
 !     SET LSC TO END STARTING PHASE
-            me%lsc = 2
-            next = s1090
-      case (s1090)
+                  me%lsc = 2
+                  next = s1090
+            case (s1090)
 !     CHECK IF REPEATING A STEP
-            if (me%linc /= -1) then
-               next = s1110
-               cycle machine
-            end if
-            next = s1100
-      case (s1100)
+                  if (me%linc /= -1) then
+                     next = s1110
+                     cycle section
+                  end if
+                  next = s1100
+            case (s1100)
 !   WHEN REPEATING A STEP, BACK UP THE DIFFERENCES AND STEPSIZE INFO.
-            call DIVABU(me, F, KORD)
+                  call DIVABU(me, F, KORD)
 !   TEST IF NOISE TEST (LINC = -7) OR IF H IS NOT
 !     BEING CHANGED (LINC = -4)
-            if (me%linc + 4 < 0) then
-               next = s1780
-               cycle machine
-            end if
-            if (me%linc + 4 == 0) then
-               next = s1180
-               cycle machine
-            end if
-            next = s1110
-      case (s1110)
+                  if (me%linc + 4 < 0) then
+                     next = s1780
+                     cycle section
+                  end if
+                  if (me%linc + 4 == 0) then
+                     next = s1180
+                     cycle section
+                  end if
+                  next = s1110
+            case (s1110)
 ! ********
 ! STEPSIZE IS TO BE CHANGED
 ! ********
-            continue
+                  continue
 ! MODIFY STEPSIZE TO REDUCE ROUNDOFF ERROR IN ACCUMULATING INDEP. VAR.
-            me%aa_tp = C2 * abs(me%tn) + C4096 * abs(me%g(1,1))
-            me%aa_tp = (me%aa_tp + abs(me%g(1,1))) - me%aa_tp
-            if (me%aa_tp /= C0) me%g(1,1) = sign(me%aa_tp, me%g(1,1))
+                  me%aa_tp = C2 * abs(me%tn) + C4096 * abs(me%g(1,1))
+                  me%aa_tp = (me%aa_tp + abs(me%g(1,1))) - me%aa_tp
+                  if (me%aa_tp /= C0) me%g(1,1) = sign(me%aa_tp, me%g(1,1))
 !     TEST IF NEW STEPSIZE SELECTED ACTUALLY GIVES A CHANGE
-            if (me%g(1,1) == TSPECS(2)) then
-               next = s1140
-               cycle machine
-            end if
-            next = s1115
-      case (s1115)
-            TSPECS(2) = me%g(1,1)
-            if (me%iop(8) == 0) then
-               next = s1140
-               cycle machine
-            end if
-            next = s1120
-      case (s1120)
+                  if (me%g(1,1) == TSPECS(2)) then
+                     next = s1140
+                     cycle section
+                  end if
+                  next = s1115
+            case (s1115)
+                  TSPECS(2) = me%g(1,1)
+                  if (me%iop(8) == 0) then
+                     next = s1140
+                     cycle section
+                  end if
+                  next = s1120
+            case (s1120)
 !     SETUP TO TELL USER ABOUT STEPSIZE CHANGE (OR TO CHANGE STEPSIZE)
-            me%kord1i = 8
-            next = s0860
-      case (s1130)
+                  me%kord1i = 8
+                  next = s0860
+            case (s1130)
 !     RETURN AFTER TELLING USER ABOUT STEPSIZE CHANGE
-            me%g(1,1) = TSPECS(2)
-            next = s1140
-      case (s1140)
-            if (me%g(1,1) /= me%xi(1)) me%kqicon = -1
-            next = s1150
-      case (s1150)
-            me%hc = min(EOVEP2, abs(me%g(1,1))) / EEPS2
+                  me%g(1,1) = TSPECS(2)
+                  next = s1140
+            case (s1140)
+                  if (me%g(1,1) /= me%xi(1)) me%kqicon = -1
+                  next = s1150
+            case (s1150)
+                  me%hc = min(EOVEP2, abs(me%g(1,1))) / EEPS2
 ! ********
 ! PREPARE FOR BEGINNING A NEW STEP
 ! ********
-            if (me%linc > 0) then
-               me%linc = min(me%linc, me%lincq) + me%lincq
-               next = s1190
-               cycle machine
-            end if
-            next = s1180
-      case (s1180)
-            me%linc = me%lincd
-            next = s1190
-      case (s1190)
-            if (me%hc > abs(me%tn)) then
-               next = s1200
-               cycle machine
-            end if
+                  if (me%linc > 0) then
+                     me%linc = min(me%linc, me%lincq) + me%lincq
+                     next = s1190
+                     cycle section
+                  end if
+                  next = s1180
+            case (s1180)
+                  me%linc = me%lincd
+                  next = s1190
+            case (s1190)
+                  if (me%hc > abs(me%tn)) then
+                     next = s1200
+                     cycle section
+                  end if
 !     **** GIVE SINGULARITY DIAGNOSTIC
-            me%kord1i = 5
-            next = s2240
-      case (s1200)
-            TSPECS(1) = me%tn + me%g(1,1)
-            if (me%lex == 0) then
-               next = s1250
-               cycle machine
-            end if
-            if (me%g(1,1) * (TSPECS(1) - me%tmarka(2)) < C0) then
-               next = s1250
-               cycle machine
-            end if
-            TSPECS(1) = me%tmarka(2)
-            me%g(1,1) = me%tmarka(2) - me%tn
-            me%linc = 64
-            if (me%lex > 0) then
-               next = s1240
-               cycle machine
-            end if
-            if ((me%lsc < 4) .and. (me%g(1,1) / me%xi(1) < CP3)) then
-               next = s1230
-               cycle machine
-            end if
-            next = s1220
-      case (s1220)
-            me%g(1,1) = CP875 * me%g(1,1)
-            next = s1110
-      case (s1230)
+                  me%kord1i = 5
+                  next = s2240
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine select_stepsize
+
+         recursive subroutine begin_step()
+            !! Begin a new step: set TSPECS(1), compute the integration
+            !! coefficients (DIVAHC) and predict Y (DIVAPR).
+            section: do
+            select case (next)
+            case (s1200)
+                  TSPECS(1) = me%tn + me%g(1,1)
+                  if (me%lex == 0) then
+                     next = s1250
+                     cycle section
+                  end if
+                  if (me%g(1,1) * (TSPECS(1) - me%tmarka(2)) < C0) then
+                     next = s1250
+                     cycle section
+                  end if
+                  TSPECS(1) = me%tmarka(2)
+                  me%g(1,1) = me%tmarka(2) - me%tn
+                  me%linc = 64
+                  if (me%lex > 0) then
+                     next = s1240
+                     cycle section
+                  end if
+                  if ((me%lsc < 4) .and. (me%g(1,1) / me%xi(1) < CP3)) then
+                     next = s1230
+                     cycle section
+                  end if
+                  next = s1220
+            case (s1220)
+                  me%g(1,1) = CP875 * me%g(1,1)
+                  next = s1110
+            case (s1230)
 !     **** GIVE OUTPUT AT CURRENT TMARK (WITH EXTRAPOLATION)
-            me%kord1i = -me%kmark
-            next = s1770
-      case (s1240)
+                  me%kord1i = -me%kmark
+                  next = s1770
+            case (s1240)
 !     **** INTEGRATE TO TMARKX
-            me%kqicon = -1
-            next = s1250
-      case (s1250)
+                  me%kqicon = -1
+                  next = s1250
+            case (s1250)
 !   TEST IF SUBROUTINE FOR COMPUTING INTEGRATION COEFF. SHOULD BE CALLED
-            continue
+                  continue
 !++  Code for ~STIFF is active
-            if (me%kqmaxi < me%kqicon) then
-               next = s1320
-               cycle machine
-            end if
+                  if (me%kqmaxi < me%kqicon) then
+                     next = s1320
+                     cycle section
+                  end if
 !++  End
 !   GO COMPUTE COEFFICIENTS REQUIRED FOR THE INTEGRATION
 !     TEST IF STARTING
-            if (me%lsc < 7) then
-               next = s1310
-               cycle machine
-            end if
-            next = s1260
-      case (s1260)
-            me%kqmaxi = 2
+                  if (me%lsc < 7) then
+                     next = s1310
+                     cycle section
+                  end if
+                  next = s1260
+            case (s1260)
+                  me%kqmaxi = 2
 !   INITIALIZE FOR EQUATIONS WHICH ARE NOT STIFF
-            me%kqmaxd = 0
-            call DIVAHC(me)
-            J = me%ndtf
-            do I = 1, me%nte
-               KORD(I + 3) = 1
+                  me%kqmaxd = 0
+                  call DIVAHC(me)
+                  J = me%ndtf
+                  do I = 1, me%nte
+                     KORD(I + 3) = 1
 !     INITIALIZE THE DIFFERENCE TABLE
-               if (me%ldt == -4) F(J) = F(I)
-               F(J + 1) = C0
-               F(J + 2) = C0
-               continue
-               J = J + me%numdt
-            end do
-            if (me%lsc == 5) then
-               next = s1340
-               cycle machine
-            end if
-            me%lsc = 7
-            me%ldt = 1
-            next = s1330
-      case (s1310)
+                     if (me%ldt == -4) F(J) = F(I)
+                     F(J + 1) = C0
+                     F(J + 2) = C0
+                     continue
+                     J = J + me%numdt
+                  end do
+                  if (me%lsc == 5) then
+                     next = s1340
+                     cycle section
+                  end if
+                  me%lsc = 7
+                  me%ldt = 1
+                  next = s1330
+            case (s1310)
 !   INTEGRATION IS NOT BEING STARTED
-            K = KORD(me%kemax + 3)
-            me%sigmas = me%sigma(K)
-            call DIVAHC(me)
+                  K = KORD(me%kemax + 3)
+                  me%sigmas = me%sigma(K)
+                  call DIVAHC(me)
 !     **** ADJUST EAVE
-            me%aa_tps1 = me%beta(K)
-            if (me%aa_tps1 > C1) me%aa_tps1 = CP5 * me%aa_tps1 + CP5
-            me%eave = me%eave * me%aa_tps1 * (me%sigma(K) / me%sigmas)
+                  me%aa_tps1 = me%beta(K)
+                  if (me%aa_tps1 > C1) me%aa_tps1 = CP5 * me%aa_tps1 + CP5
+                  me%eave = me%eave * me%aa_tps1 * (me%sigma(K) / me%sigmas)
 !     TEST BELOW USED TO GET SAME RESULTS WITH/WITHOUT EXTRA EQUATIONS
-            if (K > me%kqicon) me%lsc = max(me%lsc, -3)
-            next = s1320
-      case (s1320)
+                  if (K > me%kqicon) me%lsc = max(me%lsc, -3)
+                  next = s1320
+            case (s1320)
 ! END OF SPECIAL LOGIC FOR CASE WHEN INTEG. COEFF. ROUTINE IS CALLED
-            continue
-            next = s1330
-      case (s1330)
+                  continue
+                  next = s1330
+            case (s1330)
 ! ********
 ! PREDICT Y
 ! ********
-            continue
+                  continue
 !++  Code for ~ARGM is active
-            call DIVAPR(me, Y, Y(me%nyny), F, KORD)
-            next = s1340
-      case (s1340)
+                  call DIVAPR(me, Y, Y(me%nyny), F, KORD)
+                  next = s1340
+            case (s1340)
 !     GO GET PREDICTED DERIVATIVES
-            me%kord1i = me%kpred
-            next = s1350
-      case (s1350)
+                  me%kord1i = me%kpred
+                  next = s1350
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine begin_step
+
+         recursive subroutine derivatives_and_corrector()
+            !! Call DIVAF (or return for reverse communication), then
+            !! correct Y (DIVACR) and test the estimated error.
+            section: do
+            select case (next)
+            case (s1350)
 ! ********
 ! CALL DIVAF  (OR RETURN)
 ! ********
-            me%kord2i = 0
-            next = s1360
-      case (s1360)
-            KORD(1) = me%kord1i
-            KORD(2) = 0
-            if (me%iop(13) /= 0) return
-            call DIVAF(me, TSPECS(1), Y, F, KORD(1))
-            next = s1380
-      case (s1380)
+                  me%kord2i = 0
+                  next = s1360
+            case (s1360)
+                  KORD(1) = me%kord1i
+                  KORD(2) = 0
+                  if (me%iop(13) /= 0) then
+                     next = s_return
+                     return
+                  end if
+                  call DIVAF(me, TSPECS(1), Y, F, KORD(1))
+                  next = s1380
+            case (s1380)
 !     TEST FOR SPECIAL USER RETURN
-            if (KORD(1) < 0) then
-               next = s2120
-               cycle machine
-            end if
+                  if (KORD(1) < 0) then
+                     next = s2120
+                     cycle section
+                  end if
 !     TEST FOR SPECIAL CASE
-            if (me%kord2i /= 0) then
-               next = s0660
-               cycle machine
-            end if
+                  if (me%kord2i /= 0) then
+                     next = s0660
+                     cycle section
+                  end if
 ! ********
 ! TRANSFER CONTROL TO PROPER PLACE AFTER COMPUTING DERIVATIVES
 ! ********
-            if (me%kord1i < 2) then
-               next = s1400
-               cycle machine
-            end if
-            if (me%kord1i == 2) then
-               next = s0800
-               cycle machine
-            end if
-            continue
+                  if (me%kord1i < 2) then
+                     next = s1400
+                     cycle section
+                  end if
+                  if (me%kord1i == 2) then
+                     next = s0800
+                     cycle section
+                  end if
+                  continue
 !++  Code for VAREQ is active
-            if (me%ics <= me%icf) then
-               next = s1410
-               cycle machine
-            end if
-            next = s0760
-      case (s1400)
+                  if (me%ics <= me%icf) then
+                     next = s1410
+                     cycle section
+                  end if
+                  next = s0760
+            case (s1400)
 !++  End
 ! ********
 ! PREPARE FOR CORRECTING, AND CORRECT Y
 ! ********
-            me%itolep = 0
-            me%ilgrep = 0
-            me%iy = 1
-            me%eimax = C1M5
-            me%emax = C0
-            me%kqmaxi = 2
-            me%kqmaxs = 2
-            next = s1410
-      case (s1410)
-            continue
+                  me%itolep = 0
+                  me%ilgrep = 0
+                  me%iy = 1
+                  me%eimax = C1M5
+                  me%emax = C0
+                  me%kqmaxi = 2
+                  me%kqmaxs = 2
+                  next = s1410
+            case (s1410)
+                  continue
 !++  Code for ~ARGM is active
-            call DIVACR(me, Y, F, KORD, F(me%ntolf), KORD(me%iop(16)))
+                  call DIVACR(me, Y, F, KORD, F(me%ntolf), KORD(me%iop(16)))
 !     TEST IF ESTIMATED ERROR IS TOO BIG (OR IF DIAGNOSTIC CALLED FOR)
-            if (me%emax > me%erep) then
-               if (me%erep <= 0) then
-                  next = s2210
-                  cycle machine
-               end if
-               next = s1670
-               cycle machine
-            end if
-            next = s1420
-      case (s1420)
-            continue
+                  if (me%emax > me%erep) then
+                     if (me%erep <= 0) then
+                        next = s2210
+                        cycle section
+                     end if
+                     next = s1670
+                     cycle section
+                  end if
+                  next = s1420
+            case (s1420)
+                  continue
 !++  Code for VAREQ is active
-            if (me%iop(18) /= 0) then
-               next = s0760
-               cycle machine
-            end if
-            next = s1430
-      case (s1430)
+                  if (me%iop(18) /= 0) then
+                     next = s0760
+                     cycle section
+                  end if
+                  next = s1430
+            case (s1430)
 !++  End
-            me%kord1i = 2
+                  me%kord1i = 2
 !     TEST IF NOISE APPEARS TO LIMIT PRECISION
-            if (me%emax < C0) then
-               next = s1470
-               cycle machine
-            end if
+                  if (me%emax < C0) then
+                     next = s1470
+                     cycle section
+                  end if
 !++  Code for ~STIFF is active
-            if (me%lsc == 0) then
-               next = s1360
-               cycle machine
-            end if
-            if (me%lsc > 0) then
-               next = s1610
-               cycle machine
-            end if
-            next = s1450
-      case (s1450)
+                  if (me%lsc == 0) then
+                     next = s1360
+                     cycle section
+                  end if
+                  if (me%lsc > 0) then
+                     next = s1610
+                     cycle section
+                  end if
+                  next = s1450
+            case (s1450)
 !     SET LSC=0 IF NOISE NO LONGER APPEARS TO LIMIT PRECISION
 !     OR IF THE END OF THE STARTING PHASE HAS BEEN REACHED
-            me%lsc = 0
-            next = s1460
-      case (s1460)
-            if (me%method < 0) then
-               next = s0800
-               cycle machine
-            end if
-            next = s1350
-      case (s1470)
+                  me%lsc = 0
+                  next = s1460
+            case (s1460)
+                  if (me%method < 0) then
+                     next = s0800
+                     cycle section
+                  end if
+                  next = s1350
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine derivatives_and_corrector
+
+         recursive subroutine noise()
+            !! Noise appears to be limiting the precision: test it, and adjust
+            !! the tolerances or the step size changes.
+            section: do
+            select case (next)
+            case (s1470)
 ! ********
 ! NOISE APPEARS TO BE LIMITING PRECISION
 ! ********
-            continue
-            if (me%lsc <= 0) me%lsc = max(me%lsc - 1, -me%kqmaxs)
-            if (me%lsc == -1) then
-               next = s1460
-               cycle machine
-            end if
-            if (abs(me%emax) < EXR) then
-               next = s1590
-               cycle machine
-            end if
-            me%linc = -7
-            me%aa_tps2 = (C1 + me%beta(me%noiseq - 1)) ** me%noiseq
-            if (me%snoise < EEPS10 * me%aa_tps2) then
-               next = s1550
-               cycle machine
-            end if
-            me%aa_tp = sign(EEPT75 * abs(me%tn) + OVTM75, me%g(1,1))
-            if (abs(me%aa_tp) > abs(me%g(1,1))) then
-               next = s1550
-               cycle machine
-            end if
-            TSPECS(1) = me%tn + me%aa_tp
-            me%kord1i = 0
+                  continue
+                  if (me%lsc <= 0) me%lsc = max(me%lsc - 1, -me%kqmaxs)
+                  if (me%lsc == -1) then
+                     next = s1460
+                     cycle section
+                  end if
+                  if (abs(me%emax) < EXR) then
+                     next = s1590
+                     cycle section
+                  end if
+                  me%linc = -7
+                  me%aa_tps2 = (C1 + me%beta(me%noiseq - 1)) ** me%noiseq
+                  if (me%snoise < EEPS10 * me%aa_tps2) then
+                     next = s1550
+                     cycle section
+                  end if
+                  me%aa_tp = sign(EEPT75 * abs(me%tn) + OVTM75, me%g(1,1))
+                  if (abs(me%aa_tp) > abs(me%g(1,1))) then
+                     next = s1550
+                     cycle section
+                  end if
+                  TSPECS(1) = me%tn + me%aa_tp
+                  me%kord1i = 0
 !     **** GO TO BACK UP THE DIFFERENCES AND GET F(TSPECS(1))
-            next = s1100
-      case (s1510)
+                  next = s1100
+            case (s1510)
 !     **** COMPUTE 2-ND DIFFERENCE AT CLOSE SPACED T VALUES
-            me%aa_tp2 = me%aa_tp3
-            next = s1520
-      case (s1520)
-            me%aa_tp3 = F(me%kemax)
-            me%aa_tps1 = abs((me%aa_tp3 - me%aa_tp1) - (me%aa_tp1 - me%aa_tp2))
-            if ((C16 * me%aa_tps1 * me%aa_tps2) >= me%dnoise) then
-               if (me%linc + 9 == 0) then
-                  next = s0870
-                  cycle machine
-               end if
-               next = s1550
-               cycle machine
-            end if
-            next = s1530
-      case (s1530)
-            continue
-            me%aa_tps2 = CP25 * me%snoise / me%rbq(me%noiseq)
-            do K = 2, me%numdt
-               me%aa_tps1 = me%aa_tps1 + me%aa_tps1
-               me%rbq(K) = max(me%aa_tps1, me%aa_tps2 * me%rbq(K))
-            end do
-            me%linc = 0
+                  me%aa_tp2 = me%aa_tp3
+                  next = s1520
+            case (s1520)
+                  me%aa_tp3 = F(me%kemax)
+                  me%aa_tps1 = abs((me%aa_tp3 - me%aa_tp1) - (me%aa_tp1 - me%aa_tp2))
+                  if ((C16 * me%aa_tps1 * me%aa_tps2) >= me%dnoise) then
+                     if (me%linc + 9 == 0) then
+                        next = s0870
+                        cycle section
+                     end if
+                     next = s1550
+                     cycle section
+                  end if
+                  next = s1530
+            case (s1530)
+                  continue
+                  me%aa_tps2 = CP25 * me%snoise / me%rbq(me%noiseq)
+                  do K = 2, me%numdt
+                     me%aa_tps1 = me%aa_tps1 + me%aa_tps1
+                     me%rbq(K) = max(me%aa_tps1, me%aa_tps2 * me%rbq(K))
+                  end do
+                  me%linc = 0
 
 !FTK Next two lines added 2009-10-15
-            if (abs(me%emax) < me%erep) then
-               next = s1460
-               cycle machine
-            end if
+                  if (abs(me%emax) < me%erep) then
+                     next = s1460
+                     cycle section
+                  end if
 !FTK  LINC = -1  And then on 2015-03-14 commented out this line
 
-            me%g(1,1) = CP875 * me%g(1,1)
-            next = s1040
-      case (s1550)
+                  me%g(1,1) = CP875 * me%g(1,1)
+                  next = s1040
+            case (s1550)
 !     **** SET UP TO GIVE NOISE DIAGNOSTIC
-            me%kord1i = 6
-            next = s2240
-      case (s1560)
+                  me%kord1i = 6
+                  next = s2240
+            case (s1560)
 !     **** AFTER GIVING NOISE DIAGNOSTIC
-            me%kord1i = 2
-            if (KORD(2) >= 0) then
-               me%aa_tps1 = EEPS10
+                  me%kord1i = 2
+                  if (KORD(2) >= 0) then
+                     me%aa_tps1 = EEPS10
 !FTK Next line added 2009-10-15
-               if (me%aa_tps1 < 0.49_wp * me%rbq(2)) then
-                  next = s1530
-                  cycle machine
-               end if
-            end if
+                     if (me%aa_tps1 < 0.49_wp * me%rbq(2)) then
+                        next = s1530
+                        cycle section
+                     end if
+                  end if
 !     **** SET NEW VALUE FOR OFFENDING TOL
-            F(me%ntolf + me%itolep - 1) = me%fdat(7)
-            if (me%linc + 7 /= 0) then
-               next = s1180
-               cycle machine
-            end if
-            me%linc = 0
-            next = s1580
-      case (s1580)
-            if (me%lsc <= 0) then
-               next = s1460
-               cycle machine
-            end if
-            next = s1610
-      case (s1590)
+                  F(me%ntolf + me%itolep - 1) = me%fdat(7)
+                  if (me%linc + 7 /= 0) then
+                     next = s1180
+                     cycle section
+                  end if
+                  me%linc = 0
+                  next = s1580
+            case (s1580)
+                  if (me%lsc <= 0) then
+                     next = s1460
+                     cycle section
+                  end if
+                  next = s1610
+            case (s1590)
 !     **** CHANGE HINCC AND ADJUST SIGMA( )
-            if (me%lsc /= -4) then
-               next = s1580
-               cycle machine
-            end if
-            if (me%hincc == C1P125) then
-               next = s1580
-               cycle machine
-            end if
-            me%aa_tps1 = C1P125 / me%hincc
-            me%aa_tps2 = 1.0_wp
-            do K = 2, me%iop(11)
-               me%aa_tps2 = me%aa_tps2 * me%aa_tps1
-               me%sigma(K) = me%sigma(K) * me%aa_tps2
-            end do
-            me%eave = me%eave * me%aa_tps1 ** (1-KORD(me%kemax+3))
-            me%lincd = 6
-            me%lincq = 12
-            me%hincc = C1P125
-            next = s1460
-      case (s1610)
+                  if (me%lsc /= -4) then
+                     next = s1580
+                     cycle section
+                  end if
+                  if (me%hincc == C1P125) then
+                     next = s1580
+                     cycle section
+                  end if
+                  me%aa_tps1 = C1P125 / me%hincc
+                  me%aa_tps2 = 1.0_wp
+                  do K = 2, me%iop(11)
+                     me%aa_tps2 = me%aa_tps2 * me%aa_tps1
+                     me%sigma(K) = me%sigma(K) * me%aa_tps2
+                  end do
+                  me%eave = me%eave * me%aa_tps1 ** (1-KORD(me%kemax+3))
+                  me%lincd = 6
+                  me%lincq = 12
+                  me%hincc = C1P125
+                  next = s1460
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine noise
+
+         recursive subroutine starting_phase()
+            !! Special logic for the first steps of an integration.
+            section: do
+            select case (next)
+            case (s1610)
 !   END OF CODE FOR CASE WHEN NOISE APPEARS TO LIMIT PRECISION
 ! ********
 ! SPECIAL LOGIC FOR STARTING THE INTEGRATION
 ! ********
-            if (me%lsc == 1) then
-               next = s0800
-               cycle machine
-            end if
-            me%lsc = me%lsc - 1
-            if (me%lsc == 2) then
-               next = s1640
-               cycle machine
-            end if
-            if (me%lsc > 2) then
-               next = s1650
-               cycle machine
-            end if
-            if (me%eimax <= (CP0625*me%eave*(me%sigma(me%kqmaxs)/me%sigmas)*(me%beta(me%kqmaxs+   1))**2)) then
-               next = s0800
-               cycle machine
-            end if
-            next = s1630
-      case (s1630)
-            me%ksstrt = me%kstep + 2
+                  if (me%lsc == 1) then
+                     next = s0800
+                     cycle section
+                  end if
+                  me%lsc = me%lsc - 1
+                  if (me%lsc == 2) then
+                     next = s1640
+                     cycle section
+                  end if
+                  if (me%lsc > 2) then
+                     next = s1650
+                     cycle section
+                  end if
+                  if (me%eimax <= (CP0625*me%eave*(me%sigma(me%kqmaxs)/me%sigmas)*(me%beta(me%kqmaxs+   1))**2)) then
+                     next = s0800
+                     cycle section
+                  end if
+                  next = s1630
+            case (s1630)
+                  me%ksstrt = me%kstep + 2
 !   TEST IF STEPSIZE IS TOO SMALL BEFORE ENDING STARTING PHASE
-            if (abs(me%g(1,1)) >= me%hmin) then
-               next = s1450
-               cycle machine
-            end if
+                  if (abs(me%g(1,1)) >= me%hmin) then
+                     next = s1450
+                     cycle section
+                  end if
 !     GIVE DIAGNOSTIC FOR STEPSIZE TOO SMALL AT END OF START
-            me%kord1i = 7
-            next = s2240
-      case (s1640)
+                  me%kord1i = 7
+                  next = s2240
+            case (s1640)
 !   SET LSC TO DO ONE DERIVATIVE EVAL. PER STEP
-            me%lsc = 1
-            next = s0800
-      case (s1650)
+                  me%lsc = 1
+                  next = s0800
+            case (s1650)
 !     TEST IF FIRST TIME THROUGH THE FIRST STEP
-            if (me%lsc == 6) then
-               next = s1340
-               cycle machine
-            end if
+                  if (me%lsc == 6) then
+                     next = s1340
+                     cycle section
+                  end if
 !     END STARTING PHASE IF CONVERGENCE OF CORRECTOR ITERATES TOO SLOW
-            if (me%ldt == -5) then
-               next = s1660
-               cycle machine
-            end if
-            me%lsc = min(me%lsc, 4)
-            next = s0800
-      case (s1660)
-            me%ldt = 0
-            if (me%lsc == 4) then
-               next = s1630
-               cycle machine
-            end if
-            next = s1260
-      case (s1670)
+                  if (me%ldt == -5) then
+                     next = s1660
+                     cycle section
+                  end if
+                  me%lsc = min(me%lsc, 4)
+                  next = s0800
+            case (s1660)
+                  me%ldt = 0
+                  if (me%lsc == 4) then
+                     next = s1630
+                     cycle section
+                  end if
+                  next = s1260
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine starting_phase
+
+         recursive subroutine error_too_big()
+            !! The estimated error is too big: repeat the step with a
+            !! smaller step size, or restart.
+            section: do
+            select case (next)
+            case (s1670)
 ! END OF SPECIAL LOGIC FOR STARTING THE INTEGRATION
 ! ********
 ! ESTIMATED ERROR IS TOO BIG
 ! ********
-            if (me%beta(2) < C1) then
-               next = s1690
-               cycle machine
-            end if
-            if (me%beta(2) == C1) then
-               next = s1730
-               cycle machine
-            end if
-            me%hc = C1 / me%beta(2)
-            if (me%beta(2) >= C1P125) then
-               next = s1740
-               cycle machine
-            end if
-            next = s1690
-      case (s1690)
-            if (me%beta(2) > CP1) then
-               next = s1730
-               cycle machine
-            end if
+                  if (me%beta(2) < C1) then
+                     next = s1690
+                     cycle section
+                  end if
+                  if (me%beta(2) == C1) then
+                     next = s1730
+                     cycle section
+                  end if
+                  me%hc = C1 / me%beta(2)
+                  if (me%beta(2) >= C1P125) then
+                     next = s1740
+                     cycle section
+                  end if
+                  next = s1690
+            case (s1690)
+                  if (me%beta(2) > CP1) then
+                     next = s1730
+                     cycle section
+                  end if
 !   REQUIRED STEPSIZE REDUCTION IS TOO RAPID -- GIVE A DIAGNOSTIC
-            me%kord1i = 4
-            next = s2240
-      case (s1700)
+                  me%kord1i = 4
+                  next = s2240
+            case (s1700)
 !
 !     TEST KORD(2) AFTER ABOVE DIAGNOSTIC OR A DISCONTINUITY DIAGNOSTIC
-            continue
-            if (KORD(2) == 0) then
-               next = s1730
-               cycle machine
-            end if
-            next = s1710
-      case (s1710)
+                  continue
+                  if (KORD(2) == 0) then
+                     next = s1730
+                     cycle section
+                  end if
+                  next = s1710
+            case (s1710)
 !  TEST IF SOLUTION MUST BE DUMPED BEFORE A RESTART
-            me%linc = -1
+                  me%linc = -1
 !++  Code for DUMP is active
-            if (me%iop(9) == 0) then
-               next = s1750
-               cycle machine
-            end if
-            if (me%kis == 2) then
-               next = s1750
-               cycle machine
-            end if
-            me%linc = -6
-            next = s1720
-      case (s1720)
+                  if (me%iop(9) == 0) then
+                     next = s1750
+                     cycle section
+                  end if
+                  if (me%kis == 2) then
+                     next = s1750
+                     cycle section
+                  end if
+                  me%linc = -6
+                  next = s1720
+            case (s1720)
 !.    GO DUMP SOLUTION BEFORE REPEATING THE STEP
-            me%kqmaxi = me%kqmxis
+                  me%kqmaxi = me%kqmxis
 !++  Code for DUMP is active
-            call DIVABU(me, F, KORD)
-            next = s0900
-      case (s1730)
+                  call DIVABU(me, F, KORD)
+                  next = s0900
+            case (s1730)
 !++  End
 !   SET UP TO REPEAT THE STEP
-            me%hc = CP5
-            next = s1740
-      case (s1740)
-            me%linc = -1
-            if (me%lsc <= 3) then
-               next = s1030
-               cycle machine
-            end if
-            next = s1750
-      case (s1750)
+                  me%hc = CP5
+                  next = s1740
+            case (s1740)
+                  me%linc = -1
+                  if (me%lsc <= 3) then
+                     next = s1030
+                     cycle section
+                  end if
+                  next = s1750
+            case (s1750)
 !   RESTART THE INTEGRATION IF ERROR IS TOO BIG ON FIRST OR SECOND STEP
 ! LOOP TO SELECT A NEW INITIAL STEPSIZE
-            me%lsc = 7
-            next = s1755
-      case (s1755)
-            me%g(1,1) = me%g(1,1) * CP5
-            me%emax = me%emax * CP25
-            if (me%emax >= CP3) then
-               next = s1755
-               cycle machine
-            end if
-            next = s1090
-      case (s1760)
+                  me%lsc = 7
+                  next = s1755
+            case (s1755)
+                  me%g(1,1) = me%g(1,1) * CP5
+                  me%emax = me%emax * CP25
+                  if (me%emax >= CP3) then
+                     next = s1755
+                     cycle section
+                  end if
+                  next = s1090
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine error_too_big
+
+         recursive subroutine give_output()
+            !! An output point has been reached: interpolate, call DIVAO (or
+            !! return), and go on as directed by the output type.
+            section: do
+            select case (next)
+            case (s1760)
 !   END OF SELECTING A NEW INITIAL STEPSIZE
 ! END OF LOGIC FOR CASE WHEN ESTIMATED ERROR IS TOO BIG
 ! ********
 ! INTEGRATION HAS REACHED AN OUTPUT POINT
 ! ********
-            if (me%kmark == 0) then
-               next = s1920
-               cycle machine
-            end if
-            me%kord1i = min(me%kmark, 5)
-            KORD(3) = me%kmark
-            if (TSPECS(1) == me%tmarka(1)) then
-               next = s1790
-               cycle machine
-            end if
-            next = s1770
-      case (s1770)
-            TSPECS(1) = me%tmarka(1)
-            next = s1780
-      case (s1780)
-            call DIVAIN(me, TSPECS(1), Y, F, KORD)
-            next = s1790
-      case (s1790)
-            continue
-            if (me%kord1i == 0) then
-               next = s0730
-               cycle machine
-            end if
-            if (me%kord1i > 0) then
-               next = s1810
-               cycle machine
-            end if
+                  if (me%kmark == 0) then
+                     next = s1920
+                     cycle section
+                  end if
+                  me%kord1i = min(me%kmark, 5)
+                  KORD(3) = me%kmark
+                  if (TSPECS(1) == me%tmarka(1)) then
+                     next = s1790
+                     cycle section
+                  end if
+                  next = s1770
+            case (s1770)
+                  TSPECS(1) = me%tmarka(1)
+                  next = s1780
+            case (s1780)
+                  call DIVAIN(me, TSPECS(1), Y, F, KORD)
+                  next = s1790
+            case (s1790)
+                  continue
+                  if (me%kord1i == 0) then
+                     next = s0730
+                     cycle section
+                  end if
+                  if (me%kord1i > 0) then
+                     next = s1810
+                     cycle section
+                  end if
 !   OUTPUT POINT IS OBTAINED BY EXTRAPOLATION
-            continue
+                  continue
 !++  Code for EXTRAP is active
-            me%kord1i = -me%kord1i
-            me%kord2i = -7
-            me%iop(17) = 4
+                  me%kord1i = -me%kord1i
+                  me%kord2i = -7
+                  me%iop(17) = 4
 !.  TEST IF GSTOP-S ARE PRESENT
 !++  Code for EXTRAP &  GSTOP is active
-            if (me%ngtot == 0) then
-               next = s1820
-               cycle machine
-            end if
-            me%igflg = 4
-            me%iop(17) = 2
-            me%kord1i = 7
-            if (me%iop(7) == 0) then
-               next = s1820
-               cycle machine
-            end if
-            next = s0740
-      case (s1810)
+                  if (me%ngtot == 0) then
+                     next = s1820
+                     cycle section
+                  end if
+                  me%igflg = 4
+                  me%iop(17) = 2
+                  me%kord1i = 7
+                  if (me%iop(7) == 0) then
+                     next = s1820
+                     cycle section
+                  end if
+                  next = s0740
+            case (s1810)
 !++  End
 ! ********
 ! CALL DIVAO  (OR RETURN)
 ! ********
-            me%kord2i = 1
-            next = s1820
-      case (s1820)
-            KORD(1) = me%kord1i
-            KORD(2) = 1
-            if (me%iop(14) /= 0) return
-            call DIVAO(me, TSPECS(1), Y, F, KORD(1))
-            next = s1840
-      case (s1840)
+                  me%kord2i = 1
+                  next = s1820
+            case (s1820)
+                  KORD(1) = me%kord1i
+                  KORD(2) = 1
+                  if (me%iop(14) /= 0) then
+                     next = s_return
+                     return
+                  end if
+                  call DIVAO(me, TSPECS(1), Y, F, KORD(1))
+                  next = s1840
+            case (s1840)
 !     TEST FOR SPECIAL USER RETURN OR FOR A RESTART
 !++  Code for DUMP is active
-            if (KORD(1) > 0) then
-               next = s1880
-               cycle machine
-            end if
-            next = s1850
-      case (s1850)
-            if (me%iop(9) == 0) then
-               next = s1870
-               cycle machine
-            end if
+                  if (KORD(1) > 0) then
+                     next = s1880
+                     cycle section
+                  end if
+                  next = s1850
+            case (s1850)
+                  if (me%iop(9) == 0) then
+                     next = s1870
+                     cycle section
+                  end if
 !.    **** GO DUMP THE SOLUTION
-            me%linc = -7
-            me%itolep = KORD(1)
-            me%idat(1) = KORD(2)
-            me%neptol = me%kord1i
-            if (me%lsc /= 8) then
-               next = s0900
-               cycle machine
-            end if
-            next = s1860
-      case (s1860)
-            me%linc = min(0, me%lincd)
-            me%kord1i = me%neptol
-            KORD(1) = me%itolep
-            KORD(2) = me%idat(1)
-            next = s1870
-      case (s1870)
-            if (KORD(1) < 0) then
-               next = s2120
-               cycle machine
-            end if
-            if (KORD(1) == 0) then
-               next = s0700
-               cycle machine
-            end if
+                  me%linc = -7
+                  me%itolep = KORD(1)
+                  me%idat(1) = KORD(2)
+                  me%neptol = me%kord1i
+                  if (me%lsc /= 8) then
+                     next = s0900
+                     cycle section
+                  end if
+                  next = s1860
+            case (s1860)
+                  me%linc = min(0, me%lincd)
+                  me%kord1i = me%neptol
+                  KORD(1) = me%itolep
+                  KORD(2) = me%idat(1)
+                  next = s1870
+            case (s1870)
+                  if (KORD(1) < 0) then
+                     next = s2120
+                     cycle section
+                  end if
+                  if (KORD(1) == 0) then
+                     next = s0700
+                     cycle section
+                  end if
 !     SET KORD1I=1 TO INDICATE THAT END OF INTEGRATION HAS BEEN REACHED
-            me%kord1i = 1
-            next = s2110
-      case (s1880)
-!++  End
-            if (me%kord2i < 0) then
-               select case (-me%kord2i)
-               case (1)
-                  next = s2140
-                  cycle machine
-               case (2)
-                  next = s1810
-                  cycle machine
-               case (3)
-                  next = s1350
-                  cycle machine
-               case (4)
+                  me%kord1i = 1
                   next = s2110
-                  cycle machine
-               case (5)
-                  next = s0720
-                  cycle machine
-               case (6)
-                  next = s0750
-                  cycle machine
-               case (7)
-                  next = s0680
-                  cycle machine
-               case (8)
-                  next = s0710
-                  cycle machine
-               end select
-            end if
-            if (me%kord2i == 0) then
-               next = s1380
-               cycle machine
-            end if
-            next = s1890
-      case (s1890)
+            case (s1880)
+!++  End
+                  if (me%kord2i < 0) then
+                     select case (-me%kord2i)
+                     case (1)
+                        next = s2140
+                        cycle section
+                     case (2)
+                        next = s1810
+                        cycle section
+                     case (3)
+                        next = s1350
+                        cycle section
+                     case (4)
+                        next = s2110
+                        cycle section
+                     case (5)
+                        next = s0720
+                        cycle section
+                     case (6)
+                        next = s0750
+                        cycle section
+                     case (7)
+                        next = s0680
+                        cycle section
+                     case (8)
+                        next = s0710
+                        cycle section
+                     end select
+                  end if
+                  if (me%kord2i == 0) then
+                     next = s1380
+                     cycle section
+                  end if
+                  next = s1890
+            case (s1890)
 ! ********
 ! TRANSFER CONTROL TO PROPER PLACE AFTER OUTPUT
 ! ********
-            if (me%kord1i < 5) then
-               next = s1910
-               cycle machine
-            end if
-            if (me%kord1i == 5) then
-               next = s1930
-               cycle machine
-            end if
-            if (me%kord1i < 8) then
-               next = s0840
-               cycle machine
-            end if
-            if (me%kord1i == 8) then
-               next = s1130
-               cycle machine
-            end if
+                  if (me%kord1i < 5) then
+                     next = s1910
+                     cycle section
+                  end if
+                  if (me%kord1i == 5) then
+                     next = s1930
+                     cycle section
+                  end if
+                  if (me%kord1i < 8) then
+                     next = s0840
+                     cycle section
+                  end if
+                  if (me%kord1i == 8) then
+                     next = s1130
+                     cycle section
+                  end if
 !++  End
 ! RETURN AFTER DUMPING THE SOLUTION
-            continue
+                  continue
 !++  Code for DUMP is active
-            me%kis = 2
+                  me%kis = 2
 !.    TEST IF SOLUTION DUMP DUE TO RESTART, END, OR
 !.    DROP IN INTEG. ORDER
-            if (me%linc < 0) then
-               if (me%linc + 6 < 0) then
-                  next = s1860
-                  cycle machine
-               end if
-               if (me%linc + 6 == 0) then
-                  next = s1750
-                  cycle machine
-               end if
-               next = s1180
-               cycle machine
-            end if
-            next = s0920
-      case (s1910)
-            if (me%kord1i == 3) then
-               next = s1930
-               cycle machine
-            end if
-            if (me%kord1i > 3) then
-               next = s0880
-               cycle machine
-            end if
-            next = s1920
-      case (s1920)
+                  if (me%linc < 0) then
+                     if (me%linc + 6 < 0) then
+                        next = s1860
+                        cycle section
+                     end if
+                     if (me%linc + 6 == 0) then
+                        next = s1750
+                        cycle section
+                     end if
+                     next = s1180
+                     cycle section
+                  end if
+                  next = s0920
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine give_output
+
+         recursive subroutine next_output_point()
+            !! Find the next output point TMARK (and TMARKX, the point to
+            !! integrate or extrapolate to), from TSPECS(3:4) and option 5.
+            section: do
+            select case (next)
+            case (s1910)
+                  if (me%kord1i == 3) then
+                     next = s1930
+                     cycle section
+                  end if
+                  if (me%kord1i > 3) then
+                     next = s0880
+                     cycle section
+                  end if
+                  next = s1920
+            case (s1920)
 !   GET NEW TOUT
-            me%tout = TSPECS(1) + TSPECS(3)
-            next = s1930
-      case (s1930)
+                  me%tout = TSPECS(1) + TSPECS(3)
+                  next = s1930
+            case (s1930)
 ! GET NEW TMARK (NEXT INDEP. VAR. OUTPUT POINT)
-            XP = me%tmarka(1)
-            K = me%kmark
-            me%tmarka(1) = me%tout
-            me%kmark = 2
-            me%lex = 0
-            if (me%iop(5) == 0) then
-               next = s1980
-               cycle machine
-            end if
-            if (me%iop(5) > 0) then
-               next = s1970
-               cycle machine
-            end if
-            I = -me%iop(5)
-            next = s1950
-      case (s1950)
-            I = I + 3
-            J1 = KORD(I - 3)
-            if (J1 < 0) then
-               next = s1950
-               cycle machine
-            end if
-            if (J1 == 0) then
-               next = s1980
-               cycle machine
-            end if
-            J2 = KORD(I - 2)
-            L = KORD(I - 1)
-            next = s1990
-      case (s1970)
-            J1 = 5
-            J2 = me%iop(5)
-            L = 0
-            if (J2 >= J1) then
-               next = s1990
-               cycle machine
-            end if
-            next = s1980
-      case (s1980)
-            J1 = 4
-            J2 = 4
-            L = me%iop(3)
-            next = s1990
-      case (s1990)
+                  XP = me%tmarka(1)
+                  K = me%kmark
+                  me%tmarka(1) = me%tout
+                  me%kmark = 2
+                  me%lex = 0
+                  if (me%iop(5) == 0) then
+                     next = s1980
+                     cycle section
+                  end if
+                  if (me%iop(5) > 0) then
+                     next = s1970
+                     cycle section
+                  end if
+                  I = -me%iop(5)
+                  next = s1950
+            case (s1950)
+                  I = I + 3
+                  J1 = KORD(I - 3)
+                  if (J1 < 0) then
+                     next = s1950
+                     cycle section
+                  end if
+                  if (J1 == 0) then
+                     next = s1980
+                     cycle section
+                  end if
+                  J2 = KORD(I - 2)
+                  L = KORD(I - 1)
+                  next = s1990
+            case (s1970)
+                  J1 = 5
+                  J2 = me%iop(5)
+                  L = 0
+                  if (J2 >= J1) then
+                     next = s1990
+                     cycle section
+                  end if
+                  next = s1980
+            case (s1980)
+                  J1 = 4
+                  J2 = 4
+                  L = me%iop(3)
+                  next = s1990
+            case (s1990)
 !
 !     **** LOOP TO SET NEW TMARK (AND TMARKX)
 !          (LX = 2 for TMARKX, the point for integrating/extrapolating to)
-            do J = J1, J2
+                  do J = J1, J2
 !        **** TEST IF EXTRAPOLATION NOT POSSIBLE
-               if (L == 0) then
-                  LX = 1
-               else
-                  LX = 2
-               end if
-               SKIPCK = (L /= 0) .and. (me%lex == 0)
-               do
-                  if (.not. SKIPCK) then
-                     if (me%g(1,1) * (TSPECS(J) - me%tmarka(LX)) >= 0) exit
-                  end if
-                  SKIPCK = .false.
-                  if (J /= 4) then
-                     if (me%g(1,1) * (TSPECS(J) - XP) < 0) exit
-                     if (.not. (me%g(1,1) * (TSPECS(J) - XP) > 0)) then
-                        if ((K >= J) .or. (K == 3)) exit
+                     if (L == 0) then
+                        LX = 1
+                     else
+                        LX = 2
                      end if
-                  end if
-                  me%tmarka(LX) = TSPECS(J)
-                  if (LX /= 2) then
-                     me%kmark = J
-                     exit
-                  end if
-                  me%lex = L
-                  LX = 1
-               end do
-            end do
+                     SKIPCK = (L /= 0) .and. (me%lex == 0)
+                     do
+                        if (.not. SKIPCK) then
+                           if (me%g(1,1) * (TSPECS(J) - me%tmarka(LX)) >= 0) exit
+                        end if
+                        SKIPCK = .false.
+                        if (J /= 4) then
+                           if (me%g(1,1) * (TSPECS(J) - XP) < 0) exit
+                           if (.not. (me%g(1,1) * (TSPECS(J) - XP) > 0)) then
+                              if ((K >= J) .or. (K == 3)) exit
+                           end if
+                        end if
+                        me%tmarka(LX) = TSPECS(J)
+                        if (LX /= 2) then
+                           me%kmark = J
+                           exit
+                        end if
+                        me%lex = L
+                        LX = 1
+                     end do
+                  end do
       ! Process the next block of option 5 output points (K5 < 0), but not
       ! after TSPECS(4) has been processed (J1 = 4), which is always last.
       ! (Original MATH77 code looped forever here when K5 < 0.)
-            if ((me%iop(5) < 0) .and. (J1 /= 4)) then
-               next = s1950
-               cycle machine
-            end if
-            if (J1 /= 4) then
-               next = s1980
-               cycle machine
-            end if
-            if (me%kmark == 4) me%kmark = 3
+                  if ((me%iop(5) < 0) .and. (J1 /= 4)) then
+                     next = s1950
+                     cycle section
+                  end if
+                  if (J1 /= 4) then
+                     next = s1980
+                     cycle section
+                  end if
+                  if (me%kmark == 4) me%kmark = 3
 !     **** TEST IF NEW TMARK IS ACCEPTABLE
-            if (me%g(1,1) * (XP - me%tmarka(1)) == 0) then
-               next = s2080
-               cycle machine
-            end if
-            if (me%g(1,1) * (XP - me%tmarka(1)) > 0) then
-               next = s2090
-               cycle machine
-            end if
-            next = s2070
-      case (s2070)
-            if (me%kord2i == 1) then
-               next = s0840
-               cycle machine
-            end if
-            next = s0670
-      case (s2080)
+                  if (me%g(1,1) * (XP - me%tmarka(1)) == 0) then
+                     next = s2080
+                     cycle section
+                  end if
+                  if (me%g(1,1) * (XP - me%tmarka(1)) > 0) then
+                     next = s2090
+                     cycle section
+                  end if
+                  next = s2070
+            case (s2070)
+                  if (me%kord2i == 1) then
+                     next = s0840
+                     cycle section
+                  end if
+                  next = s0670
+            case (s2080)
             ! After a restart the next output point need not have changed (e.g.
             ! the restart is at an event before TSPECS(4)), so this is not an
             ! error.  (Bug in original MATH77 code.)
-            if ((K /= me%kmark) .or. RESTRT) then
-               next = s2070
-               cycle machine
-            end if
+                  if ((K /= me%kmark) .or. RESTRT) then
+                     next = s2070
+                     cycle section
+                  end if
 !++  Code for DUMP is active
-            if (me%kord1i == 3) then
-               next = s1850
-               cycle machine
-            end if
-            next = s2090
-      case (s2090)
-            if (me%kord1i == 13) then
-               next = s2190
-               cycle machine
-            end if
+                  if (me%kord1i == 3) then
+                     next = s1850
+                     cycle section
+                  end if
+                  next = s2090
+            case (s2090)
+                  if (me%kord1i == 13) then
+                     next = s2190
+                     cycle section
+                  end if
 ! SETUP TO INDICATE ERROR IN SPECIFICATION OF OUTPUT POINTS
-            me%kord1i = 2
-            me%idat(2) = me%kmark
-            if (me%kmark <= 3) me%idat(2) = me%kmark + 1
-            me%fdat(3) = TSPECS(me%idat(2))
-            next = s2240
-      case (s2110)
+                  me%kord1i = 2
+                  me%idat(2) = me%kmark
+                  if (me%kmark <= 3) me%idat(2) = me%kmark + 1
+                  me%fdat(3) = TSPECS(me%idat(2))
+                  next = s2240
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine next_output_point
+
+         recursive subroutine return_and_errors()
+            !! Return to the user, continue after such a return, and
+            !! process errors.
+            section: do
+            select case (next)
+            case (s2110)
 ! ********
 ! RETURN TO USER
 ! ********
-            me%kord2i = -1
-            KORD(1) = me%kord1i
-            next = s2130
-      case (s2120)
+                  me%kord2i = -1
+                  KORD(1) = me%kord1i
+                  next = s2130
+            case (s2120)
 !     **** User requested return (KORD(1) < 0)
-            me%usrret = .true.
-            next = s2130
-      case (s2130)
-            KORD(2) = -1
-            return
-      case (s2140)
+                  me%usrret = .true.
+                  next = s2130
+            case (s2130)
+                  KORD(2) = -1
+                  next = s_return
+                  return
+            case (s2140)
 ! ********
 ! TRANSFER CONTROL TO PROPER PLACE AFTER RETURN TO USER
 ! ********
-            if (me%kord1i == 2) then
-               next = s1560
-               cycle machine
-            end if
-            if (me%kord1i > 2) then
-               next = s2160
-               cycle machine
-            end if
-            me%kord2i = 1
-            next = s1930
-      case (s2160)
-            if (me%kord1i < 4) then
-               next = s1700
-               cycle machine
-            end if
-            if (me%kord1i == 4) then
-               next = s2200
-               cycle machine
-            end if
-            if (me%kord1i == 13) then
-               next = s1930
-               cycle machine
-            end if
-            if (me%kord1i > 13) then
-               next = s2190
-               cycle machine
-            end if
-            if (abs(me%g(1,1)) >= me%hmin) then
-               if (me%kord1i == 11) then
-                  next = s1450
-                  cycle machine
-               end if
-               next = s1030
-               cycle machine
-            end if
-            if (KORD(2) == 0) then
-               if (me%kord1i == 11) then
-                  next = s0800
-                  cycle machine
-               end if
-               next = s1070
-               cycle machine
-            end if
-            next = s2190
-      case (s2190)
+                  if (me%kord1i == 2) then
+                     next = s1560
+                     cycle section
+                  end if
+                  if (me%kord1i > 2) then
+                     next = s2160
+                     cycle section
+                  end if
+                  me%kord2i = 1
+                  next = s1930
+            case (s2160)
+                  if (me%kord1i < 4) then
+                     next = s1700
+                     cycle section
+                  end if
+                  if (me%kord1i == 4) then
+                     next = s2200
+                     cycle section
+                  end if
+                  if (me%kord1i == 13) then
+                     next = s1930
+                     cycle section
+                  end if
+                  if (me%kord1i > 13) then
+                     next = s2190
+                     cycle section
+                  end if
+                  if (abs(me%g(1,1)) >= me%hmin) then
+                     if (me%kord1i == 11) then
+                        next = s1450
+                        cycle section
+                     end if
+                     next = s1030
+                     cycle section
+                  end if
+                  if (KORD(2) == 0) then
+                     if (me%kord1i == 11) then
+                        next = s0800
+                        cycle section
+                     end if
+                     next = s1070
+                     cycle section
+                  end if
+                  next = s2190
+            case (s2190)
 !   ERROR MESSAGES HAVE BEEN IGNORED -- COMPUTATION CAN NOT CONTINUE
-            me%kord1i = 1
-            next = s2240
-      case (s2200)
+                  me%kord1i = 1
+                  next = s2240
+            case (s2200)
 !
 !        AFTER A DISCONTINUITY RETURN
-            me%linc = -4
-            if (KORD(2) < 0) then
-               next = s1710
-               cycle machine
-            end if
-            if (KORD(2) == 0) then
-               next = s1730
-               cycle machine
-            end if
-            next = s1100
-      case (s2210)
+                  me%linc = -4
+                  if (KORD(2) < 0) then
+                     next = s1710
+                     cycle section
+                  end if
+                  if (KORD(2) == 0) then
+                     next = s1730
+                     cycle section
+                  end if
+                  next = s1100
+            case (s2210)
 ! ********
 ! PROBLEM ENCOUNTERED WHEN CORRECTING
 ! ********
-            if (me%ldis == 0) then
-               next = s2230
-               cycle machine
-            end if
+                  if (me%ldis == 0) then
+                     next = s2230
+                     cycle section
+                  end if
 !           Extra checks when had a user specified discontinuity.
 !++  Code for VAREQ is active
-            if (me%iop(18) /= 0) then
-               next = s0760
-               cycle machine
-            end if
-            next = s2220
-      case (s2220)
-!++  End
-            me%kord1i = 2
-            me%ldis = me%ldis + 1
-            me%aa_tp = me%disadj / me%g(1,1)
-            if (me%kis >= 1000) then
-               if (me%ldis == 2) then
-                  if (me%kqmaxs <= 3) then
-                     me%ldis = 0
-                     me%erep = abs(me%erep)
-                     TSPECS(2) = me%g(1,1)*min(min(me%aa_tp, me%aa_tp**2),                        (CP25 * EXR/me%emax)**0.333333333_wp)
-                     next = s0720
-                     cycle machine
+                  if (me%iop(18) /= 0) then
+                     next = s0760
+                     cycle section
                   end if
-                  me%linc = -5
-                  if (me%iop(9) == 0) me%kis = 1001
-                  next = s0800
-                  cycle machine
-               end if
-               if (me%iop(9) == 0) me%kis = me%kis + 1
-               if (me%kqmaxs <= me%ldis + 2) me%kis = me%ldis + 1
-               me%linc = min(me%linc, me%ldis-2)
-            end if
-            if (me%ldis > 2*me%kqmaxs) then
-               me%erep = abs(me%erep)
-               me%ldis = 0
-               if (me%emax > me%erep) then
-                  next = s1670
-                  cycle machine
-               end if
-               next = s1430
-               cycle machine
-            end if
-            if (me%aa_tp >= me%hincc**(me%linc+2)) then
-               if ((me%ldis /= 3) .and. (me%aa_tp > dble(me%kqmaxs))) me%lsc = 1
-               me%eimin = CP5
-               me%eave = me%eave * me%aa_tp**8
-            end if
-            if (me%lsc == 2) then
-               next = s1630
-               cycle machine
-            end if
-            if (me%emax > EXR) then
-               next = s1730
-               cycle machine
-            end if
-            next = s1430
-      case (s2230)
+                  next = s2220
+            case (s2220)
+!++  End
+                  me%kord1i = 2
+                  me%ldis = me%ldis + 1
+                  me%aa_tp = me%disadj / me%g(1,1)
+                  if (me%kis >= 1000) then
+                     if (me%ldis == 2) then
+                        if (me%kqmaxs <= 3) then
+                           me%ldis = 0
+                           me%erep = abs(me%erep)
+                           TSPECS(2) = me%g(1,1)*min(min(me%aa_tp, me%aa_tp**2),                        (CP25 * EXR/me%emax)**0.333333333_wp)
+                           next = s0720
+                           cycle section
+                        end if
+                        me%linc = -5
+                        if (me%iop(9) == 0) me%kis = 1001
+                        next = s0800
+                        cycle section
+                     end if
+                     if (me%iop(9) == 0) me%kis = me%kis + 1
+                     if (me%kqmaxs <= me%ldis + 2) me%kis = me%ldis + 1
+                     me%linc = min(me%linc, me%ldis-2)
+                  end if
+                  if (me%ldis > 2*me%kqmaxs) then
+                     me%erep = abs(me%erep)
+                     me%ldis = 0
+                     if (me%emax > me%erep) then
+                        next = s1670
+                        cycle section
+                     end if
+                     next = s1430
+                     cycle section
+                  end if
+                  if (me%aa_tp >= me%hincc**(me%linc+2)) then
+                     if ((me%ldis /= 3) .and. (me%aa_tp > dble(me%kqmaxs))) me%lsc = 1
+                     me%eimin = CP5
+                     me%eave = me%eave * me%aa_tp**8
+                  end if
+                  if (me%lsc == 2) then
+                     next = s1630
+                     cycle section
+                  end if
+                  if (me%emax > EXR) then
+                     next = s1730
+                     cycle section
+                  end if
+                  next = s1430
+            case (s2230)
 !
-            me%erep = abs(me%erep)
+                  me%erep = abs(me%erep)
 !++  Code for DUMP is active
-            if (me%linc < -3) then
-               next = s1720
-               cycle machine
-            end if
+                  if (me%linc < -3) then
+                     next = s1720
+                     cycle section
+                  end if
 !++  End
 !     BAD TOL
-            me%kord1i = 3
-            next = s2240
-      case (s2240)
+                  me%kord1i = 3
+                  next = s2240
+            case (s2240)
 ! ********
 ! ERROR PROCESSING
 ! ********
-            me%fdat(1) = me%tn
-            me%fdat(2) = me%g(1,1)
-            me%idat(1) = me%kstep
-            me%itolep = max(me%neptol, -me%neptol - 1)
-            J = 3
-            if (me%kord1i >= 7) then
-               J = 4
-               me%fdat(3) = me%hmin
-            end if
-            if (me%kord1i <= 3) then
-               if (me%kord1i < 3) then
-                  K = 8
-               else
-                  MACT(9) = LTXTAL
-                  me%fdat(3) = C0
-                  me%idat(2) = me%itolep
-                  me%idat(3) = me%itolep + me%ntolf - 1
-                  K = 11
-               end if
-            else
-               MACT(9) = LTXTAK
-               me%fdat(J) = me%emax
-               me%idat(2) = me%kemax
-               me%idat(3) = me%itolep
-               me%idat(4) = me%itolep + me%ntolf - 1
-               me%fdat(J+1) = F(me%idat(4))
-               K = 14
-               if (me%kord1i == 6) then
-                  K = 17
-                  me%idat(5) = me%idat(4)
-                  me%fdat(7) = 32.0_wp * abs(me%emax) * me%fdat(J+1)
-                  me%fdat(J+2) = me%fdat(7)
-               end if
-               MACT(12) = LTXTAL
-               if (me%neptol < 0) then
-                  MACT(12) = LTXTAM
-                  me%idat(6) = me%idat(4)
-                  me%idat(5) = me%idat(4) + 1
-                  me%fdat(J+2) = F(me%idat(5))
-                  me%fdat(J+3) = me%fdat(J+1) * me%fdat(J+2)
-               end if
-            end if
+                  me%fdat(1) = me%tn
+                  me%fdat(2) = me%g(1,1)
+                  me%idat(1) = me%kstep
+                  me%itolep = max(me%neptol, -me%neptol - 1)
+                  J = 3
+                  if (me%kord1i >= 7) then
+                     J = 4
+                     me%fdat(3) = me%hmin
+                  end if
+                  if (me%kord1i <= 3) then
+                     if (me%kord1i < 3) then
+                        K = 8
+                     else
+                        MACT(9) = LTXTAL
+                        me%fdat(3) = C0
+                        me%idat(2) = me%itolep
+                        me%idat(3) = me%itolep + me%ntolf - 1
+                        K = 11
+                     end if
+                  else
+                     MACT(9) = LTXTAK
+                     me%fdat(J) = me%emax
+                     me%idat(2) = me%kemax
+                     me%idat(3) = me%itolep
+                     me%idat(4) = me%itolep + me%ntolf - 1
+                     me%fdat(J+1) = F(me%idat(4))
+                     K = 14
+                     if (me%kord1i == 6) then
+                        K = 17
+                        me%idat(5) = me%idat(4)
+                        me%fdat(7) = 32.0_wp * abs(me%emax) * me%fdat(J+1)
+                        me%fdat(J+2) = me%fdat(7)
+                     end if
+                     MACT(12) = LTXTAL
+                     if (me%neptol < 0) then
+                        MACT(12) = LTXTAM
+                        me%idat(6) = me%idat(4)
+                        me%idat(5) = me%idat(4) + 1
+                        me%fdat(J+2) = F(me%idat(5))
+                        me%fdat(J+3) = me%fdat(J+1) * me%fdat(J+2)
+                     end if
+                  end if
 ! Set the location for the first part of the message that varies, set
 ! the error severity, and the index number, print the error and
 ! return or stop.
-            L = MLOC(me%kord1i)
-            MACT(6) = L / LOCM
-            MACT(2) = (L - MACT(6) * LOCM) / 32
-            me%kord1i = mod(L, 32)
-            MACT(3) = me%kord1i
-            MACT(K) = MERET
-            call DMESS(MACT, MTXTAA, me%idat, me%fdat)
-            MACT(K) = MENTXT
-            next = s2110
+                  L = MLOC(me%kord1i)
+                  MACT(6) = L / LOCM
+                  MACT(2) = (L - MACT(6) * LOCM) / 32
+                  me%kord1i = mod(L, 32)
+                  MACT(3) = me%kord1i
+                  MACT(K) = MERET
+                  call DMESS(MACT, MTXTAA, me%idat, me%fdat)
+                  MACT(K) = MENTXT
+                  next = s2110
 
 
 
-      end select
-      end do machine
+
+            case default
+               return   ! a state in another section
+            end select
+            end do section
+         end subroutine return_and_errors
+
     end subroutine divaa
 !*************************************************************************
 
