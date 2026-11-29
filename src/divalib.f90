@@ -100,8 +100,8 @@
         integer :: neq = 0                !! number of equations
         integer :: ny = 0                 !! size of the state vector
         integer, allocatable :: order(:)  !! order of each equation
-        logical :: initialized = .false.
-        logical :: started = .false.
+        logical :: initialized = .false.  !! initialize was called
+        logical :: started = .false.      !! start was called, and the integration can go on
         logical :: resume = .false.       !! call the engine before looking at KORD
 
         ! settings
@@ -118,21 +118,25 @@
         integer, allocatable :: order_groups(:) !! option 19
 
         ! output requests
-        logical :: every_step = .false.
+        logical :: every_step = .false.     !! output at the end of every step
         logical :: print_messages = .true.  !! print DIVA's error messages and warnings
 
         ! status
-        integer :: istat = 0
-        character(len=:), allocatable :: msg
+        integer :: istat = 0                     !! 0, or `DIVA_ERROR` after an error
+        character(len=:), allocatable :: msg     !! the last error message or warning
         integer :: event_k = 0      !! index of the last event function with a zero
         integer :: point_k = 0      !! index in output_points of the last DIVA_POINT
         integer :: nfe = 0          !! derivative evaluations
         integer :: grp = 0          !! option 18 group being evaluated
 
         ! the DIVA arrays
-        real(wp), allocatable :: tspecs(:), yv(:), f(:)
-        integer, allocatable :: kord(:), iopt(:)
-        integer :: k16 = 0, m16 = 0, k17 = 0, k18 = 0, k19 = 0, m12 = 0, m21 = 0
+        real(wp), allocatable :: tspecs(:)  !! DIVA's TSPECS: t, h, output interval, final point, output points
+        real(wp), allocatable :: yv(:)      !! DIVA's Y: the solution, then its base values
+        real(wp), allocatable :: f(:)       !! DIVA's F: derivatives, option data, difference tables
+        integer, allocatable :: kord(:)     !! DIVA's KORD: flags, integration orders, option data
+        integer, allocatable :: iopt(:)     !! DIVA's IOPT: the options
+        integer :: k16 = 0, k17 = 0, k18 = 0, k19 = 0  !! where the data of options 16 to 19 start in KORD (0: not used)
+        integer :: m12 = 0, m16 = 0, m21 = 0           !! where the data of options 12, 16 and 21 start in F (0: not used)
         real(wp), allocatable :: gv(:), gt6(:), gt7(:)  !! event function values
 
     contains

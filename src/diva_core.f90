@@ -21,8 +21,9 @@
 !  * [[DIVADB]]  Subroutine to assist in debugging codes.  Called by user to
 !                get a formatted list of all the variables used in the
 !                integration.  Not required in usual case.
-!  * [[DIVADE]]  Needed only for delay differential equations.  This is called
-!                by the user from the derivative subprogram.
+!  * DIVADE      Needed only for delay differential equations.  This is called
+!                by the user from the derivative subprogram.  (Not part of
+!                these sources.)
 !  * [[DIVAG]]   Required only if the user has G-Stops, i.e. places to call
 !                his output subroutine where certain functions have zeroes.
 !  * [[DIVAHC]]  Compute coefficients that depend on the step size history.
@@ -388,7 +389,7 @@
         integer  :: koutko = 0 !! Used in DIVACR to track where output is wanted.
         integer  :: lkqmax = 0 !! Max integration order on last step (DIVACR).
 
-        real(wp) :: cr_eps = 0.0_wp !! DIVACR: absolute error tolerance for the current group of
+        real(wp) :: cr_eps = 0.0_wp !! (DIVACR) absolute error tolerance for the current group of
                                     !! equations.  Kept between calls: with option 18 a tolerance
                                     !! group can continue into the next group of equations.
         ! DIVACR: grouping of equations for the integration order (option 19).
@@ -1932,8 +1933,8 @@
          end subroutine jump_base_values
 
          recursive subroutine resume()
-            !! Entry: continue after a return to the user, or a restart or
-            !! discontinuity requested by the user.
+            !! The entry of DIVAA: continue after a return to the user, or a
+            !! restart or discontinuity requested by the user.
             section: do
             select case (next)
             case (s0660)

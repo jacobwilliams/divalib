@@ -25,24 +25,26 @@
     type, public :: dzero_state
         !! Variables saved between the reverse communication calls of [[dzero]].
         private
-        real(wp) :: div = 0.0_wp
-        real(wp) :: fl = 0.0_wp
-        real(wp) :: flmfb = 0.0_wp
-        real(wp) :: fo = 0.0_wp
-        integer  :: knkp(2) = 0
-        integer  :: ks = 0
-        integer  :: ktyp = 0
-        integer  :: lmode = 2
-        integer  :: lnlp(2) = 0
+        real(wp) :: div = 0.0_wp     !! if the interval is subdivided artificially, sets how much (`-xxmxo*div/(1+div)`)
+        real(wp) :: fl = 0.0_wp      !! `f` of the previous iteration
+        real(wp) :: flmfb = 0.0_wp   !! `ff - fl` of the previous iteration
+        real(wp) :: fo = 0.0_wp      !! `f(xo)`
+        integer  :: knkp(2) = 0      !! for each sign of `f` (1: `f <= 0`, 2: `f > 0`): decreased by 3 when the
+                                     !! convergence is good, counted up when it is slow
+        integer  :: ks = 0           !! -1 at first, 0 when `f` changes sign, else the number of times its sign has stayed the same
+        integer  :: ktyp = 0         !! 1 if the last iterate came from interpolation, 0 if from an artificial subdivision
+        integer  :: lmode = 2        !! the value of `mode` the last time in [[dzero]]
+        integer  :: lnlp(2) = 0      !! for each sign of `f`: the state (0 to 5) of the classification of the
+                                     !! convergence, see `lchg`; 5: noise limits the accuracy
         integer  :: rmode = 0  !! the MODE to be returned (2: converged, 3 to 6: see dzero)
-        integer  :: np = 0
-        real(wp) :: rnd = 0.0_wp
-        real(wp) :: small = 0.0_wp
-        real(wp) :: xl = 0.0_wp
-        real(wp) :: xlmxb = 0.0_wp
-        real(wp) :: xo = 0.0_wp
-        real(wp) :: xx = 0.0_wp
-        real(wp) :: xxmxol = 0.0_wp
+        integer  :: np = 0           !! if > 0, the number of iterations until the diagnostic print stops
+        real(wp) :: rnd = 0.0_wp     !! the largest relative difference between successive floating point numbers
+        real(wp) :: small = 0.0_wp   !! `0.5 / (rnd * huge(1.0_wp))`
+        real(wp) :: xl = 0.0_wp      !! `xx` of the previous iteration
+        real(wp) :: xlmxb = 0.0_wp   !! `xx - xl` of the previous iteration
+        real(wp) :: xo = 0.0_wp      !! the `x` on the other side of the zero from `xx`
+        real(wp) :: xx = 0.0_wp      !! the current `x`: the last `x1` where `f` was computed
+        real(wp) :: xxmxol = 0.0_wp  !! `xx - xo` (the length of the interval with the zero) of a previous iteration
         ! messages
         logical :: print = .true.          !! print the messages
         logical :: stop_on_fatal = .false. !! stop the program after a fatal error

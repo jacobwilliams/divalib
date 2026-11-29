@@ -17,9 +17,10 @@
     !++  Default STIFF=.F., ARGM=.F., ERRSTO=.F.
 
     !++ substitute for kdim, maxord, maxstf below
-    integer, parameter :: kdim = 20
-    integer, parameter :: maxord = 2
-    integer, parameter :: maxstf = 1
+    integer, parameter :: kdim = 20   !! the number of differences kept for each equation:
+                                      !! the integration orders are at most `kdim - 1`
+    integer, parameter :: maxord = 2  !! the largest order of a differential equation
+    integer, parameter :: maxstf = 1  !! (for stiff equations, which are not supported)
 
     ! Environment dependent constants (formerly common block DIVAEV)
     real(wp), parameter :: eeps2  = 2.0_wp * epsilon(1.0_wp)     !! 2 * (machine epsilon).
