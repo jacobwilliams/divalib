@@ -9,7 +9,7 @@ the same results as the original MATH77 Fortran 77 code it came from.
 | `patches/math77-bugfixes.patch` | The bug fixes made in `src/` (and one modernized message text), applied to the F77 code so the two versions can be compared. See [../MODERNIZATION.md](../MODERNIZATION.md). |
 | `difftest.F90` | Test harness with 80 scenarios that together exercise nearly every DIVA option and many error paths. It is compiled twice: against the F77 objects, and with `-DNEWLIB` against `diva_core`. |
 | `dzerotest.F90` | Differential test of the zero finder DZERO (97 searches, every iterate printed), compiled the same two ways. |
-| `run.sh` | Builds everything in `compat/build/` and compares the outputs byte-for-byte. |
+| `run.sh` | Builds everything in `compat/build/` and compares the results byte-for-byte. |
 
 The F77 code is compiled with `-fno-automatic` (all local variables
 static). MATH77 relies on locals keeping their values between calls, as
@@ -24,8 +24,9 @@ pixi run compat            # or: bash compat/run.sh   (needs gfortran and perl)
 
 What `run.sh` checks:
 
-1. It runs every harness scenario, and the DZERO test, against both libraries. The outputs, printed at full precision, and the exit codes must be identical.
-2. It runs the original demo drivers `math77/dr*.f` and the modern drivers in `test/dr*.f90`. Their output must be identical, after dropping the extra `PASSED` and summary lines the modern drivers print.
+It runs every harness scenario, and the DZERO test, against both libraries. The test programs' own output (solutions, outputs, return codes, statistics, every DZERO iterate), printed at full precision, and the exit codes must be identical.
+
+The messages (errors, warnings, diagnostic print and debug dumps) are not compared: the modern library writes them differently. In the `-DNEWLIB` build the harness turns on `stop_on_fatal`, so that both versions stop at the same fatal errors. The MATH77 demo drivers are not compared either, because their output is mostly debug print; the modern drivers in `test/` check their own results.
 
 Options, set as environment variables:
 
@@ -34,7 +35,7 @@ Options, set as environment variables:
 | `FC=...` | Use a different compiler (default `gfortran`). |
 | `NSC=n` | Run only scenarios 1 to n. |
 | `COVERAGE=1` | Also build the modern library with gcov and write line coverage of `diva_core` and `dzero_module` to `compat/build/new/*.f90.gcov`. |
-| `UNPATCHED=1` | Compare against the F77 code without the patch. Scenarios 10, 13, 28, 35, 36, 37, 50, 52, 53 and 80 (bug fixes) and 62 (message text) then differ, crash or time out, and the `drdivx` driver segfaults. |
+| `UNPATCHED=1` | Compare against the F77 code without the patch. Scenarios 10, 13, 28, 35, 36, 37, 50, 52, 53 and 80 (bug fixes) then differ, crash or time out. |
 
 ## Rules for changes
 

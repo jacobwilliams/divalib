@@ -33,15 +33,12 @@
     real(wp), parameter :: pi = acos(-1.0_wp)
 
     ! Parameters for setting up message processor to specify no. of digits.
-    integer, parameter :: meddig = 12, meret = 51
 
     integer  :: neq, kord(6), iopt(12)
     integer  :: id(5)
     real(wp) :: tspecs(4)
     real(wp) :: f(ifdim), y(iydim)
     real(wp) :: rd(3)
-    integer  :: mact(3)
-    character(len=2) :: mdummy(1)
     real(wp) :: g6(1), gt6(1)
     integer  :: n_gstop
     logical  :: gstop_ok
@@ -49,8 +46,6 @@
     n_gstop  = 0
     gstop_ok = .true.
 
-    mact   = [meddig, 7, meret]
-    mdummy = '  '
 
     neq         = 2
     tspecs(1:4) = [0.0_wp, 1.0_wp, 100.0_wp, 4.0_wp]
@@ -75,8 +70,6 @@
     iopt(11) = 11
     iopt(12) = 0
 
-    ! Specify number of digits in the output.
-    call solver%message_settings(mact)
 
     ! Do the integration
     kord(1) = 0

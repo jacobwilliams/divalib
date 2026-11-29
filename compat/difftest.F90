@@ -511,6 +511,10 @@ program difftest
 
     kord(1) = 0
     ncall = 0
+#ifdef NEWLIB
+    ! stop after a fatal error, as MATH77 does, so both versions end at the same point
+    call solver%set_message_options(stop_on_fatal=.true.)
+#endif
     SCALL(diva)(tspecs, y, f, kord, neq, derivs, output, itdim, ny, idf, nk, iopt)
     do
         ncall = ncall + 1

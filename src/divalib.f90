@@ -159,8 +159,8 @@
             import :: wp, diva_solver
             implicit none
             class(diva_solver), intent(inout) :: me
-            real(wp), intent(in) :: t
-            real(wp), intent(in) :: y(:)
+            real(wp), intent(in) :: t     !! the independent variable
+            real(wp), intent(in) :: y(:)  !! the state: for each equation, its value and derivatives up to order d_i-1
             real(wp), intent(out) :: f(:)
         end subroutine diva_derivs
         subroutine diva_events(me, t, y, g)
@@ -172,9 +172,9 @@
             import :: wp, diva_solver
             implicit none
             class(diva_solver), intent(inout) :: me
-            real(wp), intent(in) :: t
-            real(wp), intent(in) :: y(:)
-            real(wp), intent(out) :: g(:)
+            real(wp), intent(in) :: t     !! the independent variable
+            real(wp), intent(in) :: y(:)  !! the state
+            real(wp), intent(out) :: g(:) !! the values of the event functions (interpolating ones first)
         end subroutine diva_events
     end interface
     public :: diva_derivs, diva_events
@@ -231,7 +231,7 @@
         !! The same absolute error tolerance for all the equations
         !! (for an equation of order 2 it applies to its first derivative).
         class(diva_solver), intent(inout) :: me
-        real(wp), intent(in) :: tol
+        real(wp), intent(in) :: tol  !! the absolute error tolerance
         me%tol_codes = [integer ::]
         me%tol_values = [real(wp) ::]
         call me%add_tolerance_group(me%neq, tol)
@@ -320,7 +320,7 @@
         !! `last(i)` is the last equation of group i+1 (group 1 ends at
         !! `last(1)`); the last entry must be `neq`.  See [[diva_solver:group]].
         class(diva_solver), intent(inout) :: me
-        integer, intent(in) :: last(:)
+        integer, intent(in) :: last(:)  !! the last equation of each group (the last entry is `neq`)
         me%eq_groups = last
     end subroutine set_equation_groups
 
@@ -329,7 +329,7 @@
         !! option 19): `codes` are the values `L_k` described in the DIVA
         !! documentation.
         class(diva_solver), intent(inout) :: me
-        integer, intent(in) :: codes(:)
+        integer, intent(in) :: codes(:)  !! DIVA's option 19 values `L_k`
         me%order_groups = codes
     end subroutine set_order_groups
 
@@ -523,7 +523,8 @@
     contains
 
         subroutine add(v)
-            integer, intent(in) :: v(:)
+            !! add an option (with its arguments) to `iopt`
+            integer, intent(in) :: v(:)  !! the option and its arguments
             iopt(ni+1:ni+size(v)) = v
             ni = ni + size(v)
         end subroutine add
@@ -534,8 +535,8 @@
         !! the engine is used with reverse communication: never called
         use diva_core, only: diva_class
         class(diva_class), intent(inout) :: me
-        real(wp) :: tspecs(*), y(*), f(*)
-        integer :: kord(*)
+        real(wp) :: tspecs(*), y(*), f(*)  !! (not used)
+        integer :: kord(*)                 !! (not used)
         error stop 'divalib: internal error (callback used with reverse communication)'
     end subroutine unused
 
@@ -664,7 +665,7 @@
         !! derivatives, or with `dy` (new y - old y) also in the solution.  This
         !! is faster than a restart.  Call after an output or event.
         class(diva_solver), intent(inout) :: me
-        real(wp), intent(in), optional :: dy(:)
+        real(wp), intent(in), optional :: dy(:)  !! the jump in the solution (new y - old y), if any
         if (me%kord(2) /= 1) then
             call me%set_error('discontinuity: only allowed after an output or event')
             return
@@ -684,9 +685,9 @@
         !! contains [[diva_solver:t]]; otherwise a warning is given and the
         !! values are extrapolated.
         class(diva_solver), intent(inout) :: me
-        real(wp), intent(in) :: t
-        real(wp), intent(out) :: y(:)
-        integer, intent(out), optional :: status
+        real(wp), intent(in) :: t                  !! where the solution is wanted
+        real(wp), intent(out) :: y(:)              !! the solution at `t`
+        integer, intent(out), optional :: status   !! 0, or `DIVA_ERROR`
         real(wp), allocatable :: yy(:), ff(:)
         real(wp) :: tt(2)
         if (.not. me%started) then
@@ -794,8 +795,8 @@
         !! Debug print of the integrator's state (DIVADB).  `level` is DIVA's
         !! two digit LPRINT (default 44: everything).
         class(diva_solver), intent(inout) :: me
-        integer, intent(in), optional :: level
-        character(len=*), intent(in), optional :: text
+        integer, intent(in), optional :: level     !! what to print: DIVA's two digit LPRINT (default 44)
+        character(len=*), intent(in), optional :: text  !! heading for the output
         integer :: lev
         lev = 44
         if (present(level)) lev = level
@@ -812,7 +813,7 @@
         !! Either way the program is not stopped, and the text of the last
         !! one is available from [[diva_solver:message]].
         class(diva_solver), intent(inout) :: me
-        logical, intent(in) :: print
+        logical, intent(in) :: print  !! print the messages?
         me%print_messages = print
         call me%core%set_message_options(print=print)
     end subroutine set_messages
@@ -820,8 +821,9 @@
     ! ---------------------------------------------------------------------
 
     subroutine set_error(me, msg)
+        !! record an error (status `DIVA_ERROR` and the message)
         class(diva_solver), intent(inout) :: me
-        character(len=*), intent(in) :: msg
+        character(len=*), intent(in) :: msg  !! the error message
         me%istat = DIVA_ERROR
         me%msg = msg
     end subroutine set_error
@@ -829,7 +831,7 @@
     subroutine eval_g(me, tt)
         !! evaluate the event functions
         class(diva_solver), intent(inout) :: me
-        real(wp), intent(in) :: tt
+        real(wp), intent(in) :: tt  !! the independent variable
         call me%g(me, tt, me%yv(1:me%ny), me%gv)
     end subroutine eval_g
 

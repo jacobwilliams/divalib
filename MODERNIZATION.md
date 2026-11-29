@@ -209,7 +209,8 @@ Progress:
 - **Restructured, with intents on all arguments:** DIVACO, DIVABU, DIVAIN,
   DIVAPR, DIVAHC, DIVAOP, DIVAG, DIVACR, DZERO, OPTCHK, DIVADB, DIVA,
   DIVAA. No GO TO, arithmetic IF, computed GO TO or labelled DO is left
-  in the library.
+  in the library.  (The message processor `messages_module`, which still
+  had about 140, was removed in Phase 4.)
   - Every GO TO is gone; the routines use `if`/`select case`, `do`
     loops, and internal procedures for shared code.
   - In DIVAG each labelled block became an internal procedure named for
@@ -517,29 +518,49 @@ submodules call are not linkable.
 
 ### Phase 4 -- error reporting (step 10) -- done
 
-- **Message state:** the message processor (`MESS`/`DMESS`, about 2,400
-  lines) keeps its formatting. Its state moved into a `mess_state` type,
-  as Phase 1 did for the integrator, by a script:
-  - the common blocks `CMESSI`/`CMESSC` are gone;
-  - the `IVAR` settings (`SUNIT`...`ERRCNT`, set and read by index) are
-    `ivar(10:33)`;
-  - `NROCO` holds `NROW`/`NCOL`, and the `MAXWID`/`LINSTR`/`KOLWID`,
-    `FMTIM` and `MTEXT` equivalences are resolved;
-  - SAVEd locals and modified DATA (`FIRST`, `INERR`, `ERMSG`, ...) are
-    components.
-- **One processor per solver:** each `diva_class` holds one `mess_state`,
-  and each `dzero_state` holds another. All the message routines take it
-  as their first argument, and OPTCHK got it as an argument.
-- **New options in `mess_state`, with the MATH77 behaviour as default so
-  the compat comparison stays exact:**
-  - `print`: whether messages are printed;
-  - `stop_on_fatal`: whether the program stops after a fatal error;
-  - the text of the last error message is captured in `last_text`;
-  - `fatal` records that a fatal error occurred.
-- **New `diva_class` methods:** `set_message_options(print,
-  stop_on_fatal)`, `last_message()`, `fatal_error()`, and
-  `message_settings(mact)` for MESS settings such as the number of digits
-  (used by the `drdivx` driver).
+**First step (since replaced):** the state of the MATH77 message
+processor (`MESS`/`DMESS`, about 2,400 lines) was moved into a per-solver
+`mess_state` type, keeping its output byte-identical.
+
+**Then MESS was removed entirely**, with `messages_module`:
+
+- **What it was:** every message used a template string of `$`-coded
+  fragments (`$I`, `$F`, `$B`, `$E`, ...), action arrays (`MACT`),
+  locations in the templates (`LTXT??`), and tables packing severity, text
+  location and error code into one integer (`MLOC??`, `LOCM`, `NERBAD`).
+  All of that is gone.
+- **What replaced it:**
+  - Each message is now written directly as a sentence, with numbers
+    formatted by `str()` from the small new module `diva_text`.
+  - One routine, `report(who, text, fatal)`, stores the message,
+    prints it if wanted, and records whether it was fatal.
+  - The debug dump `DIVADB` and the option 10 diagnostic table (DIVACR)
+    are simple formatted `write`s to `message_unit`.
+- **Kept as it was:** what MATH77 computed alongside its messages.
+  - The error code returned in `KORD(1)` for each DIVAA error is an
+    explicit table, `KORD1_ERR`.
+  - The values DIVAA stores for later use (e.g. the replacement
+    tolerance in `fdat(7)`) are computed exactly as before.
+  - OPTCHK's error flag is a logical instead of the `MACT(2)` severity.
+  - DZERO's returned mode is a component, `rmode`.
+- **Fatal errors** are those that stopped the program in MATH77:
+  - a previously reported fatal error;
+  - interpolation requested when it isn't allowed;
+  - a bad option;
+  - bad KORD passed to DIVAG;
+  - DZERO called with a bad MODE.
+
+  By default the engine returns instead of stopping;
+  `set_message_options(stop_on_fatal=.true.)` restores MATH77's behaviour.
+- **Message options** (`diva_class` and `dzero_state`):
+  `set_message_options(print, stop_on_fatal, unit)`, `last_message()`,
+  `fatal_error()`.
+- **Compat harness:** messages are no longer compared, only the test
+  programs' own output (solutions, outputs, return codes, statistics) and
+  the exit codes. The harness sets `stop_on_fatal`, so both versions end
+  at the same point. The MATH77 demo drivers are no longer compared,
+  because their output is mostly debug print; they still check their
+  results in `fpm test`.
 - **`diva_solver`** never stops the program:
   - engine errors give `DIVA_ERROR`, and warnings give `DIVA_WARNING`,
     with the text in `s%message()`;
@@ -560,6 +581,5 @@ The original plan for this phase:
   optional user-controlled output unit, so error reporting is thread safe
   too.
 
-Remaining compiler warnings are style warnings only: COMMON, EQUIVALENCE,
-labeled DO, computed GO TO, and unused parameters. There are also
-maybe-uninitialized warnings in `MESS`, which are false positives.
+Remaining compiler warnings are style warnings only: unused parameters,
+and comparisons of reals for equality, which are intended.

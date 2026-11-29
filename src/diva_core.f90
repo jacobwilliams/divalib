@@ -32,8 +32,6 @@
 !                at the end of the current step.
 !  * DERIVS (formal) Name of subroutine to be called for computing
 !  * [[OPTCHK]]  Used in checking storage allocation.
-!  * [[DMESS]]   Used to output error messages and diaganostic messages.
-!                (Just [[MESS]] if no floating point is output.)
 !  * [[DZERO]]   Called only if [[DIVAG]] is used.  Iterates to find zeros of
 !                arbitrary (continuous) functions.
 !
@@ -45,7 +43,8 @@
 
     module diva_core
 
-    use messages_module, only: mess, dmess, messft, mess_state
+    use diva_text, only: str
+    use iso_fortran_env, only: output_unit
     use diva_constants
     use dzero_module, only: dzero_state, dzero
 
@@ -200,8 +199,8 @@
                                !!  * = 23  (KORD(2)=-1)  Set after message for a fatal error.
                                !!  * = 24  Set on error message in DIVA, along with KORD2I = -4.
                                !!
-                               !! Also used as an index into MLOC in DIVAA when an error is being
-                               !! processsed, see MLOC below.
+                               !! On entry to the error processing in DIVAA (state 2240) it is 1 to
+                               !! 8, which selects the message and the error code returned.
         logical  :: usrret = .false. !! Set when a return is made to the user because
                                      !! KORD(1) was set < 0 in DIVAF or DIVAO. On the next
                                      !! call, KORD(1) is restored so the integration continues.
@@ -401,12 +400,6 @@
         integer  :: cr_iord = 0   !! first equation in the current order group
         integer  :: cr_kqlord = 0 !! integration order of the first equation in the group
         real(wp) :: cr_tempao(4) = 0.0_wp !! accumulated values for the order selection
-        integer  :: cr_mact2(12) = [55, 1, 0, 14, 0400201, 0300202, 0801503, &
-                                    1507501, 1103504, 0901501, 1002501, 1205501] !! DIVACR
-                                    !! message actions for the table of diagnostic output
-                                    !! (option 10).  `cr_mact2(2)` is the current row of
-                                    !! the table, kept between calls.
-
         ! saved in DIVAHC
         real(wp) :: hc_gg(maxord - 1 + 1/maxord) = 0.0_wp !! Array of length = max. differential
                                                           !! equation order, used in DIVAHC.
@@ -423,8 +416,12 @@
         real(wp) :: tsave = 0.0_wp !! Value of TSPECS(1) before starting the search for a 0.
 
         type(dzero_state) :: zs !! state of the [[dzero]] zero finder used for G-Stops.
-        type(mess_state) :: ms  !! state of the message processor (error messages
-                                !! and diagnostic print) for this solver
+        ! messages
+        logical :: print_messages = .true.  !! print error messages and warnings
+        logical :: stop_on_fatal = .false.  !! stop the program after a fatal error (as MATH77 did)
+        integer :: message_unit = output_unit !! unit for messages and diagnostic output
+        logical :: fatal = .false.          !! a fatal error has occurred
+        character(len=:), allocatable :: last_msg !! the last error message or warning
 
     contains
         private
@@ -435,10 +432,10 @@
         procedure, public :: divag
         procedure, public :: divain
         procedure, public :: divaop
-        procedure, public :: message_settings
         procedure, public :: set_message_options
         procedure, public :: last_message
         procedure, public :: fatal_error
+        procedure :: report
     end type diva_class
 
     abstract interface
@@ -980,8 +977,8 @@
 !   = 22  (KORD(2)=-1)  Error, bad tolerance.
 !   = 23  (KORD(2)=-1)  Set after message for a fatal error.
 !   = 24  Set on error message in DIVA, along with KORD2I = -4.
-!   Also used as an index into MLOC in DIVAA when an error is being
-!   processsed, see MLOC below.
+!   On entry to the error processing in DIVAA (state 2240) it is 1 to 8,
+!   which selects the message and the error code returned.
 ! KORD2I (DIVAMC) Helps in defining the state of the integrator.
 !   Frequently has the same value as KORD(2).
 !   = -3  Set in DIVAg, to get a derivative evaluation.
@@ -1096,11 +1093,6 @@
 ! LNOTM1 (DIVAIN) Logical variable = L /= -1.  If LNOTM1 is true,
 !   storage in Y() is different in some way lost to antiquity.  Such
 !   a case can only arise in the case of stiff equations.
-! LOCF1  (DIVADB) Gives packed data needed for output of tables by the
-!   message processor MESS.  See comments there under METABL for defs.
-! LOCF2  (DIVADB) As for LOCF1 above.
-! LOCM   (DIVAA) Parameter = 32*256, used to unpack integers stored
-!   in MLOC for use in error message processing.
 ! LPRINT (formal, DIVADB) Defines how much printing is to be done in
 !   DIVADB.  Let |LPRINT| = 10*N1 + N2     (N1,N2 digits)
 !    N1=1   Do not print any variables external to the integrator.
@@ -1126,9 +1118,6 @@
 !   = 6  First step, second time through.
 !   = 7  First step, first time through.
 !   = 8  Set on initialization.
-! LTXT?? Names of this form are used in setting up data statements for
-!   error messages.  These names are generated automatically by PMESS,
-!   the program that makes up these messages.
 ! LX     (DIVAA) Used for temporary storage in computing TMARKA().
 !        ( formal DIVADE)  An integer array containing extra
 !   information, as follows.
@@ -1164,42 +1153,17 @@
 !        different cases of delayed Y's are to be computed, then
 !        LX(5i+1) must be 0.
 ! LX2    (DIVADE) Value of LX(5i+2), when working on the i-th delay.
-! MACT   Used in the programs which call the error message program.
-!   This array difines the actions to be taken by that program.  (In
-!   (DIVA,A,DA,DE,G,IN,OP)
-! MACT0  (DIVADB) Used to call the message program, see MACT.
-! MACT?  As for MACT, in (DIVA,CR,DB)
-! MACTFV (DIVADB) As for MACT0.
 ! MAXDIF (DIVASC) Maximum differentiations required for stiff equations.
 ! MAXINT (DIVASC) Maximum integrations required.  (= max. order of
 !   differential equations if equations are not stiff.)
 ! MAXKQ  (DIVA, BU)e
 ! MAXKQD (DIVAMC) Largest integration order allowed for stiff equations.
 ! MAXKQI (DIVAMC) Largest integ. order allowed for nonstiff equations.
-! ME???? Parameters defining constants used for interaction with the
-!   error message program MESS.  See comments there for definitions.
-!   (In DIVA,A,DA,DE,G,IN,OP)
-! METHOD (DIVAMC) Defines kind of methods being used.
-!   = -1  Only stiff equations are being integrated.
-!   =  0  Only nonstiff equations are being integrated.
-!   =  1  Both kinds of methods are required.
-! MLOC   (DIVA,A,DE) Contains locations in MTEXT for error messages.  In
-!   DIVAA this data is packed using MLOC??, see below.
-! MLOC?? (DIVAA) Parameters constructed to aid in making up packed data
-!   for processing error messages.  Low two digits give the value of
-!   KORD1I to use for the error index and later processing, the next two
-!   give the error severity level, and the rest point to text used for
-!   the message.
-! MODF2  (DIVADB) Used in constructing the same kind of packed data as
-!   described for LOCF1 above.
 ! MULTJ  Local to DIVAOP for calls not using F.
-! MTEXT  (DIVA,A,CR,IN,OP) Text for error messages.
-! MTXT?? (DIVA,A,CR,DA,DB,DE,G,IN,OP) Equivalenced into MTEXT.
 ! N      Used for temporary storage.  (In DIVAHC,IN,PR)
 ! NDTF   (DIVASC) Location in F() where difference table starts.
 ! NE     (DIVAMC) Number of equations in the first group.  (=NTE if
 !   option 18 is not used.)
-! NEDDIG (DIVADB) Parameter = -MEDDIG.
 ! NEPTOL (DIVAMC) Used for temporary storage and to save the value of
 !   ITOLEP for error messages.
 ! NEQ    (formal) Total number of equations being integrated.
@@ -1284,8 +1248,6 @@
 !   after TMARK in the common block.
 ! TN     (DIVASC) The value of TSPECS(1) at the conclusion of the last
 !   step.
-! TNEQ   (DIVADB) Array of dimension 1 equivalenced to TN so that an
-!   array can be passed to *MESS.
 ! TOL    (formal) This is a part of F passed into DIVACR.  The first
 !   location is the start of the information on the tolerances for error
 !   control.
@@ -1339,11 +1301,24 @@
 
       class(diva_class), intent(inout) :: me
 
-      integer NEQ, IDIMT, IDIMY, IDIMF, IDIMK
-      integer KORD(*), IOPT(*)
-      real(wp) TSPECS(*), Y(*)
-      real(wp) F(*)
-      procedure(diva_func) :: DIVAF, DIVAO
+      real(wp), intent(inout) :: TSPECS(*) !! TSPECS(1): t, (2): step size h, (3): output
+                                           !! interval, (4): final point; then extra output
+                                           !! points (option 5)
+      real(wp), intent(inout) :: Y(*)      !! the solution, and (from Y(NY+1)) its values at
+                                           !! the base point of the step
+      real(wp), intent(inout) :: F(*)      !! F(1:NEQ): derivatives; then option data
+                                           !! (tolerances, ...) and the difference tables
+      integer, intent(inout) :: KORD(*)    !! KORD(1:3): flags for communication with the
+                                           !! user; KORD(4:NEQ+3): integration orders; then
+                                           !! option data
+      integer, intent(in) :: NEQ           !! the number of differential equations
+      procedure(diva_func) :: DIVAF        !! the user's derivative routine
+      procedure(diva_func) :: DIVAO        !! the user's output routine
+      integer, intent(in) :: IDIMT         !! dimension of TSPECS
+      integer, intent(in) :: IDIMY         !! dimension of Y
+      integer, intent(in) :: IDIMF         !! dimension of F
+      integer, intent(in) :: IDIMK         !! dimension of KORD
+      integer, intent(inout) :: IOPT(*)    !! the options (see the DIVA documentation)
 
       integer KGO    !! which check is being done, or which error was found
       integer INTCHK(0:30) !! information on the storage for OPTCHK.  INTCHK(1)
@@ -1354,94 +1329,9 @@
       real(wp), parameter :: CM1 = -1.0_wp
 
 !
-!                      Declarations for error message processing.
-!
-      character TEXT1(1)*10
-
-      integer, parameter :: MENTXT = 23
-      integer, parameter :: MEIDAT = 24
-      integer, parameter :: MEMDA1 = 27
-      integer, parameter :: MECONT = 50
-      integer, parameter :: MERET  = 51
-      integer, parameter :: MEEMES = 52
-      integer, parameter :: METEXT = 53
-      integer, parameter :: MEIVEC = 57
-!
-      integer MACT(16), MLOC(12), MACT1(4)
-!
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA DIVA$B
-!AB The interval [1, 10**6], bounds the allowed values for NTE=$I.$E
-!AC For option $I, the interval [$I, $I], bounds the allowed $C
-!   values for the integration order which is set to $I.$E
-!AD Option 16 must be used for error control.$E
-!AE F($I) = $F, but it must be -1.0 when skipping the error check.$E
-!AF For option $I, the interval [$I, $I] bounds the allowed $C
-!   values for KORD($I)=$I, which is used to specify an $B
-!AG output type for printing.$E
-!AH output group for printing.$E
-!AI equation group for variational equations.$E
-!AJ order for a differential equation.$E
-!AK equation group for diagnostic print.$E
-!AL equation group for integration order control.$E
-!AM equation group for error control.$E
-!AN Option 5 argument must be <= 0 or > 4.$E
-!   $
-!AO KORD values for this option starting at KORD($M) are:$E
-
-     integer, parameter :: LTXTAA =   1
-     integer, parameter :: LTXTAB =   7
-     integer, parameter :: LTXTAC =  71
-     integer, parameter :: LTXTAD = 183
-     integer, parameter :: LTXTAE = 226
-     integer, parameter :: LTXTAF = 290
-     integer, parameter :: LTXTAG = 400
-     integer, parameter :: LTXTAH = 427
-     integer, parameter :: LTXTAI = 455
-     integer, parameter :: LTXTAJ = 498
-     integer, parameter :: LTXTAK = 535
-     integer, parameter :: LTXTAL = 573
-     integer, parameter :: LTXTAM = 620
-     integer, parameter :: LTXTAN = 655
-     integer, parameter :: LTXTAO =   1
-
-      character MTXTAA(3) * (233)
-      character MTXTAB(1) * (55)
-      data MTXTAA/'DIVA$BThe interval [1, 10**6], bounds the allowed val&
-     &ues for NTE=$I.$EFor option $I, the interval [$I, $I], bounds the$&
-     & allowed values for the integration order which is set to $I.$EOpt&
-     &ion 16 must be used for error control.$EF($I) = ','$F, but it must&
-     & be -1.0 when skipping the error check.$EFor option $I, the interv&
-     &al [$I, $I] bounds the allowed values for KORD($I)=$I, which is us&
-     &ed to specify an $Boutput type for printing.$Eoutput group for pri&
-     &nting.$Eequation gro','up for variational equations.$Eorder for a$&
-     & differential equation.$Eequation group for diagnostic print.$Eequ&
-     &ation group for integration order control.$Eequation group for err&
-     &or control.$EOption 5 argument must be <= 0 or > 4.$E'/
-      data MTXTAB/'KORD values for this option starting at KORD($M) are:&
-     &$E'/
-
-! End of automatically generated error message code.
-!
-!        for KGO =     1      2      3      4      5      6      7
-      data MLOC / LTXTAI,LTXTAK,LTXTAL,LTXTAM,LTXTAJ,LTXTAG,LTXTAH,     &
-     &            LTXTAB,LTXTAC,LTXTAD,LTXTAE, LTXTAN /
-!           KGO        8      9     10     11      12
-!
-!                      1  2  3 4       5  6       7       8       9 10
-      integer, parameter :: MACT_0(*) = [MEEMES, 38, 24, 0, MENTXT, 0, METEXT, MECONT, MEMDA1, &
-          0, METEXT, MEIDAT, 0, MEIVEC, 0, MECONT]
-!           11      12 13     14 15     16
-      integer, parameter :: MACT1_0(*) = [METEXT, MEIVEC, 0, MERET]
-      data TEXT1 / 'IOPT()= $B' /
-!
 ! ************** START OF EXECUTABLE CODE ******************
 !
 !     **** TEST IF CONTINUING AN INTEGRATION
-      ! message action templates (set on each call: no saved state)
-      MACT = MACT_0
-      MACT1 = MACT1_0
       if (KORD(1) /= 0) then
          ! continue an integration
          call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
@@ -1469,9 +1359,9 @@
          KGO = 8
          call report_error()
       else
-         ! Set up diagnostic print on storage allocation.
-         INTCHK(0) = 245
-         if (me%iop(10) /= 0) INTCHK(0) = 247
+         ! diagnostic print of the storage allocation (option 10)?
+         INTCHK(0) = 0
+         if (me%iop(10) /= 0) INTCHK(0) = 1
          call check_tspecs()
          call check_kord()
          call check_y()
@@ -1479,8 +1369,10 @@
       end if
 
       if ((me%kord2i == -4) .or. (me%iop(10) /= 0)) then
-         MACT1(3) = IOPIVA(2)
-         call MESS(me%ms, MACT1, TEXT1, IOPT)
+         ! (the errors have been reported; with diagnostic output (option 10)
+         ! the options are listed and the first return is also with KORD(1) = 24)
+         if (me%print_messages .or. me%iop(10) /= 0) &
+            write (me%message_unit, '(A)') 'DIVA: IOPT = ' // str(IOPT(1:IOPIVA(2)))
          me%kord1i = 24
          KORD(1) = 24
       end if
@@ -1504,7 +1396,7 @@
                ! (if there is an error, the entry for option 5 is not used)
                if (extra_output_points()) INTCHK(1) = 7
             end if
-            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / TSPECS$E')
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / TSPECS$E')
             if (INTCHK(1) < 0) me%kord2i = -4
          end subroutine check_tspecs
 
@@ -1566,7 +1458,7 @@
 
          subroutine tspecs_error(inc)
             !! error in setting up TSPECS for extra output
-            integer, intent(in) :: inc
+            integer, intent(in) :: inc  !! added to IHI (the location in KORD to report)
             IHI = IHI + inc
             ILOW = -me%iop(5)
             call kord_error_at()
@@ -1664,7 +1556,7 @@
                KGO = 10
                call report_error()
             end if
-            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / KORD$E')
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / KORD$E')
             if (INTCHK(1) < 0) me%kord2i = -4
          end subroutine check_kord
 
@@ -1674,7 +1566,7 @@
             INTCHK(3) = me%ny + me%ny
             INTCHK(1) = 4
             me%nyny = me%ny + 1
-            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / Y$E')
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / Y$E')
             if (INTCHK(1) < 0) me%kord2i = -4
          end subroutine check_y
 
@@ -1708,7 +1600,7 @@
             INTCHK(INTCHK(1)+2) = 0
             INTCHK(1) = INTCHK(1) + 3
             INTCHK(INTCHK(1)) = -5 * me%nte
-            call OPTCHK(me%ms, INTCHK, IOPT, 'DIVA / F$E')
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / F$E')
             if (INTCHK(1) < 0) then
                me%kord2i = -4
             else if (me%kord2i /= -4) then
@@ -1822,25 +1714,48 @@
          end subroutine kord_error_at
 
          subroutine kord_error_values()
+            !! the location and value in KORD for the error message
             me%idat(4) = IHI
             me%idat(5) = KORD(IHI)
             call report_error()
          end subroutine kord_error_values
 
          subroutine report_error()
-            !! print the error message for error `KGO`, and
+            !! report the error found by check `KGO`, and
             !! continue the checks as appropriate
+            character(len=:), allocatable :: what, text
+            integer :: last
             me%kord2i = -4
-            MACT(4) = LTXTAF
-            if (KGO >= 8) MACT(4) = -1
-            MACT(6) = MLOC(KGO)
-            call DMESS(me%ms, MACT, MTXTAA, me%idat, me%fdat)
-            if (KGO < 8) then
-               MACT(10) = ILOW
-               MACT(13) = ILOW
-               MACT(15) = -min(IHI+2, IDIMK)
-               call MESS(me%ms, MACT(9), MTXTAB, KORD)
-            end if
+            select case (KGO)
+            case (1:7)
+               select case (KGO)
+               case (1); what = 'an equation group for variational equations'
+               case (2); what = 'an equation group for diagnostic print'
+               case (3); what = 'an equation group for integration order control'
+               case (4); what = 'an equation group for error control'
+               case (5); what = 'the order of a differential equation'
+               case (6); what = 'an output type for printing'
+               case default; what = 'an output group for printing'
+               end select
+               last = min(IHI + 2, IDIMK)
+               text = 'option ' // str(me%idat(1)) // ': KORD(' // str(me%idat(4)) // ') = ' // &
+                      str(me%idat(5)) // ' gives ' // what // ', and must be in [' // &
+                      str(me%idat(2)) // ', ' // str(me%idat(3)) // ']. KORD(' // str(ILOW) // &
+                      ':' // str(last) // ') = ' // str(KORD(ILOW:last))
+            case (8)
+               text = 'the number of equations is ' // str(me%idat(1)) // '; it must be in [1, 10**6].'
+            case (9)
+               text = 'option 17: the order of the equations is ' // str(me%idat(4)) // &
+                      '; it must be in [' // str(me%idat(2)) // ', ' // str(me%idat(3)) // '].'
+            case (10)
+               text = 'option 16 (error control) must be used.'
+            case (11)
+               text = 'F(' // str(me%idat(1)) // ') = ' // str(F(me%idat(1))) // &
+                      ', but it must be -1 when skipping the error check.'
+            case default
+               text = 'the option 5 argument must be <= 0 or > 4.'
+            end select
+            call me%report('DIVA', text)
             ! errors in checking an option in KORD: still save its space
             if (KGO <= 4) call record_option()
             if (KGO == 11) then
@@ -1866,10 +1781,12 @@
 
       class(diva_class), intent(inout) :: me
 
-      integer KORD(*)
-      real(wp) TSPECS(*), Y(*)
-      real(wp) F(*)
-      procedure(diva_func) :: DIVAF, DIVAO
+      real(wp), intent(inout) :: TSPECS(*) !! as for [[DIVA]]
+      real(wp), intent(inout) :: Y(*)      !! as for [[DIVA]]
+      real(wp), intent(inout) :: F(*)      !! as for [[DIVA]]
+      integer, intent(inout) :: KORD(*)    !! as for [[DIVA]]
+      procedure(diva_func) :: DIVAF        !! the user's derivative routine
+      procedure(diva_func) :: DIVAO        !! the user's output routine
 
       real(wp), parameter :: CMP75 = -0.75_wp
       real(wp), parameter :: C0 = 0.0_wp
@@ -1931,83 +1848,15 @@
           s2090 = 2090, s2110 = 2110, s2120 = 2120, s2130 = 2130, s2140 = 2140, &
           s2160 = 2160, s2190 = 2190, s2200 = 2200, s2210 = 2210, s2220 = 2220, &
           s2230 = 2230, s2240 = 2240
-      integer MACT(17), MLOC(8)
-
-      integer, parameter :: MENTXT = 23
-      integer, parameter :: MERET  = 51
-      integer, parameter :: MEEMES = 52
-      integer, parameter :: METEXT = 53
-!
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA DIVAA$B
-!AB At: TN=$F, KSTEP=$I, with H=$F$E
-!AC A previously reported error was fatal.$E
-!AD Print points not properly ordered: TSPEC($I)=$F$E
-!AE An error tolerance of 0 requires setting special flags.  $B
-!AF Step size reduced too fast, doing a restart.  $B
-!AG H is so small that TN + H = TN.  $B
-!AH Error tolerance too small.  $B
-!AI Step size at end of start < HMIN=$F, $B
-!AJ Error estimates require a stepsize < HMIN=$F, $B
-!AK (Estimated Error) / (Requested Error) for equation $I is $F.  $B
-!AL Tolerance $I is F($I) = $F.$B
-!AM Tolerance $I is F($I) * F($I) = $F * $F = $F.$B
-!AN   Replacing F($I) with $F.$E
-
-     integer, parameter :: LTXTAA =   1
-     integer, parameter :: LTXTAB =   8
-     integer, parameter :: LTXTAC =  40
-     integer, parameter :: LTXTAD =  80
-     integer, parameter :: LTXTAE = 129
-     integer, parameter :: LTXTAF = 189
-     integer, parameter :: LTXTAG = 237
-     integer, parameter :: LTXTAH = 272
-     integer, parameter :: LTXTAI = 302
-     integer, parameter :: LTXTAJ = 342
-     integer, parameter :: LTXTAK = 390
-     integer, parameter :: LTXTAL = 455
-     integer, parameter :: LTXTAM = 484
-     integer, parameter :: LTXTAN = 531
-
-     character MTXTAA(3) * (186)
-!
-
-    integer, parameter :: LOCM = 32 * 256
-!                               KORD1I   Severity   Loc. message
-    integer, parameter :: MLOCAC = 23 + 32 * (99 + 256 * LTXTAC)
-    integer, parameter :: MLOCAD = 13 + 32 * (38 + 256 * LTXTAD)
-    integer, parameter :: MLOCAE = 22 + 32 * (38 + 256 * LTXTAE)
-    integer, parameter :: MLOCAF =  3 + 32 * (14 + 256 * LTXTAF)
-    integer, parameter :: MLOCAG = 21 + 32 * (38 + 256 * LTXTAG)
-    integer, parameter :: MLOCAH =  2 + 32 * (25 + 256 * LTXTAH)
-    integer, parameter :: MLOCAI = 11 + 32 * (38 + 256 * LTXTAI)
-    integer, parameter :: MLOCAJ = 12 + 32 * (38 + 256 * LTXTAJ)
-!
-      data MTXTAA/'DIVAA$BAt: TN=$F, KSTEP=$I, with H=$F$EA previously r&
-     &eported error was fatal.$EPrint points not properly ordered: TSPEC&
-     &($I)=$F$EAn error tolerance of 0 requires setting special flags. $&
-     & ','$BStep size reduced too fast, doing a restart.  $BH is so smal&
-     &l that TN + H = TN.  $BError tolerance too small.  $BStep size at$&
-     & end of start < HMIN=$F, $BError estimates require a steps','ize <&
-     & HMIN=$F, $B(Estimated Error) / (Requested Error) for equation $I$&
-     & is $F.  $BTolerance $I is F($I) = $F.$BTolerance $I is F($I) * F(&
-     &$I) = $F * $F = $F.$B  Replacing F($I) with $F.$E'/
-      data MLOC / MLOCAC, MLOCAD, MLOCAE, MLOCAF, MLOCAG, MLOCAH,       &
-     &   MLOCAI, MLOCAJ /
-!
-!                      1 2 3 4       5 6       7       8 9      10
-      integer, parameter :: MACT_0(*) = [MEEMES, 0, 0, 0, MENTXT, 0, METEXT, MENTXT, 0, &
-          METEXT, MENTXT, 0, METEXT, MENTXT, LTXTAN, METEXT, MERET]
-!           11 12      13      14      15      16     17
-!
+      integer, parameter :: KORD1_ERR(8) = [23, 13, 22, 3, 21, 2, 11, 12] !! KORD(1) returned
+                                    !! for the errors with KORD1I = 1 to 8 on entry to the
+                                    !! error processing (state 2240)
+      character(len=:), allocatable :: ERRTXT
 !
 ! ************** START OF EXECUTABLE CODE ******************************
 !
       ! Continuing after a user requested return (KORD(1) < 0 set in DIVAF
       ! or DIVAO): continue as if KORD(1) had not been changed.
-      ! message action templates (set on each call: no saved state)
-      MACT = MACT_0
       if (me%usrret) then
          me%usrret = .false.
          if (KORD(1) < 0) KORD(1) = me%kord1i
@@ -3659,50 +3508,70 @@
                      J = 4
                      me%fdat(3) = me%hmin
                   end if
-                  if (me%kord1i <= 3) then
-                     if (me%kord1i < 3) then
-                        K = 8
-                     else
-                        MACT(9) = LTXTAL
-                        me%fdat(3) = C0
-                        me%idat(2) = me%itolep
-                        me%idat(3) = me%itolep + me%ntolf - 1
-                        K = 11
-                     end if
-                  else
-                     MACT(9) = LTXTAK
+                  if (me%kord1i == 3) then
+                     me%fdat(3) = C0
+                     me%idat(2) = me%itolep
+                     me%idat(3) = me%itolep + me%ntolf - 1
+                  else if (me%kord1i > 3) then
                      me%fdat(J) = me%emax
                      me%idat(2) = me%kemax
                      me%idat(3) = me%itolep
                      me%idat(4) = me%itolep + me%ntolf - 1
                      me%fdat(J+1) = F(me%idat(4))
-                     K = 14
                      if (me%kord1i == 6) then
-                        K = 17
+                        ! the new value for the offending tolerance (used at state 1560)
                         me%idat(5) = me%idat(4)
                         me%fdat(7) = 32.0_wp * abs(me%emax) * me%fdat(J+1)
                         me%fdat(J+2) = me%fdat(7)
                      end if
-                     MACT(12) = LTXTAL
                      if (me%neptol < 0) then
-                        MACT(12) = LTXTAM
                         me%idat(6) = me%idat(4)
                         me%idat(5) = me%idat(4) + 1
                         me%fdat(J+2) = F(me%idat(5))
                         me%fdat(J+3) = me%fdat(J+1) * me%fdat(J+2)
                      end if
                   end if
-! Set the location for the first part of the message that varies, set
-! the error severity, and the index number, print the error and
-! return or stop.
-                  L = MLOC(me%kord1i)
-                  MACT(6) = L / LOCM
-                  MACT(2) = (L - MACT(6) * LOCM) / 32
-                  me%kord1i = mod(L, 32)
-                  MACT(3) = me%kord1i
-                  MACT(K) = MERET
-                  call DMESS(me%ms, MACT, MTXTAA, me%idat, me%fdat)
-                  MACT(K) = MENTXT
+                  ! the message
+                  ERRTXT = 'at t = ' // str(me%tn) // ', step ' // str(me%kstep) // &
+                           ', h = ' // str(me%g(1,1)) // ': '
+                  select case (me%kord1i)
+                  case (1)
+                     ERRTXT = ERRTXT // 'a previously reported error was fatal.'
+                  case (2)
+                     ERRTXT = ERRTXT // 'the output points are not properly ordered: TSPECS(' // &
+                              str(me%idat(2)) // ') = ' // str(me%fdat(3)) // '.'
+                  case (3)
+                     ERRTXT = ERRTXT // 'an error tolerance of 0 requires setting special flags.' // &
+                              ' Tolerance ' // str(me%idat(2)) // ' is F(' // str(me%idat(3)) // ') = 0.'
+                  case default
+                     select case (me%kord1i)
+                     case (4); ERRTXT = ERRTXT // 'the step size was reduced too fast; doing a restart.'
+                     case (5); ERRTXT = ERRTXT // 'h is so small that t + h = t.'
+                     case (6); ERRTXT = ERRTXT // 'the error tolerance is too small.'
+                     case (7); ERRTXT = ERRTXT // 'the step size at the end of the start is < HMIN = ' // &
+                                        str(me%hmin) // '.'
+                     case (8); ERRTXT = ERRTXT // 'the error estimates require a step size < HMIN = ' // &
+                                        str(me%hmin) // '.'
+                     end select
+                     ERRTXT = ERRTXT // ' (Estimated error)/(requested error) for equation ' // &
+                              str(me%idat(2)) // ' is ' // str(me%fdat(J)) // '.'
+                     if (me%neptol < 0) then
+                        ERRTXT = ERRTXT // ' Tolerance ' // str(me%idat(3)) // ' is F(' // &
+                                 str(me%idat(4)) // ') * F(' // str(me%idat(5)) // ') = ' // &
+                                 str(me%fdat(J+1)) // ' * ' // str(me%fdat(J+2)) // ' = ' // &
+                                 str(me%fdat(J+3)) // '.'
+                        if (me%kord1i == 6) ERRTXT = ERRTXT // ' Replacing F(' // str(me%idat(6)) // &
+                                                     ') with ' // str(me%fdat(7)) // '.'
+                     else
+                        ERRTXT = ERRTXT // ' Tolerance ' // str(me%idat(3)) // ' is F(' // &
+                                 str(me%idat(4)) // ') = ' // str(me%fdat(J+1)) // '.'
+                        if (me%kord1i == 6) ERRTXT = ERRTXT // ' Replacing F(' // str(me%idat(5)) // &
+                                                     ') with ' // str(me%fdat(7)) // '.'
+                     end if
+                  end select
+                  K = me%kord1i
+                  me%kord1i = KORD1_ERR(K)
+                  call me%report('DIVAA', ERRTXT, fatal=(K == 1))
                   next = s2110
 
 
@@ -3733,8 +3602,8 @@
 
     class(diva_class), intent(inout) :: me
 
-    integer, intent(inout) :: kord(*)
-    real(wp), intent(inout) :: f(*)
+    integer, intent(inout) :: kord(*)  !! the DIVA `kord` array (integration orders)
+    real(wp), intent(inout) :: f(*)    !! the DIVA `f` array (difference tables)
 
     integer :: i, l, kqq, j, k
     real(wp) :: tpd
@@ -3895,15 +3764,7 @@
                                             (c1, j = 10, kdim-1)]
 
     ! for the diagnostic output (option 10)
-    integer, parameter :: meret  = 51
-    integer, parameter :: metext = 53
-    integer, parameter :: ltxtaa = 1
-    integer, parameter :: ltxtab = 1
-    character(len=104), parameter :: mtxtaa(1) = [ &
-        'KSTEP=$(I6) T=$(E15.8) H=$(E12.5) LSC=$(I3) EIMIN=$(E8.2) EAVE=$G KSC=$(I2) SIGMA($J)=$G RQ=$(E11.5)$G$E']
-    character(len=88), parameter :: mtxtab(1) = [ &
-        'I$HKQ$HLI$HE$HEI$HEPS$HF$H$H$H$HHIGH ORDER PREDICTED DIFFERENCES$HRNOISE$HSTIFF$HBETA$E']
-    integer, parameter :: mact1(2) = [metext, meret]
+    character(len=*), parameter :: fmt_row = '(I4, I3, I4, 1P, 11ES11.3)'
 
     l = me%ndtf - 1
     if (me%ics /= 1) l = l + (me%ics - 1) * me%numdt
@@ -4087,8 +3948,12 @@
                 me%fdat(4) = me%eave
                 me%fdat(5) = me%sigma(me%iop(11))
                 me%fdat(6) = me%robnd
-                me%cr_mact2(3) = me%nte
-                call dmess(me%ms, mact1, mtxtaa, me%idat, me%fdat)
+                write (me%message_unit, '(A,I0,A,1P,ES16.8,A,ES12.5,A,I0,A,ES9.2,A,ES11.4,A,I0,A,I0,A,ES11.4,A,ES11.4)') &
+                    'KSTEP=', me%kstep, ' T=', me%tn, ' H=', me%g(1,1), ' LSC=', me%lsc, &
+                    ' EIMIN=', me%eimin, ' EAVE=', me%eave, ' KSC=', me%ksc, ' SIGMA(', me%iop(11), &
+                    ')=', me%sigma(me%iop(11)), ' RQ=', me%robnd
+                write (me%message_unit, '(A)') '   I KQ  LI          E         EI        EPS          F' // &
+                    '   high order predicted differences (4)          RNOISE      STIFF       BETA'
                 me%koutko = me%noutko
             end if
             print_eq = .true.
@@ -4119,8 +3984,7 @@
                 me%fdat(10) = 0.0_wp
                 if (kql == 1) me%fdat(10) = s
                 me%fdat(11) = me%beta(kqd)
-                ! (me%cr_mact2 holds the row count of the table between calls)
-                call dmess(me%ms, me%cr_mact2, mtxtab, me%idat, me%fdat)
+                write (me%message_unit, fmt_row) i, kql, me%linc, me%fdat(1:11)
             end if
             if (i == me%nte) me%iop(10) = me%iop(10) - 1
         end if
@@ -4649,20 +4513,7 @@
     real(wp), parameter :: c1 = 1.0_wp
     real(wp), parameter :: c2 = 2.0_wp
 
-    ! for error messages
-    integer :: idat(1)
-    real(wp) :: fdat(6)
-    integer, parameter :: mentxt = 23
-    integer, parameter :: meret  = 51
-    integer, parameter :: meemes = 52
-    integer, parameter :: metext = 53
-    integer, parameter :: ltxtaa =  1
-    integer, parameter :: ltxtab =  9
-    integer, parameter :: ltxtac = 41
-    integer, parameter :: ltxtad = 94
-    character(len=154), parameter :: mtxtaa(1) = [ &
-        'DIVAIN$BInterpolating at T(1)=$F with $BTN=$F, T(2)=$F and H=$F.  T(1) mu&
-        &st be in [$F, $F].$Einternal variable LDT = $I.  Interpolation not allowed now.$E']
+    real(wp) :: rlo, rhi  !! the range where interpolation is reasonable
 
     ! ********
     ! check the state of the difference table
@@ -4670,9 +4521,8 @@
     l = me%ldt
     if (l < -2) then
         ! interpolation is not allowed now (just after predicting)
-        idat(1) = me%ldt
-        fdat(1) = t(1)
-        call dmess(me%ms, [meemes, 68, 11, 0, mentxt, ltxtad, metext, meret], mtxtaa, idat, fdat)
+        call me%report('DIVAIN', 'interpolating at t = ' // str(t(1)) // ': interpolation is ' // &
+                       'not allowed now (internal variable LDT = ' // str(me%ldt) // ').', fatal=.true.)
         return
     end if
 
@@ -4804,18 +4654,15 @@
 
         subroutine range_warning()
             !! warning: `t(1)` is outside the range where interpolation is reasonable
-            idat(1) = 0
-            fdat(1) = t(1)
-            fdat(2) = me%tn
-            fdat(3) = t(2)
-            fdat(4) = me%xi(1)
-            fdat(5) = me%tn - t(2)
-            fdat(6) = me%tn + c2 * me%xi(1)
+            rlo = me%tn - t(2)
+            rhi = me%tn + c2 * me%xi(1)
             if (me%xi(1) < 0) then
-                fdat(5) = fdat(6)
-                fdat(6) = me%tn - t(2)
+                rlo = rhi
+                rhi = me%tn - t(2)
             end if
-            call dmess(me%ms, [meemes, 28, 1, 0, mentxt, ltxtac, metext, meret], mtxtaa, idat, fdat)
+            call me%report('DIVAIN', 'interpolating at t = ' // str(t(1)) // ', with tn = ' // &
+                           str(me%tn) // ', T(2) = ' // str(t(2)) // ' and h = ' // str(me%xi(1)) // &
+                           ': t should be in [' // str(rlo) // ', ' // str(rhi) // '].')
         end subroutine range_warning
 
     end subroutine divain
@@ -4854,15 +4701,6 @@
     integer, parameter :: incop(22) = [1, 3, 2, 2, 2, 2, 2, 1, 2, 3, 1, 2, &
                                        1, 1, 1, 3, 2, 2, 2, 2, 2, 2]
 
-    ! for error messages
-    integer, parameter :: meret  = 51
-    integer, parameter :: meemes = 52
-    integer, parameter :: meivec = 57
-    integer, parameter :: ltxtaa =  1
-    integer, parameter :: ltxtab =  9
-    integer, parameter :: ltxtac = 49
-    character(len=76), parameter :: mtxtaa(1) = [ &
-        'DIVAOP$BError in IOPT() specifications: IOPT =$EHMIN = $F is > HMAX = $F.$E']
 
     multj = 1
     k = 1
@@ -5023,7 +4861,8 @@
                 if (fopt(j + 2) /= c0) me%hmin = fopt(j + 2)
                 if (fopt(j + 3) /= c0) me%hmax = fopt(j + 3)
                 if ((me%hmin > me%hmax) .or. (me%hmax <= 0.0_wp)) then
-                    call dmess(me%ms, [meemes, 28, 24, ltxtac, meret], mtxtaa, iopt, fopt(j+2:j+3))
+                    call me%report('DIVAOP', 'option 12: HMIN = ' // str(fopt(j+2)) // &
+                                   ' is > HMAX = ' // str(fopt(j+3)) // '.')
                     me%kord2i = -4
                 end if
                 me%kqicon = -1
@@ -5042,7 +4881,8 @@
 
         subroutine option_error()
             !! error in the iopt specifications
-            call mess(me%ms, [meemes, 88, 24, 0, meivec, k + incop(ia) - 1, meret], mtxtaa, iopt)
+            call me%report('DIVAOP', 'error in the IOPT specifications: IOPT = ' // &
+                           str(iopt(1:k + incop(ia) - 1)), fatal=.true.)
             me%kord1i = 24
             me%kord2i = -4
             me%liopt = k
@@ -5182,9 +5022,9 @@
 !    N2=1   DO NOT PRINT ANY VARIABLES INTERNAL TO THE INTEGRATOR
 !    N2=2   PRINT ALL SCALAR VARIABLES IN INTERPOLATION COMMON BLOCK
 !    N2=3   ABOVE + ALL SCALAR VARIABLES IN MAIN INTEG. COMMON BLOCK
-!    N2=4   SAME AS N1=3 + ALL USED IN ARRAYS XI,BETA,ALPHA, FIRST
+!    N2=4   SAME AS N2=3 + ALL USED IN ARRAYS XI,BETA,ALPHA, FIRST
 !           COLUMN OF G, GS,RBQ,SIGMA
-!    N2=5   SAME AS N1=4 + ALL USED IN ARRAYS G,D,DS,V
+!    N2=5   SAME AS N2=4 + ALL USED IN ARRAYS G,V
 !
 !### History
 !  * 2009-11-04 DIVADB Krogh Included TOLG, initilized the unitialized.
@@ -5208,314 +5048,183 @@
 !  * 1988-06-07 DIVADB Krogh Dim. of IVC2 and DVC2 upped by 1 (old bug)
 !  * 1987-12-07 DIVADB Krogh Initial code.
 
-    recursive subroutine DIVADB(me, LPRINT, TSPECS, Y, F, KORD, TEXT)
+    recursive subroutine divadb(me, lprint, tspecs, y, f, kord, text)
 
-      class(diva_class), intent(inout) :: me
+    class(diva_class), intent(inout) :: me
+    integer, intent(in) :: lprint          !! what to print (see above)
+    real(wp), intent(in) :: tspecs(*)      !! the DIVA `tspecs` array
+    real(wp), intent(in) :: y(*)           !! the DIVA `y` array
+    real(wp), intent(in) :: f(*)           !! the DIVA `f` array
+    integer, intent(in) :: kord(*)         !! the DIVA `kord` array
+    character(len=*), intent(in) :: text   !! heading for the output
 
-      integer, intent(in) :: LPRINT !! what to print (see above)
-      integer, intent(in) :: KORD(*)
-      character(len=*), intent(in) :: TEXT !! heading for the output
-      character TEXT1(1)*11, TEXT2(1)*4, TEXT3(1)*5, TEXT4(1)*4
-      integer J, K, L, N1, N2
-      integer ivc1(12), ivc2(65)
-      real(wp) rvc2(8), dvc1(7), dvc2(7), evc(8)
-      real(wp), intent(in) :: TSPECS(*), Y(*)
-      real(wp), intent(in) :: F(*)
+    integer :: n1, n2, i, k, kmax, ntol, nord, u
 
-    ! Declarations for error message processing.
-      integer, parameter :: MEDDIG = 12
-      integer, parameter :: NEDDIG = -MEDDIG
-      integer, parameter :: METDIG = 22
-      integer, parameter :: METABS = 32
-      integer, parameter :: MERET  = 51
-      integer, parameter :: METEXT = 53
-      integer, parameter :: METABL = 55
-      integer, parameter :: MEIVEC = 57
-      integer, parameter :: MEFVEC = 61
-      integer, parameter :: MEFMAT = 62
-
-      integer MACT0(3), MACT1(2), MACT2(7), MACT3(7), MACT4(8), &
-     &   MACT5(11), MACT6(3), MACT7(14), MACTFV(4)
-
-      integer, parameter :: KPI = 400301  !! wddtrr
-      integer, parameter :: KPE = 1305501 !! wwddtrr
-!
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA $NKORD:    $B
-!AB Int. Ord.: $B
-!   $
-!AC D.E. Ord.: $B
-!   $
-!AD Meth.Type: $B
-!   $
-!AE Tolerance Groups: $B
-!AF Tolerances: $B
-!   $
-!AG $NDifferences$B
-!AH Eq. $#
-!AI Ord. $#
-!   $
-!AJ $NTN=$F$E
-!   $
-!AK $NIOPST=$I$TKORDI=$I$TKQMAXD=$I$TKQMAXI=$I$TLDT=$I$T$C
-!   MAXDIF=$I$TMAXINT=$I$TNKDKO=$I$TNTE=$I$TNYNY=$I$TNDTF=$I$C
-!   $TNUMDT=$I$E
-!   $
-!AL $NICF=$I$TICS=$I$TIGFLG=$I$TIGTYPE(1)=$I$TIGTYPE(2)=$I$T$C
-!   IGSTOP(1)=$I$TIGSTOP(2)=$I$TILGREP=$I$TINGS=$I$TIOP3=$I$T$C
-!   IOP4=$I$TIOP5=$I$TIOP6=$I$TIOP7=$I$TIOP8=$I$TIOP9=$I$T$C
-!   IOP10=$I$TIOP11=$I$TIOP12=$I$TIOP13=$I$TIOP14=$I$TIOP15=$I$T$C
-!   IOP16=$I$TIOP17=$I$TIOP18=$I$TIOP19=$I$TIOP20=$I$TIOP21=$I$T$C
-!   IOP22=$I$TIOP21S=$I$TITOLEP=$I$TIY=$I$TKEMAX=$I$TKIS=$I$T$C
-!   KMARK=$I$TKORD1I=$I$TKORD2I=$I$TKPRED=$I$TKQDCON=$I$T$C
-!   KQICON=$I$TKQMAXS=$I$TKQMXDS=$I$TKQMXIL=$I$TKQMXIP=$I$T$C
-!   KQMXIS=$I$TKSC=$I$TKSOUT=$I$TKSSTRT=$I$TKSTEP=$I$TLEX=$I$T$C
-!   LINC=$I$TLINCD=$I$TLINCQ=$I$TLSC=$I$TMAXKQD=$I$TMAXKQI=$I$T$C
-!   METHOD=$I$TNE=$I$TNEPTOL=$I$TNG=$I$TNGTOT=$I$TNOISEQ=$I$T$C
-!   NOUTKO=$I$TNTOLF=$I$TNY=$I$E
-!AM $NDNOISE=$F$TEAVE=$F$TEIMAX=$F$TEIMIN=$F$TEMAX=$F$T$C
-!   EREP=$F$TROBND=$F$E
-!   $
-!AN $NTG(1)=$F$TTG(2)=$F$TTGSTOP(1)=$F$TTGSTOP(2)=$F$C
-!   $TTMARK=$F$TTMARKX=$F$TTOUT=$F$E
-!   $
-!AO HC=$F$THDEC=$F$THINC=$F$THINCC=$F$THMAX=$F$T$C
-!   HMAXP9=$F$THMIN=$F$T$N$E
-!   $
-!AP K$HXI(K)$HBETA(K)$HALPHA(K)$HG(K,1)$HRBQ(K)$HSIGMA(K)$H
-!   GS(K)$HV(K)$HG(K,2..MAXINT)$E
-!   $
-!AQ $NEEPS2=$F$TEEPT75=$F$TEOVEP2=$F$TOVTM75=$F$TOVD10=$F$T$C
-!   EEPS10=$F$TEEPS16=$F$TEROV10=$F$E
-
-     integer, parameter :: LTXTAA =   1
-     integer, parameter :: LTXTAB =  14
-     integer, parameter :: LTXTAC =   1
-     integer, parameter :: LTXTAD =   1
-     integer, parameter :: LTXTAE =   1
-     integer, parameter :: LTXTAF =  21
-     integer, parameter :: LTXTAG =   1
-     integer, parameter :: LTXTAH =  16
-     integer, parameter :: LTXTAI =  22
-     integer, parameter :: LTXTAJ =   1
-     integer, parameter :: LTXTAK =   1
-     integer, parameter :: LTXTAL =   1
-     integer, parameter :: LTXTAM = 655
-     integer, parameter :: LTXTAN =   1
-     integer, parameter :: LTXTAO =   1
-     integer, parameter :: LTXTAP =   1
-     integer, parameter :: LTXTAQ =   1
-
-      character MTXTAA(1) * (26)
-      character MTXTAB(1) * (13)
-      character MTXTAC(1) * (13)
-      character MTXTAD(1) * (34)
-      character MTXTAE(1) * (28)
-      character MTXTAF(1) * (9)
-      character MTXTAG(1) * (120)
-      character MTXTAH(3) * (242)
-      character MTXTAI(1) * (80)
-      character MTXTAJ(1) * (68)
-      character MTXTAK(1) * (84)
-      character MTXTAL(1) * (88)
-      data MTXTAA/'$NKORD:    $BInt. Ord.: $B'/
-      data MTXTAB/'D.E. Ord.: $B'/
-      data MTXTAC/'Meth.Type: $B'/
-      data MTXTAD/'Tolerance Groups: $BTolerances: $B'/
-      data MTXTAE/'$NDifferences$BEq. $#Ord. $#'/
-      data MTXTAF/'$NTN=$F$E'/
-      data MTXTAG/'$NIOPST=$I$TKORDI=$I$TKQMAXD=$I$TKQMAXI=$I$TLDT=$I$TM&
-     &AXDIF=$I$TMAXINT=$I$TNKDKO=$I$TNTE=$I$TNYNY=$I$TNDTF=$I$TNUMDT=$I$&
-     &E'/
-      data MTXTAH/'$NICF=$I$TICS=$I$TIGFLG=$I$TIGTYPE(1)=$I$TIGTYPE(2)=$&
-     &I$TIGSTOP(1)=$I$TIGSTOP(2)=$I$TILGREP=$I$TINGS=$I$TIOP3=$I$TIOP4=$&
-     &I$TIOP5=$I$TIOP6=$I$TIOP7=$I$TIOP8=$I$TIOP9=$I$TIOP10=$I$TIOP11=$I&
-     &$TIOP12=$I$TIOP13=$I$TIOP14=$I$TIOP15=$I$TIOP16=$I$TIOP17','=$I$TI&
-     &OP18=$I$TIOP19=$I$TIOP20=$I$TIOP21=$I$TIOP22=$I$TIOP21S=$I$TITOLEP&
-     &=$I$TIY=$I$TKEMAX=$I$TKIS=$I$TKMARK=$I$TKORD1I=$I$TKORD2I=$I$TKPRE&
-     &D=$I$TKQDCON=$I$TKQICON=$I$TKQMAXS=$I$TKQMXDS=$I$TKQMXIL=$I$TKQMXI&
-     &P=$I$TKQMXIS=$I$TKSC=$I$TKSOUT=$I$TKSS','TRT=$I$TKSTEP=$I$TLEX=$I$&
-     &TLINC=$I$TLINCD=$I$TLINCQ=$I$TLSC=$I$TMAXKQD=$I$TMAXKQI=$I$TMETHOD&
-     &=$I$TNE=$I$TNEPTOL=$I$TNG=$I$TNGTOT=$I$TNOISEQ=$I$TNOUTKO=$I$TNTOL&
-     &F=$I$TNY=$I$E$NDNOISE=$F$TEAVE=$F$TEIMAX=$F$TEIMIN=$F$TEMAX=$F$TER&
-     &EP=$F$TROBND=$F$E  '/
-      data MTXTAI/'$NTG(1)=$F$TTG(2)=$F$TTGSTOP(1)=$F$TTGSTOP(2)=$F$TTMA&
-     &RK=$F$TTMARKX=$F$TTOUT=$F$E'/
-      data MTXTAJ/'HC=$F$THDEC=$F$THINC=$F$THINCC=$F$THMAX=$F$THMAXP9=$F&
-     &$THMIN=$F$T$N$E'/
-      data MTXTAK/'K$HXI(K)$HBETA(K)$HALPHA(K)$HG(K,1)$HRBQ(K)$HSIGMA(K)&
-     &$HGS(K)$HV(K)$HG(K,2..MAXINT)$E'/
-      data MTXTAL/'$NEEPS2=$F$TEEPT75=$F$TEOVEP2=$F$TOVTM75=$F$TOVD10=$F&
-     &$TEEPS10=$F$TEEPS16=$F$TEROV10=$F$E'/
-!
-      data MACT0 / METABS, 10, MERET /
-      data MACT1 / METEXT, MERET /
-!                       1       2  3       4       5  6      7
-      integer, parameter :: MACT2_0(*) = [METEXT, MEIVEC, 3, METEXT, MEIVEC, 0, MERET]
-!                       1       2  3       4       5  6      7
-      integer, parameter :: MACT3_0(*) = [METEXT, MEIVEC, 0, METEXT, MEFVEC, 0, MERET]
-!                       1       2  3  4  5       6       7
-      integer, parameter :: MACT4_0(*) = [METEXT, MEFMAT, 0, 0, 0, LTXTAI, LTXTAH, MERET]
-!                       1   2       3       4   5       6  7       8
-      integer, parameter :: MACT5_0(*) = [METABS, 12, METEXT, METABS, 18, METDIG, 5, METEXT, &
-          METABS, 0, MERET]
-!                       9 10     11
-      ! MESS stores the number of digits in MACT6(2), so it is set on each call
-      integer, parameter :: MACT6_0(*) = [NEDDIG, 0, MERET]
-!                         2 3 4   5 6 7 8 9  10  11  12 13 14
-      integer, parameter :: MACT7_0(*) = [METABL, 0, 0, 0, KPI, 0, 0, 0, 0, KPE, KPE, KPE, 0, &
-          0]
-!                        1       2  3      4
-      integer, parameter :: MACTFV_0(*) = [METEXT, MEFVEC, 3, MERET]
-!
-      data TEXT1 / '$NTSPECS:$B' /
-      data TEXT2 / 'Y:$B' /
-      data TEXT3 / 'YN:$B' /
-      data TEXT4 / 'F:$B' /
-!
-! ********
-! START OF CODE -- PRINT TEXT AND SET INDEX FOR F
-! ********
-!    Getting variables that are not yet assigned some values.
-!++  Code for ~STIFF is active
-      ! message action templates (set on each call: no saved state)
-      MACT2 = MACT2_0
-      MACT3 = MACT3_0
-      MACT4 = MACT4_0
-      MACT5 = MACT5_0
-      MACT7 = MACT7_0
-      MACTFV = MACTFV_0
-      MACT6 = MACT6_0
-      me%kqdcon = 0
-      me%kqmxds = 0
-      me%maxkqd = 0
-!++  End
-      me%gs(1) = 1.0_wp
-      if (me%iop(6) == 0) then
+    u = me%message_unit
+    ! initialize some variables that may not have been set
+    me%kqdcon = 0
+    me%kqmxds = 0
+    me%maxkqd = 0
+    me%gs(1) = 1.0_wp
+    if (me%iop(6) == 0) then
         me%igtype(1) = 0
         me%igstop(1) = 0
         me%tg(1) = 0.0_wp
         me%tgstop(1) = 0.0_wp
-      end if
-      if (me%iop(7) == 0) then
+    end if
+    if (me%iop(7) == 0) then
         me%igtype(2) = 0
         me%igstop(2) = 0
         me%tg(2) = 0.0_wp
         me%tgstop(2) = 0.0_wp
-      end if
-      if (me%iop(6) + me%iop(7) == 0) then
+    end if
+    if (me%iop(6) + me%iop(7) == 0) then
         me%ings = 0
         me%ng = 0
-      end if
-      if (me%iop(10) == 0) me%noutko = 0
-      J = 0
-      call MESSFT(me%ms, MACT0, TEXT)
-!
-      N1 = LPRINT / 10
-      N2 = LPRINT - 10 * N1
-      if (N1 > 1) then
-! ********
-! PRINT ALL EXTERNAL VARIABLES EXCEPT FOR THE DIFFERENCES
-! ********
-      MACTFV(3) = max(me%iop(5), 4)
-      call DMESS(me%ms, MACTFV, TEXT1, KORD, TSPECS)
-      MACTFV(3) = me%ny
-      call DMESS(me%ms, MACTFV, TEXT2, KORD, Y)
-      call DMESS(me%ms, MACTFV, TEXT3, KORD, Y(me%nyny))
-      MACTFV(3) = me%nte
-      call DMESS(me%ms, MACTFV, TEXT4, KORD, F)
-      MACT2(6) = me%nte
-      call MESS(me%ms, MACT2, MTXTAA, KORD)
-      if (me%nkdko > 0) call MESS(me%ms, MACT2(4), MTXTAB, KORD(me%nkdko))
-      if (me%iopst > 0) call MESS(me%ms, MACT2(4), MTXTAC, KORD(me%iopst))
-! WRITE TOL
-      K = me%iop(16)
-      do
-         if (KORD(K) < 0) K = K + 1
-         K = K + 1
-         if (.not. (KORD(K - 1) < me%nte)) exit
-      end do
-      MACT3(3) = K - me%iop(16)
-      MACT3(6) = MACT3(3)
-      call DMESS(me%ms, MACT3, MTXTAD, KORD(me%iop(16)), F(me%ntolf))
-      if (N1 /= 2) then
-! ********
-! WRITE THE DIFFERENCE TABLES
-! ********
-      K = me%numdt
-      if (N1 == 3) K = me%kqmaxs
-      MACT4(3) = me%numdt
-      MACT4(4) = -K
-      MACT4(5) = me%nte
-      call DMESS(me%ms, MACT4, MTXTAE, KORD, F(me%ndtf))
-      end if
-      end if
-!
-      if (N2 <= 1) return
-! ********
-! WRITE SCALARS IN COMMON
-! ********
-      ! the variables printed, in the order of the original common blocks
-      ivc1 = [me%iopst, me%kordi, me%kqmaxd, me%kqmaxi, me%ldt, me%maxdif, &
-              me%maxint, me%nkdko, me%nte, me%nyny, me%ndtf, me%numdt]
-      ivc2 = [me%icf, me%ics, me%igflg, me%igtype, me%igstop, me%ilgrep, &
-              me%ings, me%iop(3:23), me%itolep, me%iy, me%kemax, me%kis, &
-              me%kmark, me%kord1i, me%kord2i, me%kpred, me%kqdcon, me%kqicon, &
-              me%kqmaxs, me%kqmxds, me%kqmxil, me%kqmxip, me%kqmxis, me%ksc, &
-              me%ksout, me%ksstrt, me%kstep, me%lex, me%linc, me%lincd, &
-              me%lincq, me%lsc, me%maxkqd, me%maxkqi, me%method, me%ne, &
-              me%neptol, me%ng, me%ngtot, me%noiseq, me%noutko, me%ntolf, me%ny]
-      rvc2 = [me%dnoise, me%eave, me%eimax, me%eimin, me%emax, me%erep, &
-              me%robnd, me%snoise]
-      dvc1 = [me%tg, me%tgstop, me%tmarka, me%tout]
-      dvc2 = [me%hc, me%hdec, me%hinc, me%hincc, me%hmax, me%hmaxp9, me%hmin]
-      evc = [eeps2, eept75, eovep2, ovtm75, ovd10, eeps10, eeps16, erov10]
-      call DMESS(me%ms, MACT1, MTXTAF, KORD, [me%tn])
-!
-! ===== COMMON 1  -- INTEGER
-!
-      call MESS(me%ms, MACT1, MTXTAG, ivc1)
-      if (N2 == 2) return
-      call MESS(me%ms, MACT6, MTXTAA, me%idat)
-      MACT5(10) = MACT6(2) + 14
-!
-! ===== COMMON 2  -- INTEGER AND FLOATING POINT
-!
-      call DMESS(me%ms, MACT5, MTXTAH, ivc2, rvc2)
-      call DMESS(me%ms, MACT1, MTXTAI, ivc2, dvc1)
-      call DMESS(me%ms, MACT1, MTXTAJ, ivc2, dvc2)
-      if (N2 == 3) return
-!         wddtrr              wddtrr
-      J = 101000 * MACT6(2) + 800501
-      MACT7(2) = 1
-      MACT7(3) = me%kqmaxs
-      MACT7(4) = 8
-      MACT7(6:9) = J
-      if (N2 > 0) then
-         MACT7(4) = 8 + me%maxint
-         MACT7(13) = J
-         L = min(me%maxint, 4)
-         MACT7(14) = J + L - 2
-      end if
-      do K = 1, MACT7(3)
-         me%fdat(1) = me%xi(K)
-         me%fdat(2) = me%beta(K)
-         me%fdat(3) = me%alpha(K)
-         me%fdat(4) = me%g(K, 1)
-         me%fdat(5) = me%rbq(K)
-         me%fdat(6) = me%sigma(K)
-         me%fdat(7) = me%gs(K)
-         if (N2 >= 4) then
-            me%fdat(8) = me%v(K)
-            do J = 2, L
-               me%fdat(7+J) = me%g(K, J)
+    end if
+    if (me%iop(10) == 0) me%noutko = 0
+
+    write (u, '(A)') text
+    n1 = lprint / 10
+    n2 = lprint - 10 * n1
+
+    if (n1 > 1) then
+        ! ---- the arguments, except the differences
+        call vector('TSPECS', tspecs(1:max(me%iop(5), 4)))
+        call vector('Y', y(1:me%ny))
+        call vector('Y at the base point', y(me%nyny:me%nyny+me%ny-1))
+        call vector('F', f(1:me%nte))
+        write (u, '(A)') 'KORD(1:3): ' // str(kord(1:3))
+        write (u, '(A)') 'integration orders: ' // str(kord(4:me%nte+3))
+        if (me%nkdko > 0) write (u, '(A)') 'equation orders: ' // str(kord(me%nkdko:me%nkdko+me%nte-1))
+        k = me%iop(16)
+        do
+            if (kord(k) < 0) k = k + 1
+            k = k + 1
+            if (.not. (kord(k - 1) < me%nte)) exit
+        end do
+        ntol = k - me%iop(16)
+        write (u, '(A)') 'tolerance groups: ' // str(kord(me%iop(16):me%iop(16)+ntol-1))
+        call vector('tolerances', f(me%ntolf:me%ntolf+ntol-1))
+        if (n1 /= 2) then
+            ! ---- the difference tables
+            kmax = me%numdt
+            if (n1 == 3) kmax = me%kqmaxs
+            write (u, '(A)') 'differences (row k: difference k-1; column: equation):'
+            do k = 1, kmax
+                write (u, '(I4, 1P, *(ES24.15))') k - 1, &
+                    (f(me%ndtf + (i-1)*me%numdt + k - 1), i = 1, me%nte)
             end do
-         end if
-         call DMESS(me%ms, MACT7, MTXTAK, me%idat, me%fdat)
-      end do
-      call DMESS(me%ms, MACT1, MTXTAL, me%idat, evc)
-      return
+        end if
+    end if
+
+    if (n2 <= 1) return
+    ! ---- variables for interpolation
+    write (u, '(A)') 'TN = ' // str(me%tn)
+    call values('IOPST KORDI KQMAXD KQMAXI LDT MAXDIF MAXINT NKDKO NTE NYNY NDTF NUMDT', &
+                [me%iopst, me%kordi, me%kqmaxd, me%kqmaxi, me%ldt, me%maxdif, &
+                 me%maxint, me%nkdko, me%nte, me%nyny, me%ndtf, me%numdt])
+    if (n2 == 2) return
+    ! ---- the other scalars
+    call values('ICF ICS IGFLG IGTYPE(1) IGTYPE(2) IGSTOP(1) IGSTOP(2) ILGREP INGS', &
+                [me%icf, me%ics, me%igflg, me%igtype, me%igstop, me%ilgrep, me%ings])
+    call values('IOP3 IOP4 IOP5 IOP6 IOP7 IOP8 IOP9 IOP10 IOP11 IOP12 IOP13 IOP14 ' // &
+                'IOP15 IOP16 IOP17 IOP18 IOP19 IOP20 IOP21 IOP22 IOP21S', me%iop(3:23))
+    call values('ITOLEP IY KEMAX KIS KMARK KORD1I KORD2I KPRED KQDCON KQICON KQMAXS ' // &
+                'KQMXDS KQMXIL KQMXIP KQMXIS KSC KSOUT KSSTRT KSTEP LEX LINC LINCD ' // &
+                'LINCQ LSC MAXKQD MAXKQI METHOD NE NEPTOL NG NGTOT NOISEQ NOUTKO NTOLF NY', &
+                [me%itolep, me%iy, me%kemax, me%kis, me%kmark, me%kord1i, me%kord2i, &
+                 me%kpred, me%kqdcon, me%kqicon, me%kqmaxs, me%kqmxds, me%kqmxil, &
+                 me%kqmxip, me%kqmxis, me%ksc, me%ksout, me%ksstrt, me%kstep, me%lex, &
+                 me%linc, me%lincd, me%lincq, me%lsc, me%maxkqd, me%maxkqi, me%method, &
+                 me%ne, me%neptol, me%ng, me%ngtot, me%noiseq, me%noutko, me%ntolf, me%ny])
+    call rvalues('DNOISE EAVE EIMAX EIMIN EMAX EREP ROBND SNOISE', &
+                 [me%dnoise, me%eave, me%eimax, me%eimin, me%emax, me%erep, me%robnd, me%snoise])
+    call rvalues('TG(1) TG(2) TGSTOP(1) TGSTOP(2) TMARK TMARKX TOUT TOLG', &
+                 [me%tg, me%tgstop, me%tmarka, me%tout, me%tolg])
+    call rvalues('HC HDEC HINC HINCC HMAX HMAXP9 HMIN', &
+                 [me%hc, me%hdec, me%hinc, me%hincc, me%hmax, me%hmaxp9, me%hmin])
+    if (n2 == 3) return
+    ! ---- the arrays
+    nord = 0
+    if (n2 > 4) nord = min(me%maxint, maxord)
+    write (u, '(A)', advance='no') '   K                   XI(K)                 BETA(K)' // &
+        '                ALPHA(K)                  G(K,1)                  RBQ(K)' // &
+        '                SIGMA(K)                   GS(K)'
+    if (n2 > 4) then
+        write (u, '(A)', advance='no') '                    V(K)'
+        do i = 2, nord
+            write (u, '(A)', advance='no') '                  G(K,' // str(i) // ')'
+        end do
+    end if
+    write (u, *)
+    do k = 1, me%kqmaxs
+        write (u, '(I4, 1P, *(ES24.15))') k, me%xi(k), me%beta(k), me%alpha(k), me%g(k, 1), &
+            me%rbq(k), me%sigma(k), me%gs(k), (me%v(k), i = 1, merge(1, 0, n2 > 4)), &
+            (me%g(k, i), i = 2, nord)
+    end do
+    call rvalues('EEPS2 EEPT75 EOVEP2 OVTM75 OVD10 EEPS10 EEPS16 EROV10', &
+                 [eeps2, eept75, eovep2, ovtm75, ovd10, eeps10, eeps16, erov10])
+
+    contains
+
+        subroutine vector(name, v)
+            !! print a vector, with its name
+            character(len=*), intent(in) :: name  !! the name
+            real(wp), intent(in) :: v(:)          !! the values
+            write (u, '(A)') name // ':'
+            write (u, '(1P, 4ES24.15)') v
+        end subroutine vector
+
+        subroutine values(names, v)
+            !! integer values, as `name=value`
+            character(len=*), intent(in) :: names  !! the names, separated by single spaces
+            integer, intent(in) :: v(:)            !! the values
+            character(len=:), allocatable :: line, nm
+            integer :: j, p, q
+            line = ''
+            p = 1
+            do j = 1, size(v)
+                q = index(names(p:) // ' ', ' ') + p - 2
+                nm = names(p:q)
+                p = q + 2
+                call add(line, nm // '=' // str(v(j)))
+            end do
+            if (len(line) > 0) write (u, '(A)') line
+        end subroutine values
+
+        subroutine rvalues(names, v)
+            !! real values, as `name=value`
+            character(len=*), intent(in) :: names  !! the names, separated by single spaces
+            real(wp), intent(in) :: v(:)           !! the values
+            character(len=:), allocatable :: line, nm
+            integer :: j, p, q
+            line = ''
+            p = 1
+            do j = 1, size(v)
+                q = index(names(p:) // ' ', ' ') + p - 2
+                nm = names(p:q)
+                p = q + 2
+                call add(line, nm // '=' // str(v(j)))
+            end do
+            if (len(line) > 0) write (u, '(A)') line
+        end subroutine rvalues
+
+        subroutine add(line, item)
+            !! add an item to a line, writing the line when it gets long
+            character(len=:), allocatable, intent(inout) :: line  !! the line so far
+            character(len=*), intent(in) :: item                  !! the item to add
+            if (len(line) + len(item) + 2 > 100) then
+                write (u, '(A)') line
+                line = ''
+            end if
+            if (len(line) > 0) then
+                line = line // '  ' // item
+            else
+                line = item
+            end if
+        end subroutine add
+
     end subroutine divadb
 !*************************************************************************
 
@@ -5568,19 +5277,13 @@
 
     integer :: i, ig
 
-    ! for error messages
-    integer, parameter :: memda1 = 27
-    integer, parameter :: meret  = 51
-    integer, parameter :: meemes = 52
-    integer, parameter :: ltxtaa = 1
-    integer, parameter :: ltxtab = 8
-    character(len=95), parameter :: mtxtaa(1) = [ &
-        'DIVAG$BCall with bad values of KORD.  KORD(1)=$I, KORD(2)=$I, when TSPECS(1)=$F and KSTEP=$M.$E']
 
     iflag = 1
     ig = kord(2)   ! 0 for an extrapolating G (called from DIVAF), 1 for interpolating (from DIVAO)
     if ((ig /= 0) .and. (ig /= 1)) then
-        call dmess(me%ms, [memda1, me%kstep, meemes, 68, 24, 0, meret], mtxtaa, kord, tspecs)
+        call me%report('DIVAG', 'called with bad values of KORD: KORD(1) = ' // str(kord(1)) // &
+                       ', KORD(2) = ' // str(kord(2)) // ', at t = ' // str(tspecs(1)) // &
+                       ', step ' // str(me%kstep) // '.', fatal=.true.)
         iflag = 8
         me%iop(17) = 6
         call kexit_return()
@@ -5916,6 +5619,7 @@
         end subroutine to_kexit
 
         subroutine kexit_return()
+            !! set so the integrator goes to the place directed by kexit
             me%kord2i = -7
             call store_last_g()
         end subroutine kexit_return
@@ -5927,6 +5631,7 @@
         end subroutine store_last_g
 
         subroutine store_tg()
+            !! save the value of t where the G's were last computed
             me%tg(2 - ig) = tspecs(1)
         end subroutine store_tg
 
@@ -5936,21 +5641,14 @@
 
 !*************************************************************************
 !>
-! This subroutine is intended for the use of other library routines.
-! It is used to check the storage used by options for some array.
+! Check the storage used by the options in an array (TSPECS, KORD, Y or
+! F), and find space for requests whose location is not given.
 !
 ! INTCHK is an array that provides information on how storage has been
 !   allocated.  Information is provided in groups of three words, after
 !   an initial group of 4 that contain:
-!    0. INTCHK(0) / 10 is the index to use for error messages, and
-!       mod(INTCHK(0), 10) defines actions as follows:
-!       Value  Action on Errors  Action if no errors
-!         0    Prints & Stops               Returns
-!         1    Prints & Returns             Returns
-!         2    Prints & Stops      Prints & Returns
-!         3    Prints & Returns    Prints & Returns
-!        >3  Any error message will be continued, subtract 4 from the
-!            value to get one of the actions above.
+!    0. 1 to print the storage table (diagnostic output, option 10),
+!       else 0.  Errors are always reported.
 !    1. Contains LAST, 1 more than the index of the last location in
 !       INTCHK used to store the information as described below.
 !    2. The amount of storage available in the array being checked.  If
@@ -5969,13 +5667,9 @@
 !               which a starting location is to be determined.
 !    k+1 If preceding entry is >0, gives space required by the option.
 !        Else it is assumed that the space requested is to be found,
-!        and a diagnostic will be given if space can not be found.  Else
-!        INTCHK(K+1) IOPT(INTCHK(k+1)) Diagnostic on successful alloc.?
-!            0           ----          No
-!            <0          ----          Yes
-!            >0          /= -1       Yes
-!            >0          == -1       No, and IOPT(INTCHK(k+1)) is set
-!                                      to starting loc. of space found.
+!        and an error is reported if space can not be found.  If
+!        INTCHK(k+1) > 0 and IOPT(INTCHK(k+1)) = -1, IOPT(INTCHK(k+1))
+!        is set to the starting location of the space found.
 !        When this program finds the space for an option, values of
 !        INTCHK(j) for j >= LAST will be used.  INTCHK(k+1) is set
 !        temporarily to -(space required) and INTCHK(k-1) is reduced by
@@ -5985,7 +5679,6 @@
 !        -(minimal space needed) if the large amount requested is not
 !        essential.
 !   On exit, INTCHK(1) is set = -LAST if there was some kind of error.
-!   (Unless the user has called MESS this return can't happen.)
 !   INTCHK(2) is set to suggest a value for the storage to be declared.
 !   The remaining locations are changed as follows:
 !    k-1 Negated if there was a problem with this option, or if the
@@ -5999,19 +5692,9 @@
 !        that has had a starting location assigned, and INTCHK(LAST) is
 !        set to the last index value for j in the above list.
 !
-! IOPT  This is stored to if INTCHK(k) is < 0, see above.
-! ETEXT Input text of the form 'Package_name / Argument_name$E'.  Thus
-!   for argument KORD of the package DIVA, this would = 'DIVA / KORD$E'.
-!
 ! ************************** Variable definitions **********************
 !
-! ERRBAD Flag to use for error severity if get an error.  17 if errors
-!        are to print but not stop, 57 otherwise.
-! ETEXT  (Input) Used to construct error messages, see above.
 ! I      Induction variable for accessing INTCHK().
-! INTCHK (InOut) See above.
-! IOPT   (Out) If space information is being obtained results are saved
-!        here.  See above.
 ! ISTRT  Starting index for placing options with unknown locations.
 ! KEX    Points to the last place in INTCHK where indices of entries
 !        that have had locations determined here are stored.
@@ -6020,34 +5703,10 @@
 ! LNEG   Index of the first INTCHK entry that is to be positioned.
 ! LOPT   Location in IOPT to get location of INTCHK entry that is
 !        positioned.
-! LTXTAx Variables setup by PMESS defining the locations in MTXTAA where
-!        various error messages start.
-! LTXTEE Location in MTXTAA where data in ETEXT is stored.
-! LTXTZZ Number of characters available for saving ETEXT in MTXTAA.
 ! LWANT  -Number of locations wanted by INTCHK entry being positioned.
-! MACT   Vector used to specify error printing actions, see MESS.
-!        MACT(2) flags error/diagnostic level.  = 0 none; 07 is used to
-!        get diagnostics only; and ERRBAD otherwise.
-! MEEMES Parameter specifying that error message is to be printed.
-! MEIDAT Parameter specifying location in INTCHK to start printing
-!        integer in MESS.
-! MEIMAT Parameter specifying an integer matrix is to be printed.
-! MENTXT Parameter specifying location in INTCHK to start printing
-!        text from MTXTAA in MESS.
-! MERET  Parameter specifying the end of an error message.
-! MESS   Routine to print error and diagnostc messages.
-! METEXT Parameter specifying that text is to be printed.
 ! MI     Temporary index used to save in acceptable location.
-! MTXTAA Used to contain error message text and instructions, see MESS.
-! MTXTAx Character variables setup by PMESS and equivalenced into ETEXT
-!        used to contain parts of the error messages.
-! MTXTZZ As for MTXTAx, except not setup by PMESS.  Used to hold text
-!        from ETEXT.
 ! MV     Temporary, which contains value associated with INTCHK(MI).
 ! N      Temporary value.
-! NERBAD Array telling what to do concerning errrors.  ERRBAD is set
-!        from NERBAD(mod(INTCHK(0), 10)), and the default value for
-!        MACT(2) is set from NERBAD(INTCHK(0)+4).
 !
 !### History
 !  * 1998-11-01 OPTCHK  Krogh  ERRSEV => MACT(2) for "mangle".
@@ -6059,9 +5718,9 @@
 !  * 1991-10-09 OPTCHK  Krogh  More comments, little clean up of code.
 !  * 1991-06-27 OPTCHK  Krogh  Initial Code.
 
-    recursive subroutine OPTCHK(ms, INTCHK, IOPT, ETEXT)
+    recursive subroutine OPTCHK(me, INTCHK, IOPT, ETEXT)
 
-      type(mess_state), intent(inout) :: ms  !! the message processor
+      class(diva_class), intent(inout) :: me  !! for the messages
       integer, intent(inout) :: INTCHK(0:*) !! the requests for space (see above)
       integer, intent(inout) :: IOPT(*)     !! the user's options; space found for
                                             !! a request is stored here when asked for
@@ -6069,65 +5728,11 @@
       integer I, ISTRT, KEX, L, LAST, LNEG, LOPT, LWANT, MI, MV, N
       logical GOTLOC
 
-      ! Declarations for error messages.
-      integer, parameter :: MENTXT = 23
-      integer, parameter :: MEIDAT = 24
-      integer, parameter :: MECONT = 50
-      integer, parameter :: MERET  = 51
-      integer, parameter :: MEEMES = 52
-      integer, parameter :: METEXT = 53
-      integer, parameter :: MEIMAT = 58
-
-      integer MACT(16), ERRBAD, NERBAD(0:7)
-!
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA OPTCHK$B
-!AB "Option #" is negated if option needs attention.$N
-!   "Option 0" is for space not associated with a specific option.$N
-!   "First Loc." is negated if user did not set value.$N
-!   Space avail. = $I; all options must have first loc. > $I$E
-!AC Option #$HFirst Loc.$HLast Loc.$E
-!AD From subprogram/argument: $B
-!AE Space for ETEXT.$E
-
-      integer, parameter :: LTXTAA =   1
-      integer, parameter :: LTXTAB =   9
-      integer, parameter :: LTXTAC = 233
-      integer, parameter :: LTXTAD = 267
-      integer, parameter :: LTXTAE = 295
-
-      character MTXTAA(2) * (156)
-      character MTXT(2) * (156)
-!                          Next 4 lines not automatically generated
-      integer, parameter :: LTXTEE = LTXTAE - 156 - 2
-      integer, parameter :: LTXEND = 156
-!
-      data MTXTAA/'OPTCHK$B"Option #" is negated if option needs attenti&
-     &on.$N"Option 0" is for space not associated with a specific option&
-     &.$N"First Loc." is negated if user di','d not set value.$NSpace av&
-     &ail. = $I; all options must have first loc. > $I$EOption #$HFirst$&
-     & Loc.$HLast Loc.$EFrom subprogram/argument: $BSpace for ETEXT.$E'/
-!
-!                      1 2 3      4       5  6       7      8       9
-      integer, parameter :: MACT_0(*) = [MEEMES, 0, 1, LTXTAD, MEIDAT, 2, MENTXT, LTXTAB, &
-          METEXT, MEIMAT, 3, 3, 0, LTXTAC, -1, MERET]
-!            10    13     14 15     16
-      data NERBAD / 57, 17, 57, 17, 0, 0, 7, 7 /
-!
-! *************************** Start of Executable Code *****************
-!
-      ! message action templates (set on each call: no saved state)
-      MACT = MACT_0
-      MACT(3) = INTCHK(0) / 10
-      MACT(16)=MERET
-      I = INTCHK(0) - 10*MACT(3)
-      if (I > 3) then
-         I = I - 4
-         MACT(16) = MECONT
-      end if
-      ERRBAD = NERBAD(I)
-      MACT(2) = NERBAD(I+4)
+      logical :: ERRFND  !! an error was found
+      logical :: DIAG    !! print the storage table (diagnostic output)
+      character(len=:), allocatable :: ARG, TEXT
+      DIAG = INTCHK(0) /= 0
+      ERRFND = .false.
       LAST = INTCHK(1)
       KEX = LAST
       outer: do
@@ -6166,7 +5771,7 @@
                      INTCHK(KEX) = I - 1
                   else
 !                      Error -- Got request for a negative amount of space.
-                     MACT(2) = ERRBAD
+                     ERRFND = .true.
                      INTCHK(I-1) = -abs(INTCHK(I-1))
                   end if
                end if
@@ -6175,7 +5780,7 @@
                if (INTCHK(I) <= INTCHK(I-2)) then
 !                                              Error -- options overlap.
                   INTCHK(I-1) = -abs(INTCHK(I-1))
-                  MACT(2) = ERRBAD
+                  ERRFND = .true.
                end if
             end if
          end do
@@ -6207,7 +5812,7 @@
                if (.not. GOTLOC) then
 !                         Error -- IOPT not expecting starting loc.
                   INTCHK(LNEG-1) = -abs(INTCHK(LNEG-1))
-                  MACT(2) = ERRBAD
+                  ERRFND = .true.
                end if
             end if
             INTCHK(LNEG+1) = LWANT
@@ -6232,13 +5837,15 @@
          end if
          if (.not. GOTLOC) then
             INTCHK(LAST-3) = -abs(INTCHK(LAST-3))
-            MACT(2) = ERRBAD
+            ERRFND = .true.
          end if
       end if
       if (LAST /= KEX) INTCHK(LAST) = KEX
-      if (MACT(2) > 0) then
-!        Print the table, with the "First Loc." of allocated space negated,
+      if (ERRFND .or. DIAG) then
+!        Report the table, with the "first loc." of allocated space negated,
 !        then restore the signs.
+         ARG = ETEXT
+         if (index(ARG, '$') > 0) ARG = ARG(1:index(ARG, '$')-1)
          do
             if (LAST /= KEX) then
                do I = LAST+1, abs(KEX)
@@ -6247,11 +5854,21 @@
                if (KEX < 0) exit
                KEX = -KEX
             end if
-            MACT(13) = (LAST - 4) / 3
-            MTXT = MTXTAA   ! local copy, so the DATA text is never modified
-            MTXT(2)(LTXTEE:LTXEND)=ETEXT(1:)
-            call MESS(ms, MACT, MTXT, INTCHK(1))
-            if (MACT(2) > 10) INTCHK(1) = -LAST
+            TEXT = 'storage for ' // ARG // ': space available = ' // str(INTCHK(2)) // &
+                   '; all options must have first loc. > ' // str(INTCHK(3)) // '.'
+            if (LAST > 4) TEXT = TEXT // &
+                   ' Option #: ' // str(INTCHK(4:LAST-1:3)) // &
+                   '; first loc.: ' // str(INTCHK(5:LAST-1:3)) // &
+                   '; last loc.: ' // str(INTCHK(6:LAST-1:3)) // &
+                   '. (The option # is negated if the option needs attention, option 0' // &
+                   ' is space not for a specific option, and the first loc. is negated' // &
+                   ' if it was not set by the user.)'
+            if (ERRFND) then
+               call me%report('OPTCHK', TEXT)
+               INTCHK(1) = -LAST
+            else
+               write (me%message_unit, '(A)') 'OPTCHK: ' // TEXT
+            end if
             if (LAST == KEX) exit
          end do
       end if
@@ -6262,38 +5879,21 @@
 !*************************************************************************
 !*************************************************************************
 !>
-!  Send settings to this solver's message processor: an action list for
-!  MESS (e.g. the number of digits printed), see [[mess]].
+!  Options for the messages: whether error messages and warnings are
+!  printed, whether the program is stopped after a fatal error (as MATH77
+!  did; the default is to return an error code), and the unit for the
+!  messages and the diagnostic output.  The text of the last message is
+!  available from [[last_message]] either way.
 
-    subroutine message_settings(me, mact)
+    subroutine set_message_options(me, print, stop_on_fatal, unit)
         class(diva_class), intent(inout) :: me
-        integer, intent(inout) :: mact(*)
-        character(len=1) :: text(1)
-        integer :: idat(1)
-        real(wp) :: fdat(1)
-        text = ' '; idat = 0; fdat = 0.0_wp
-        call dmess(me%ms, mact, text, idat, fdat)
-    end subroutine message_settings
-!*************************************************************************
-
-!*************************************************************************
-!>
-!  Whether error messages are printed, and whether the program is stopped
-!  after a fatal error (the default, as in MATH77).  The text of the last
-!  message is available from [[last_message]] either way.
-
-    subroutine set_message_options(me, print, stop_on_fatal)
-        class(diva_class), intent(inout) :: me
-        logical, intent(in), optional :: print
-        logical, intent(in), optional :: stop_on_fatal
-        if (present(print)) then
-            me%ms%print = print
-            me%zs%ms%print = print
-        end if
-        if (present(stop_on_fatal)) then
-            me%ms%stop_on_fatal = stop_on_fatal
-            me%zs%ms%stop_on_fatal = stop_on_fatal
-        end if
+        logical, intent(in), optional :: print          !! print error messages and warnings?
+        logical, intent(in), optional :: stop_on_fatal  !! stop the program after a fatal error?
+        integer, intent(in), optional :: unit           !! unit for messages and diagnostic output
+        if (present(print)) me%print_messages = print
+        if (present(stop_on_fatal)) me%stop_on_fatal = stop_on_fatal
+        if (present(unit)) me%message_unit = unit
+        call me%zs%set_message_options(print, stop_on_fatal, unit)
     end subroutine set_message_options
 !*************************************************************************
 
@@ -6305,18 +5905,42 @@
         class(diva_class), intent(in) :: me
         character(len=:), allocatable :: text
         text = ''
-        if (allocated(me%ms%last_text)) text = me%ms%last_text
+        if (allocated(me%last_msg)) text = me%last_msg
     end function last_message
 !*************************************************************************
 
 !*************************************************************************
 !>
-!  True if a fatal error has occurred (when the program is not stopped).
+!  True if a fatal error has occurred.
 
     logical function fatal_error(me)
         class(diva_class), intent(in) :: me
-        fatal_error = me%ms%fatal .or. me%zs%ms%fatal
+        fatal_error = me%fatal .or. me%zs%fatal_error()
     end function fatal_error
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  Report an error or warning: keep the text, print it if wanted, and
+!  stop if it is fatal and that was asked for.
+
+    subroutine report(me, who, text, fatal)
+        class(diva_class), intent(inout) :: me
+        character(len=*), intent(in) :: who   !! the routine
+        character(len=*), intent(in) :: text  !! the message
+        logical, intent(in), optional :: fatal !! a fatal error (the integration can not go on)
+        logical :: is_fatal
+        is_fatal = .false.
+        if (present(fatal)) is_fatal = fatal
+        if (is_fatal) then
+            me%last_msg = who // ' (fatal error): ' // text
+            me%fatal = .true.
+        else
+            me%last_msg = who // ': ' // text
+        end if
+        if (me%print_messages) write (me%message_unit, '(A)') me%last_msg
+        if (is_fatal .and. me%stop_on_fatal) stop
+    end subroutine report
 !*************************************************************************
 
     end module diva_core

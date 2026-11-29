@@ -33,6 +33,9 @@ program dzerotest
          1.0_wp, 1.0_wp, 0.5_wp, 1.0_wp, 1.0_wp, 1.0_wp, 1.0e3_wp, 1.0_wp, 4.0_wp, &
          1.0_wp, 1.0_wp, 1.0_wp, 1.0_wp, 1.0_wp, 1.0_wp]
 
+#ifdef NEWLIB
+    call zs%set_message_options(stop_on_fatal=.true.)   ! as MATH77
+#endif
     do k = 1, size(a)
         do it = 1, size(tols)
             call search(k, a(k), b(k), tols(it), 0)

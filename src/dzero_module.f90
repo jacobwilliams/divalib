@@ -14,7 +14,8 @@
 
     module dzero_module
 
-    use messages_module, only: dmess, mess_state
+    use diva_text, only: str
+    use iso_fortran_env, only: output_unit
     use diva_constants, only: wp
 
     implicit none
@@ -33,7 +34,7 @@
         integer  :: ktyp = 0
         integer  :: lmode = 2
         integer  :: lnlp(2) = 0
-        integer  :: mact(5) = [52, 0, 0, 0, 51] !! [MEEMES, 0, 0, 0, MERET]
+        integer  :: rmode = 0  !! the MODE to be returned (2: converged, 3 to 6: see dzero)
         integer  :: np = 0
         real(wp) :: rnd = 0.0_wp
         real(wp) :: small = 0.0_wp
@@ -42,7 +43,16 @@
         real(wp) :: xo = 0.0_wp
         real(wp) :: xx = 0.0_wp
         real(wp) :: xxmxol = 0.0_wp
-        type(mess_state), public :: ms  !! state of the message processor
+        ! messages
+        logical :: print = .true.          !! print the messages
+        logical :: stop_on_fatal = .false. !! stop the program after a fatal error
+        integer :: unit = output_unit      !! unit for the messages
+        logical :: fatal = .false.         !! a fatal error has occurred
+        character(len=:), allocatable :: last_msg !! the last message
+    contains
+        procedure, public :: set_message_options
+        procedure, public :: fatal_error
+        procedure, public :: last_message
     end type dzero_state
 
     public :: dzero
@@ -157,7 +167,6 @@
     ! DFDXXX = (XXMXO/FFMFL) * (est. deriv. of f w.r.t. x at x = X0).
     ! DIV    If artificial subdivision of the interval is used, determines
     !   the amount of the sudivision.  (-XXMXOO * DIV / (1. + DIV))
-    ! DMESS  Prints error messages.
     ! DXDFFF = (FFMFL/XXMXL) * (est. deriv. of x w.r.t. f at f = FF).
     ! DXDFFO = (FFMFO/XXMXL) * (est. deriv. of x w.r.t. f at f = FO).
     ! F1     (formal arg.) The last value of F computed, on return the value
@@ -173,7 +182,6 @@
     ! FLMFB  Value of FFMFL from the previous iteration
     ! FO     F(XO)
     ! I      Comments for LCHNG define how I is set.
-    ! IDAT   Temporary storage for integer values for messages.
     ! J      This is 1 if FF <= 0., and is 2 if FF > 0.
     ! KNKP   KNKP(J) (see J above) is decreased by 3 when there are signs of
     !   decent convergence.  It is counted up when convergence is slow.
@@ -202,20 +210,7 @@
     !   getting a sign change in F.
     ! LMODE  The value of MODE the last time in this routine.
     ! LNLP
-    ! LTXTxx Names of this form are used in setting up data statements for
-    !   error messages.  These names are generated automatically by PMESS,
-    !   the program that makes up these messages.
-    ! MACT   This array difines the actions to be taken by the error message
-    !   program.  See comments in MESS for details.  MODE is set to MACT(3)
-    !   on exit.
-    ! MACT1  As for MACT except used for the diagnostic print.
-    ! MExxxx Parameters defining constants used for interaction with the
-    !   error message program MESS.  See comments there for definitions.
-    ! MLOC   Contains locations in MTXTAA for error messages.
     ! MODE   (formal) See comments above.
-    ! MTXTAA Text for error messages.
-    ! MTXTAB Text for diagnostic message.
-    ! MTXTAC Text for diagnostic message.
     ! NP     If > 0, gives number of iterations till diagnostic print stops.
     ! QFM
     ! QXM
@@ -268,50 +263,7 @@
       real(wp), parameter :: CP001 = 0.001_wp
       real(wp), parameter :: CP99 = 0.99_wp
       real(wp), parameter :: C1P031 = 1.03125_wp
-!
-!                      Declarations for error message processing.
-!
-
-      real(wp) FDAT(4)
-      integer MACT1(2), MLOC(4), IDAT(2)
-
-      integer, parameter :: MERET  = 51
-      integer, parameter :: MEEMES = 52
-      integer, parameter :: METEXT = 53
-
-! ********* Error message text ***************
-![Last 2 letters of Param. name]  [Text generating message.]
-!AA DZERO$B
-!AB Best bound for zero is [$F, $F], but tolerance is $F.$E
-!AC Apparent discontinuity in function near X = $F.$E
-!AD Can not find a sign change: X1=$F, X2=$F, F1=$F, F2=$F$E
-!AE Called with MODE = $I.$E
-!   $
-!AF In DZERO -- X1=$F F1=$F KTYP=$I DIV=$G KS=$I$E
-!   $
-!AG             X2=$F F2=$F$E
-
-      integer, parameter :: LTXTAA =   1
-      integer, parameter :: LTXTAB =   8
-      integer, parameter :: LTXTAC =  63
-      integer, parameter :: LTXTAD = 112
-      integer, parameter :: LTXTAE = 169
-      integer, parameter :: LTXTAF =   1
-      integer, parameter :: LTXTAG =   1
-
-      character MTXTAA(1) * (193)
-      character MTXTAB(1) * (46)
-      character MTXTAC(1) * (25)
-      data MTXTAA/'DZERO$BBest bound for zero is [$F, $F], but tolerance&
-     & is $F.$EApparent discontinuity in function near X = $F.$ECan not$&
-     & find a sign change: X1=$F, X2=$F, F1=$F, F2=$F$ECalled with MODE$&
-     & = $I.$E'/
-      data MTXTAB/'In DZERO -- X1=$F F1=$F KTYP=$I DIV=$F KS=$I$E'/
-      data MTXTAC/'            X2=$F F2=$F$E'/
-! **** End of automatically generated text
-!                      1  2  3  4      5
-      data MACT1 / METEXT, MERET /
-      data MLOC / LTXTAB, LTXTAC, LTXTAD, LTXTAE /
+      real(wp) :: FDAT(4) !! values for the messages
 !
       data LCHG /                                                       &
      &   1, 2, 0, 0, 0,                                                 &
@@ -331,17 +283,9 @@
     end if
     if (me%np > 0) then
         me%np = me%np - 1
-        fdat(1) = x1
-        fdat(2) = f1
-        fdat(3) = me%div
-        idat(1) = me%ktyp
-        idat(2) = me%ks
-        call dmess(me%ms, mact1, mtxtab, idat, fdat)
-        if (mode == 0) then
-            fdat(1) = x2
-            fdat(2) = f2
-            call dmess(me%ms, mact1, mtxtac, idat, fdat)
-        end if
+        write (me%unit, '(A)') 'DZERO: x1 = ' // str(x1) // ', f1 = ' // str(f1) // &
+            ', ktyp = ' // str(me%ktyp) // ', div = ' // str(me%div) // ', ks = ' // str(me%ks)
+        if (mode == 0) write (me%unit, '(A)') 'DZERO: x2 = ' // str(x2) // ', f2 = ' // str(f2)
     end if
     if (mode /= 0) then
         if (me%lmode < 1) then
@@ -368,7 +312,7 @@
             !! start the search, with `(x1,f1)` and `(xl,fl)`
             tp = c1
             mode = 1
-            me%mact(3) = 2
+            me%rmode = 2
             me%xxmxol = c0
             me%knkp(1) = 0
             me%knkp(2) = 0
@@ -415,7 +359,7 @@
             me%lmode = me%lmode - 1
             if (me%lmode < linit) then
                 ! can not find a sign change
-                me%mact(3) = 5
+                me%rmode = 5
                 fdat(1) = me%xx
                 fdat(2) = me%xl
                 fdat(3) = ff
@@ -521,7 +465,7 @@
         subroutine converged()
             !! convergence -- prepare for final exit
             if ((abs(xxmxo) > tol) .and. (tol /= c0)) then
-                me%mact(3) = 3
+                me%rmode = 3
                 fdat(3) = tol
                 if (xxmxo > 0) then
                     fdat(2) = me%xx
@@ -546,18 +490,20 @@
         end subroutine set_final
 
         subroutine zero_found()
+            !! f is zero (or the final values have been chosen): the other end is the iterate
             me%fo = ff
             me%xo = me%xx
             call finish()
         end subroutine zero_found
 
         subroutine finish()
+            !! set `x2`, `f2` and test for a discontinuity
             x2 = me%xo
             f2 = me%fo
             ! test for discontinuity
             if ((me%knkp(1) > 5) .or. (me%knkp(2) > 5)) then
                 if (abs(f1 - f2) > me%rnd * max(x1, 1.0_wp)) then
-                    me%mact(3) = 4
+                    me%rmode = 4
                     fdat(1) = me%xx
                 end if
             end if
@@ -565,8 +511,9 @@
         end subroutine finish
 
         subroutine final_exit()
-            mode = me%mact(3)
-            if (me%mact(3) <= 2) then
+            !! set `mode` for the return; report a result other than convergence
+            mode = me%rmode
+            if (me%rmode <= 2) then
                 me%lmode = mode
             else
                 call message()
@@ -658,6 +605,7 @@
         end subroutine slow
 
         subroutine divide_by_div()
+            !! divide the interval using `div`, adjusted by the last change
             me%div = max(me%div, ffdfo)
             ! ktyp=0 if and only if the interval was divided (using div)
             ! on the last iteration
@@ -679,6 +627,7 @@
         end subroutine secant
 
         subroutine interpolation_step()
+            !! finish an interpolation step (secant or inverse quadratic)
             tp1 = (ff/ffmfl) * tp1
             me%ktyp = 1
             call step()
@@ -698,29 +647,72 @@
 
         subroutine bad_mode()
             !! a call to the subroutine has been made with mode /= 1
-            idat(1) = mode
-            me%mact(3) = 6
+            fdat(1) = mode
+            me%rmode = 6
             mode = 6
-            if (me%lmode /= 6) then
-                call message()
-            else
-                me%mact(2) = 99
-                call issue_message()
-            end if
+            call message()
         end subroutine bad_mode
 
         subroutine message()
-            me%mact(2) = 11*me%mact(3) - 19
-            call issue_message()
+            !! report a result other than convergence (`rmode` 3 to 6)
+            character(len=:), allocatable :: text
+            logical :: fatal
+            fatal = .false.
+            select case (me%rmode)
+            case (3)
+                text = 'the best bound for the zero is [' // str(fdat(1)) // ', ' // &
+                       str(fdat(2)) // '], but the tolerance is ' // str(fdat(3)) // '.'
+            case (4)
+                text = 'apparent discontinuity in the function near x = ' // str(fdat(1)) // '.'
+            case (5)
+                text = 'can not find a sign change: x1 = ' // str(fdat(1)) // ', x2 = ' // &
+                       str(fdat(2)) // ', f1 = ' // str(fdat(3)) // ', f2 = ' // str(fdat(4)) // '.'
+            case default
+                text = 'called with MODE = ' // str(nint(fdat(1))) // '.'
+                fatal = .true.
+            end select
+            if (fatal) then
+                me%last_msg = 'DZERO (fatal error): ' // text
+                me%fatal = .true.
+            else
+                me%last_msg = 'DZERO: ' // text
+            end if
+            if (me%print) write (me%unit, '(A)') me%last_msg
+            me%lmode = mode
+            if (fatal .and. me%stop_on_fatal) stop
         end subroutine message
 
-        subroutine issue_message()
-            me%mact(4) = mloc(me%mact(3)-2)
-            call dmess(me%ms, me%mact, mtxtaa, idat, fdat)
-            me%lmode = mode
-        end subroutine issue_message
-
     end subroutine dzero
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  Options for the messages: whether they are printed, whether the program
+!  is stopped after a fatal error, and the unit.
+
+    subroutine set_message_options(me, print, stop_on_fatal, unit)
+        class(dzero_state), intent(inout) :: me
+        logical, intent(in), optional :: print          !! print the messages?
+        logical, intent(in), optional :: stop_on_fatal  !! stop the program after a fatal error?
+        integer, intent(in), optional :: unit           !! unit for the messages
+        if (present(print)) me%print = print
+        if (present(stop_on_fatal)) me%stop_on_fatal = stop_on_fatal
+        if (present(unit)) me%unit = unit
+    end subroutine set_message_options
+
+    logical function fatal_error(me)
+        !! true if a fatal error has occurred
+        class(dzero_state), intent(in) :: me
+        fatal_error = me%fatal
+    end function fatal_error
+
+    function last_message(me) result(text)
+        !! the last message
+        class(dzero_state), intent(in) :: me
+        character(len=:), allocatable :: text
+        text = ''
+        if (allocated(me%last_msg)) text = me%last_msg
+    end function last_message
 !*************************************************************************
 
     end module dzero_module
