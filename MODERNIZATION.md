@@ -242,7 +242,7 @@ The original plan for this phase:
 - `DIVADB` is rewritten to print the components directly; it used
   EQUIVALENCE to read the COMMON blocks as arrays.
 
-### Phase 2 -- structured control flow (step 8) -- in progress
+### Phase 2 -- structured control flow (step 8) -- done
 
 Progress:
 
@@ -354,7 +354,9 @@ Progress:
     its jump graph has cycles, including the step loop itself, so the
     call stack would grow on every step. Breaking it into higher-level
     procedures (start, step, stepsize selection, output) belongs with the
-    new API (Phase 3).
+    new API (Phase 3). (Solved in step 3 below: a run of the procedures
+    stops where DIVAA waits for derivatives or output, so the stack does
+    not grow from step to step.)
 - **More harness scenarios (73--78):** noise limiting the precision
   (absolute and relative error), step size < HMIN, TN + H = TN,
   options 18 + 19, and option 18 with a tolerance group spanning the
@@ -542,8 +544,39 @@ sections that the MATH77 code marks with banner comments:
   results unchanged). 103 states remain. 17 of them are also reached
   from one place only, but from another section; they mark the handoffs
   between sections and are kept.
-- The states within a section could later be replaced by structured code
-  where a section's transitions are acyclic.
+
+**Step 3 -- done: no state machine.** DIVAA's 97 remaining states (after
+the next output point was made a procedure, `find_next_tmark`) are
+replaced by internal procedures that call each other.
+
+- **Where DIVAA stops.** The three states where DIVAA suspended the
+  integration became `wait_for_derivatives`, `wait_for_output` and
+  `wait_for_user`. They only record what DIVAA waits for and return. A
+  short loop in the body of DIVAA then calls DIVAF or DIVAO and goes on
+  (`after_derivatives`, `after_output`), or returns to the caller (reverse
+  communication, options 13 and 14, or a return to the user); the next
+  call goes on in `continue_after_return`, as before.
+- **Every other state became a procedure,** and every jump a call: by a
+  script, so the meaning is unchanged by construction. Between two stops
+  the procedures call each other a few dozen deep at most; every loop of
+  the integration goes through a stop, so the stack does not grow from
+  step to step. The two local loops left (selecting a new initial step
+  size, and finding the next group of equations of option 18) are `do`
+  loops.
+- **Then cleaned up:** procedures called from one place are inlined
+  (where nothing runs after the call), glue procedures of up to three
+  statements are inlined at their callers, and the leftovers of the
+  labels (`continue`) and of the MATH77 precision converter
+  (`! ++ Code for ... is active`) are removed.
+- **Result:** 64 internal procedures named for what they do
+  (`reduce_stepsize`, `correct_y`, `test_output_point`,
+  `report_step_error`, ...), each with a docstring, and no `select case`
+  dispatcher, state numbers or `next` variable. The `select case`
+  statements left are real decisions (e.g. on KEXIT after an
+  extrapolated output). DIVAA's header describes the structure.
+- **Checked:** compat results are bit-for-bit unchanged at every step,
+  and all tests pass, also with `-fcheck=all` and floating point traps,
+  and in parallel threads.
 
 ## Benchmarks
 
@@ -730,11 +763,7 @@ Not planned yet; roughly in order of value for the effort.
     discontinuities and variational equations, which also keeps the
     documented code compiling.
 
-### Code structure and benchmarks
+### Benchmarks
 
-17. **The rest of DIVAA's state machine.** 103 states remain. 17 are
-    reached from one place in another section (the handoffs between the
-    sections); the others could be replaced by structured code (loops,
-    `if`/`else`) section by section, checked against compat.
-18. **Step counts in the benchmarks**, to separate the cost per step from
+17. **Step counts in the benchmarks**, to separate the cost per step from
     the number of steps when comparing DIVA, DDEABM and FVODE.

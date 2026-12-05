@@ -181,7 +181,7 @@
             class(diva_solver), intent(inout) :: me
             real(wp), intent(in) :: t     !! the independent variable
             real(wp), intent(in) :: y(:)  !! the state: for each equation, its value and derivatives up to order d_i-1
-            real(wp), intent(out) :: f(:)
+            real(wp), intent(out) :: f(:) !! the highest derivative of each equation
         end subroutine diva_derivs
         subroutine diva_events(me, t, y, g)
             !! The event functions: the zeros of `g(i)` are located.  The first
