@@ -1,0 +1,1416 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>All Procedures &ndash; diva
+</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12" id='text'>
+			 <h1>Procedures</h1>
+			 <table class="table table-striped">
+			 <thead><tr><th>Procedure</th><th>Location</th><th>Procedure Type</th><th>Description</th></tr></thead>
+			 <tbody>
+			   <tr>
+                 <td><a href='../proc/add_tolerance_group.html'>add_tolerance_group</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Error control for the next group of equations, which ends with
+equation <code>last</code> (groups are added in order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/advance.html'>advance</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Integrate to the next output point or event.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/call_derivs.html'>call_derivs</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>evaluate the derivatives.  For a group (option 18) only that
+group's values are kept.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/change_step.html'>change_step</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>With a fixed step size (<a href="../type/diva_solver.html#boundprocedure-set_step">set_step</a> with <code>fixed</code>): use
+the step size <code>h</code> from the end of the current step on.  (After a
+<code>DIVA_STEP_CHANGE</code> event it is used for the next step.)</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/derivative_evaluations.html'>derivative_evaluations</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>the number of calls of the derivative routine</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/discontinuity.html'>discontinuity</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Signal a small discontinuity at the current output point: in the
+derivatives, or with <code>dy</code> (new y - old y) also in the solution.  This
+is faster than a restart.  Call after an output or event.  It is
+meant for small discontinuities: the error it leaves is about
+<code>|dy| * h * |df/dy|</code>; for larger ones use <a href="../type/diva_solver.html#boundprocedure-restart">restart</a>
+with the new <code>y</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/diva.html'>DIVA</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Main routine.</p><a href="../proc/diva.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divaa.html'>DIVAA</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Main subroutine for variable order integration of ordinary
+  differential equations</p><a href="../proc/divaa.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divabu.html'>divabu</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>This subroutine restores the difference table to its state
+  at the beginning of the current step.  if the integration order
+  was increased, it is reduced. the common array xi is also
+  restored to its state at the beginning of the step. if the
+  stepsize is not being changed, the array v used to compute
+  integration coefficients is restored.</p><a href="../proc/divabu.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divaco.html'>divaco</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>THIS SUBROUTINE RETURNS THE FOLLOWING DATA FROM COMMON</p><a href="../proc/divaco.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divacr.html'>divacr</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>This subroutine:</p><a href="../proc/divacr.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divadb.html'>divadb</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Debug print of the state of the integrator.</p><a href="../proc/divadb.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divag.html'>divag</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>SUBROUTINE TO LOCATE OUTPUT POINTS AT ZEROS OF ARBITRARY
+  FUNCTIONS  <strong><em>* GSTOPS </em></strong>* FOR DIFFERENTIAL EQUATION
+  INTEGRATOR DODE (OR DIVA).</p><a href="../proc/divag.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divahc.html'>divahc</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>SUBROUTINE TO COMPUTE COEFFICIENTS REQUIRED FOR INTEGRATING
+ ORDINARY DIFFERENTIAL EQUATIONS</p><a href="../proc/divahc.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divain.html'>divain</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>SUBROUTINE TO DO INTERPOLATION FOR VARIABLE ORDER INTEG. ROUTINE</p><a href="../proc/divain.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divaop.html'>divaop</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>SUBROUTINE TO SET UP OPTIONS FOR DIFFERENTIAL EQUATION PACKAGE DIVA</p><a href="../proc/divaop.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/divapr.html'>divapr</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>This subroutine:</p><a href="../proc/divapr.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/dump.html'>dump</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Debug print of the integrator's state (DIVADB).  <code>level</code> is DIVA's
+two digit LPRINT (default 44: everything).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/dzero.html'>DZERO</a></td>
+                 <td><a href='../module/dzero_module.html'>dzero_module</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Subroutine to find a bounded zero</p><a href="../proc/dzero.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/eval_g.html'>eval_g</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>evaluate the event functions</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/event_index.html'>event_index</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>the event function with a zero, after <code>DIVA_EVENT</code></p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/fatal_error.html'>fatal_error</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Function</td>
+                 <td><p>True if a fatal error has occurred.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/fatal_error~2.html'>fatal_error</a></td>
+                 <td><a href='../module/dzero_module.html'>dzero_module</a></td>
+                 <td>Function</td>
+                 <td><p>true if a fatal error has occurred</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/initialize.html'>initialize</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set up the problem.  This also resets all the settings.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/integrate.html'>integrate</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Integrate to <code>tout</code> and return the solution there.  Returns early
+(with <code>status = DIVA_EVENT</code>) at a zero of an event function, with
+<code>y</code> and <a href="../type/diva_solver.html#boundprocedure-t">t</a> at the event.  If DIVA gave a warning on
+the way (e.g. that the tolerance is too small for the precision),
+the integration still reaches <code>tout</code>, <code>status</code> is <code>DIVA_WARNING</code>,
+and <a href="../type/diva_solver.html#boundprocedure-message">message</a> has the (last) warning.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/interpolate.html'>interpolate</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The solution at <code>t</code> by interpolation (allowed after an output or
+event).  <code>t</code> should be in the integrator's last step, which
+contains <a href="../type/diva_solver.html#boundprocedure-t">t</a>; otherwise a warning is given and the
+values are extrapolated.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/last_message.html'>last_message</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Function</td>
+                 <td><p>The text of the last error message (or warning).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/last_message~2.html'>last_message</a></td>
+                 <td><a href='../module/dzero_module.html'>dzero_module</a></td>
+                 <td>Function</td>
+                 <td><p>the last message</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/optchk.html'>OPTCHK</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Check the storage used by the options in an array (TSPECS, KORD, Y or
+ F), and find space for requests whose location is not given.  The
+ requests and the results are in INTCHK.</p><a href="../proc/optchk.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/point_index.html'>point_index</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>the index in <code>output_points</code> of the output, after <code>DIVA_POINT</code></p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/report.html'>report</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Report an error or warning: keep the text, print it if wanted, and
+stop if it is fatal and that was asked for.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/restart.html'>restart</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Restart the integration at the current output point (e.g. after an
+event where the derivatives change), optionally with a new
+solution <code>y</code>.  Call after an output or event.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_equation_groups.html'>set_equation_groups</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Groups of equations for the derivative evaluation (DIVA's option 18,
+e.g. for variational equations): the predicted derivatives of a
+group are computed after the previous group has been corrected.
+<code>last(i)</code> is the last equation of group i+1 (group 1 ends at
+<code>last(1)</code>); the last entry must be <code>neq</code>.  See <a href="../type/diva_solver.html#boundprocedure-group">group</a>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_error.html'>set_error</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>record an error (status <code>DIVA_ERROR</code> and the message)</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_events.html'>set_events</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Event functions (DIVA's G-stops): the integration stops at their zeros.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_message_options.html'>set_message_options</a></td>
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Options for the messages: whether error messages and warnings are
+printed, whether the program is stopped after a fatal error (as MATH77
+did; the default is to return an error code), and the unit for the
+messages and the diagnostic output.  The text of the last message is
+available from <a href="../proc/last_message.html">last_message</a> either way.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_message_options~2.html'>set_message_options</a></td>
+                 <td><a href='../module/dzero_module.html'>dzero_module</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Options for the messages: whether they are printed, whether the program
+is stopped after a fatal error, and the unit.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_messages.html'>set_messages</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Whether DIVA's error messages and warnings are printed (the default).
+Either way the program is not stopped, and the text of the last
+one is available from <a href="../type/diva_solver.html#boundprocedure-message">message</a>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_order_groups.html'>set_order_groups</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Control of the integration orders for groups of equations (DIVA's
+option 19): <code>codes</code> are the values <code>L_k</code> described in the DIVA
+documentation.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_step.html'>set_step</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Step size settings (0 or absent: DIVA's default).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/set_tolerance.html'>set_tolerance</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The same absolute error tolerance for all the equations
+(for an equation of order 2 it applies to its first derivative).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/solver_group.html'>solver_group</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>In the derivative routine, with <a href="../type/diva_solver.html#boundprocedure-set_equation_groups">set_equation_groups</a>:
+0 if all the derivatives are wanted, else the group whose
+(predicted) derivatives are wanted.  (Values computed for other
+equations are ignored, so the derivatives of all the equations can
+always be computed.)</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/solver_h.html'>solver_h</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>the current step size</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/solver_message.html'>solver_message</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>description of the last error</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/solver_status.html'>solver_status</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>0, or the code of the last error</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/solver_t.html'>solver_t</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>the independent variable (at the last output or event)</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/solver_y.html'>solver_y</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>the solution (at the last output or event)</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/start.html'>start</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Start an integration.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stats.html'>stats</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>Statistics of the integration so far.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/step_count.html'>step_count</a></td>
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td>Function</td>
+                 <td><p>the number of steps taken</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/str.html'>str</a></td>
+                 <td><a href='../module/diva_text.html'>diva_text</a></td>
+                 <td>Interface</td>
+                 <td><p>a number (or a list of integers) as text</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/str_int.html'>str_int</a></td>
+                 <td><a href='../module/diva_text.html'>diva_text</a></td>
+                 <td>Function</td>
+                 <td><p>an integer as text</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/str_ints.html'>str_ints</a></td>
+                 <td><a href='../module/diva_text.html'>diva_text</a></td>
+                 <td>Function</td>
+                 <td><p>a list of integers as text, separated by spaces</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/str_real.html'>str_real</a></td>
+                 <td><a href='../module/diva_text.html'>diva_text</a></td>
+                 <td>Function</td>
+                 <td><p>a real as text, with enough digits to show the value exactly</p></td>
+               </tr>
+			 </tbody></table>
+             <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: call~~graph~~CallGraph Pages: 1 -->
+<svg id="callgraphCallGraph" width="855pt" height="1051pt"
+ viewBox="0.00 0.00 855.00 1051.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="call~~graph~~CallGraph" class="graph" transform="scale(0.735737 0.735737) rotate(0) translate(4 1424.27)">
+<title>call~~graph~~CallGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-1424.27 1158.1,-1424.27 1158.1,4 -4,4"/>
+<!-- interface~str -->
+<g id="call~~graph~~CallGraph_node1" class="node">
+<title>interface~str</title>
+<g id="a_call~~graph~~CallGraph_node1"><a xlink:href="../interface/str.html" xlink:title="str">
+<polygon fill="#a7506f" stroke="#a7506f" points="947.34,-378.27 893.34,-378.27 893.34,-354 947.34,-354 947.34,-378.27"/>
+<text xml:space="preserve" text-anchor="middle" x="920.34" y="-362.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str</text>
+</a>
+</g>
+</g>
+<!-- proc~str_int -->
+<g id="call~~graph~~CallGraph_node52" class="node">
+<title>proc~str_int</title>
+<g id="a_call~~graph~~CallGraph_node52"><a xlink:href="../proc/str_int.html" xlink:title="str_int">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1154.1,-398.27 1100.1,-398.27 1100.1,-374 1154.1,-374 1154.1,-398.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1127.1" y="-382.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_int</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_int -->
+<g id="call~~graph~~CallGraph_edge1" class="edge">
+<title>interface~str&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M947.69,-368.71C983.47,-372.2 1047.65,-378.47 1088.49,-382.46"/>
+<polygon fill="#000000" stroke="#000000" points="1088.05,-385.94 1098.35,-383.42 1088.73,-378.97 1088.05,-385.94"/>
+</g>
+<!-- proc~str_ints -->
+<g id="call~~graph~~CallGraph_node53" class="node">
+<title>proc~str_ints</title>
+<g id="a_call~~graph~~CallGraph_node53"><a xlink:href="../proc/str_ints.html" xlink:title="str_ints">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1064.1,-418.27 1010.1,-418.27 1010.1,-394 1064.1,-394 1064.1,-418.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1037.1" y="-402.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_ints</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_ints -->
+<g id="call~~graph~~CallGraph_edge2" class="edge">
+<title>interface~str&#45;&gt;proc~str_ints</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M947.67,-375.31C962.98,-380.65 982.5,-387.45 999.31,-393.31"/>
+<polygon fill="#000000" stroke="#000000" points="997.87,-396.52 1008.47,-396.5 1000.17,-389.91 997.87,-396.52"/>
+</g>
+<!-- proc~str_real -->
+<g id="call~~graph~~CallGraph_node54" class="node">
+<title>proc~str_real</title>
+<g id="a_call~~graph~~CallGraph_node54"><a xlink:href="../proc/str_real.html" xlink:title="str_real">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="1064.1,-338.27 1010.1,-338.27 1010.1,-314 1064.1,-314 1064.1,-338.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1037.1" y="-322.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_real</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_real -->
+<g id="call~~graph~~CallGraph_edge3" class="edge">
+<title>interface~str&#45;&gt;proc~str_real</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M947.67,-356.96C962.98,-351.62 982.5,-344.82 999.31,-338.96"/>
+<polygon fill="#000000" stroke="#000000" points="1000.17,-342.36 1008.47,-335.77 997.87,-335.75 1000.17,-342.36"/>
+</g>
+<!-- proc~add_tolerance_group -->
+<g id="call~~graph~~CallGraph_node2" class="node">
+<title>proc~add_tolerance_group</title>
+<g id="a_call~~graph~~CallGraph_node2"><a xlink:href="../proc/add_tolerance_group.html" xlink:title="diva_solver%add_tolerance_group">
+<polygon fill="#d9534f" stroke="#d9534f" points="656.31,-604.27 462.54,-604.27 462.54,-580 656.31,-580 656.31,-604.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-588.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%add_tolerance_group</text>
+</a>
+</g>
+</g>
+<!-- proc~set_error -->
+<g id="call~~graph~~CallGraph_node35" class="node">
+<title>proc~set_error</title>
+<g id="a_call~~graph~~CallGraph_node35"><a xlink:href="../proc/set_error.html" xlink:title="diva_solver%set_error">
+<polygon fill="#d9534f" stroke="#d9534f" points="826.08,-520.27 697.56,-520.27 697.56,-496 826.08,-496 826.08,-520.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-504.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%set_error</text>
+</a>
+</g>
+</g>
+<!-- proc~add_tolerance_group&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge4" class="edge">
+<title>proc~add_tolerance_group&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M631.44,-579.55C640.2,-577.17 648.93,-574.38 657.06,-571.13 685.32,-559.85 714.7,-541.26 734.96,-527.19"/>
+<polygon fill="#000000" stroke="#000000" points="736.75,-530.21 742.89,-521.57 732.71,-524.5 736.75,-530.21"/>
+</g>
+<!-- proc~advance -->
+<g id="call~~graph~~CallGraph_node3" class="node">
+<title>proc~advance</title>
+<g id="a_call~~graph~~CallGraph_node3"><a xlink:href="../proc/advance.html" xlink:title="diva_solver%advance">
+<polygon fill="#d9534f" stroke="#d9534f" points="395.04,-213.27 268.02,-213.27 268.02,-189 395.04,-189 395.04,-213.27"/>
+<text xml:space="preserve" text-anchor="middle" x="331.53" y="-197.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%advance</text>
+</a>
+</g>
+</g>
+<!-- proc~call_derivs -->
+<g id="call~~graph~~CallGraph_node4" class="node">
+<title>proc~call_derivs</title>
+<g id="a_call~~graph~~CallGraph_node4"><a xlink:href="../proc/call_derivs.html" xlink:title="diva_solver%call_derivs">
+<polygon fill="#d9534f" stroke="#d9534f" points="628.18,-150.27 490.66,-150.27 490.66,-126 628.18,-126 628.18,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%call_derivs</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~call_derivs -->
+<g id="call~~graph~~CallGraph_edge5" class="edge">
+<title>proc~advance&#45;&gt;proc~call_derivs</title>
+<path fill="none" stroke="#000000" d="M367.9,-188.58C393.72,-179.68 429.67,-167.82 461.79,-159.13 469.28,-157.11 477.14,-155.14 485,-153.28"/>
+<polygon fill="#000000" stroke="#000000" points="485.65,-156.72 494.61,-151.06 484.08,-149.9 485.65,-156.72"/>
+</g>
+<!-- proc~divaa -->
+<g id="call~~graph~~CallGraph_node9" class="node">
+<title>proc~divaa</title>
+<g id="a_call~~graph~~CallGraph_node9"><a xlink:href="../proc/divaa.html" xlink:title="diva_class%DIVAA">
+<polygon fill="#d9534f" stroke="#d9534f" points="613.56,-234.27 505.29,-234.27 505.29,-210 613.56,-210 613.56,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%DIVAA</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~divaa -->
+<g id="call~~graph~~CallGraph_edge6" class="edge">
+<title>proc~advance&#45;&gt;proc~divaa</title>
+<path fill="none" stroke="#000000" d="M395.45,-206.98C426.15,-209.84 463.02,-213.27 493.92,-216.14"/>
+<polygon fill="#000000" stroke="#000000" points="493.23,-219.59 503.51,-217.03 493.88,-212.62 493.23,-219.59"/>
+</g>
+<!-- proc~divag -->
+<g id="call~~graph~~CallGraph_node14" class="node">
+<title>proc~divag</title>
+<g id="a_call~~graph~~CallGraph_node14"><a xlink:href="../proc/divag.html" xlink:title="diva_class%divag">
+<polygon fill="#d9534f" stroke="#d9534f" points="611.68,-192.27 507.16,-192.27 507.16,-168 611.68,-168 611.68,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%divag</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~divag -->
+<g id="call~~graph~~CallGraph_edge7" class="edge">
+<title>proc~advance&#45;&gt;proc~divag</title>
+<path fill="none" stroke="#000000" d="M395.45,-195.29C426.73,-192.38 464.42,-188.87 495.67,-185.97"/>
+<polygon fill="#000000" stroke="#000000" points="495.73,-189.48 505.37,-185.07 495.08,-182.51 495.73,-189.48"/>
+</g>
+<!-- proc~eval_g -->
+<g id="call~~graph~~CallGraph_node21" class="node">
+<title>proc~eval_g</title>
+<g id="a_call~~graph~~CallGraph_node21"><a xlink:href="../proc/eval_g.html" xlink:title="diva_solver%eval_g">
+<polygon fill="#d9534f" stroke="#d9534f" points="617.31,-66.27 501.54,-66.27 501.54,-42 617.31,-42 617.31,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%eval_g</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~eval_g -->
+<g id="call~~graph~~CallGraph_edge8" class="edge">
+<title>proc~advance&#45;&gt;proc~eval_g</title>
+<path fill="none" stroke="#000000" d="M341.3,-188.8C360.18,-163.23 407.41,-104.37 461.79,-75.13 470.52,-70.44 480.24,-66.79 490.04,-63.96"/>
+<polygon fill="#000000" stroke="#000000" points="490.83,-67.37 499.64,-61.48 489.08,-60.6 490.83,-67.37"/>
+</g>
+<!-- proc~fatal_error -->
+<g id="call~~graph~~CallGraph_node23" class="node">
+<title>proc~fatal_error</title>
+<g id="a_call~~graph~~CallGraph_node23"><a xlink:href="../proc/fatal_error.html" xlink:title="diva_class%fatal_error">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="624.81,-24.27 494.04,-24.27 494.04,0 624.81,0 624.81,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%fatal_error</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~fatal_error -->
+<g id="call~~graph~~CallGraph_edge9" class="edge">
+<title>proc~advance&#45;&gt;proc~fatal_error</title>
+<path fill="none" stroke="#000000" d="M338.29,-188.59C353.51,-156.95 398.05,-73.49 461.79,-33.13 468.22,-29.06 475.33,-25.77 482.67,-23.11"/>
+<polygon fill="#000000" stroke="#000000" points="483.65,-26.47 492.12,-20.11 481.53,-19.8 483.65,-26.47"/>
+</g>
+<!-- proc~last_message -->
+<g id="call~~graph~~CallGraph_node28" class="node">
+<title>proc~last_message</title>
+<g id="a_call~~graph~~CallGraph_node28"><a xlink:href="../proc/last_message.html" xlink:title="diva_class%last_message">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="633.06,-314.27 485.79,-314.27 485.79,-290 633.06,-290 633.06,-314.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-298.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%last_message</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~last_message -->
+<g id="call~~graph~~CallGraph_edge10" class="edge">
+<title>proc~advance&#45;&gt;proc~last_message</title>
+<path fill="none" stroke="#000000" d="M350.57,-213.67C374.86,-230.05 419.87,-258.69 461.79,-276.13 470.94,-279.94 480.81,-283.34 490.62,-286.33"/>
+<polygon fill="#000000" stroke="#000000" points="489.6,-289.68 500.18,-289.1 491.56,-282.96 489.6,-289.68"/>
+</g>
+<!-- proc~advance&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge11" class="edge">
+<title>proc~advance&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M367.3,-213.71C393.13,-222.74 429.35,-234.74 461.79,-243.13 547.39,-265.28 595.01,-218.15 657.06,-281.13 720.75,-345.79 635.23,-412.19 693.06,-482.13 695.32,-484.86 697.89,-487.31 700.69,-489.49"/>
+<polygon fill="#000000" stroke="#000000" points="698.69,-492.37 709,-494.82 702.48,-486.48 698.69,-492.37"/>
+</g>
+<!-- proc~change_step -->
+<g id="call~~graph~~CallGraph_node5" class="node">
+<title>proc~change_step</title>
+<g id="a_call~~graph~~CallGraph_node5"><a xlink:href="../proc/change_step.html" xlink:title="diva_solver%change_step">
+<polygon fill="#d9534f" stroke="#d9534f" points="633.81,-562.27 485.04,-562.27 485.04,-538 633.81,-538 633.81,-562.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-546.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%change_step</text>
+</a>
+</g>
+</g>
+<!-- proc~change_step&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge12" class="edge">
+<title>proc~change_step&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M620.55,-537.53C642.25,-532.99 666.95,-527.81 689.51,-523.08"/>
+<polygon fill="#000000" stroke="#000000" points="690.19,-526.51 699.26,-521.04 688.75,-519.66 690.19,-526.51"/>
+</g>
+<!-- proc~derivative_evaluations -->
+<g id="call~~graph~~CallGraph_node6" class="node">
+<title>proc~derivative_evaluations</title>
+<g id="a_call~~graph~~CallGraph_node6"><a xlink:href="../proc/derivative_evaluations.html" xlink:title="diva_solver%derivative_evaluations">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="201.27,-874.27 0,-874.27 0,-850 201.27,-850 201.27,-874.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-858.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%derivative_evaluations</text>
+</a>
+</g>
+</g>
+<!-- proc~discontinuity -->
+<g id="call~~graph~~CallGraph_node7" class="node">
+<title>proc~discontinuity</title>
+<g id="a_call~~graph~~CallGraph_node7"><a xlink:href="../proc/discontinuity.html" xlink:title="diva_solver%discontinuity">
+<polygon fill="#d9534f" stroke="#d9534f" points="633.81,-520.27 485.04,-520.27 485.04,-496 633.81,-496 633.81,-520.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-504.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%discontinuity</text>
+</a>
+</g>
+</g>
+<!-- proc~discontinuity&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge13" class="edge">
+<title>proc~discontinuity&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M634.19,-508.13C650.97,-508.13 668.81,-508.13 685.64,-508.13"/>
+<polygon fill="#000000" stroke="#000000" points="685.59,-511.64 695.59,-508.14 685.59,-504.64 685.59,-511.64"/>
+</g>
+<!-- proc~diva -->
+<g id="call~~graph~~CallGraph_node8" class="node">
+<title>proc~diva</title>
+<g id="a_call~~graph~~CallGraph_node8"><a xlink:href="../proc/diva.html" xlink:title="diva_class%DIVA">
+<polygon fill="#d9534f" stroke="#d9534f" points="381.91,-744.27 281.14,-744.27 281.14,-720 381.91,-720 381.91,-744.27"/>
+<text xml:space="preserve" text-anchor="middle" x="331.53" y="-728.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%DIVA</text>
+</a>
+</g>
+</g>
+<!-- proc~diva&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge14" class="edge">
+<title>proc~diva&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M382.33,-733.46C448.29,-733.31 566.8,-726.41 657.06,-684.13 750.71,-640.28 766.35,-610.18 830.58,-529.13 866.57,-483.73 895.79,-421.7 909.99,-388.79"/>
+<polygon fill="#000000" stroke="#000000" points="913.11,-390.41 913.79,-379.84 906.67,-387.68 913.11,-390.41"/>
+</g>
+<!-- proc~diva&#45;&gt;proc~divaa -->
+<g id="call~~graph~~CallGraph_edge15" class="edge">
+<title>proc~diva&#45;&gt;proc~divaa</title>
+<path fill="none" stroke="#000000" d="M350.23,-719.55C372.19,-702.83 408.81,-671.05 425.79,-634.13 491.69,-490.86 377.73,-414.57 461.79,-281.13 473.55,-262.47 493.57,-248.83 512.34,-239.4"/>
+<polygon fill="#000000" stroke="#000000" points="513.65,-242.65 521.22,-235.23 510.68,-236.32 513.65,-242.65"/>
+</g>
+<!-- proc~divaop -->
+<g id="call~~graph~~CallGraph_node17" class="node">
+<title>proc~divaop</title>
+<g id="a_call~~graph~~CallGraph_node17"><a xlink:href="../proc/divaop.html" xlink:title="diva_class%divaop">
+<polygon fill="#d9534f" stroke="#d9534f" points="817.45,-798.27 706.18,-798.27 706.18,-774 817.45,-774 817.45,-798.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-782.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%divaop</text>
+</a>
+</g>
+</g>
+<!-- proc~diva&#45;&gt;proc~divaop -->
+<g id="call~~graph~~CallGraph_edge16" class="edge">
+<title>proc~diva&#45;&gt;proc~divaop</title>
+<path fill="none" stroke="#000000" d="M382.18,-740.3C406.2,-744.12 435.46,-748.6 461.79,-752.13 541.7,-762.86 633.92,-773 694.58,-779.38"/>
+<polygon fill="#000000" stroke="#000000" points="694.08,-782.84 704.39,-780.4 694.81,-775.88 694.08,-782.84"/>
+</g>
+<!-- proc~optchk -->
+<g id="call~~graph~~CallGraph_node30" class="node">
+<title>proc~optchk</title>
+<g id="a_call~~graph~~CallGraph_node30"><a xlink:href="../proc/optchk.html" xlink:title="OPTCHK">
+<polygon fill="#d9534f" stroke="#d9534f" points="788.95,-756.27 734.68,-756.27 734.68,-732 788.95,-732 788.95,-756.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-740.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">OPTCHK</text>
+</a>
+</g>
+</g>
+<!-- proc~diva&#45;&gt;proc~optchk -->
+<g id="call~~graph~~CallGraph_edge17" class="edge">
+<title>proc~diva&#45;&gt;proc~optchk</title>
+<path fill="none" stroke="#000000" d="M382.08,-733.52C468.68,-735.95 645.73,-740.91 723.16,-743.08"/>
+<polygon fill="#000000" stroke="#000000" points="722.66,-746.57 732.76,-743.35 722.86,-739.57 722.66,-746.57"/>
+</g>
+<!-- proc~report -->
+<g id="call~~graph~~CallGraph_node32" class="node">
+<title>proc~report</title>
+<g id="a_call~~graph~~CallGraph_node32"><a xlink:href="../proc/report.html" xlink:title="diva_class%report">
+<polygon fill="#d9534f" stroke="#d9534f" points="974.1,-542.27 866.58,-542.27 866.58,-518 974.1,-518 974.1,-542.27"/>
+<text xml:space="preserve" text-anchor="middle" x="920.34" y="-526.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%report</text>
+</a>
+</g>
+</g>
+<!-- proc~diva&#45;&gt;proc~report -->
+<g id="call~~graph~~CallGraph_edge18" class="edge">
+<title>proc~diva&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M362.82,-744.68C388.69,-754.9 427.1,-768.94 461.79,-777.13 621.83,-814.95 697.74,-904.07 830.58,-807.13 912.9,-747.07 920.59,-609.6 920.16,-554.06"/>
+<polygon fill="#000000" stroke="#000000" points="923.66,-554.1 919.97,-544.17 916.66,-554.23 923.66,-554.1"/>
+</g>
+<!-- proc~divaa&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge19" class="edge">
+<title>proc~divaa&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M613.98,-212.52C671.41,-205.03 763.39,-201.39 830.58,-239.13 871.76,-262.27 898.2,-313.4 910.75,-343.25"/>
+<polygon fill="#000000" stroke="#000000" points="907.35,-344.17 914.32,-352.14 913.85,-341.56 907.35,-344.17"/>
+</g>
+<!-- proc~divabu -->
+<g id="call~~graph~~CallGraph_node10" class="node">
+<title>proc~divabu</title>
+<g id="a_call~~graph~~CallGraph_node10"><a xlink:href="../proc/divabu.html" xlink:title="divabu">
+<polygon fill="#d9534f" stroke="#d9534f" points="788.82,-356.27 734.82,-356.27 734.82,-332 788.82,-332 788.82,-356.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-340.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">divabu</text>
+</a>
+</g>
+</g>
+<!-- proc~divaa&#45;&gt;proc~divabu -->
+<g id="call~~graph~~CallGraph_edge20" class="edge">
+<title>proc~divaa&#45;&gt;proc~divabu</title>
+<path fill="none" stroke="#000000" d="M613.95,-228.03C629.17,-231.83 644.9,-238.03 657.06,-248.13 685.5,-271.76 665.07,-298.98 693.06,-323.13 701.64,-330.54 712.81,-335.33 723.6,-338.44"/>
+<polygon fill="#000000" stroke="#000000" points="722.56,-341.79 733.1,-340.74 724.21,-334.99 722.56,-341.79"/>
+</g>
+<!-- proc~divacr -->
+<g id="call~~graph~~CallGraph_node12" class="node">
+<title>proc~divacr</title>
+<g id="a_call~~graph~~CallGraph_node12"><a xlink:href="../proc/divacr.html" xlink:title="divacr">
+<polygon fill="#d9534f" stroke="#d9534f" points="788.82,-314.27 734.82,-314.27 734.82,-290 788.82,-290 788.82,-314.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-298.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">divacr</text>
+</a>
+</g>
+</g>
+<!-- proc~divaa&#45;&gt;proc~divacr -->
+<g id="call~~graph~~CallGraph_edge21" class="edge">
+<title>proc~divaa&#45;&gt;proc~divacr</title>
+<path fill="none" stroke="#000000" d="M613.84,-231.65C628.41,-235.52 643.81,-240.86 657.06,-248.13 676.08,-258.59 674.24,-270.33 693.06,-281.13 702.47,-286.54 713.43,-290.71 723.76,-293.86"/>
+<polygon fill="#000000" stroke="#000000" points="722.59,-297.17 733.16,-296.48 724.47,-290.42 722.59,-297.17"/>
+</g>
+<!-- proc~divahc -->
+<g id="call~~graph~~CallGraph_node15" class="node">
+<title>proc~divahc</title>
+<g id="a_call~~graph~~CallGraph_node15"><a xlink:href="../proc/divahc.html" xlink:title="divahc">
+<polygon fill="#d9534f" stroke="#d9534f" points="788.82,-272.27 734.82,-272.27 734.82,-248 788.82,-248 788.82,-272.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-256.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">divahc</text>
+</a>
+</g>
+</g>
+<!-- proc~divaa&#45;&gt;proc~divahc -->
+<g id="call~~graph~~CallGraph_edge22" class="edge">
+<title>proc~divaa&#45;&gt;proc~divahc</title>
+<path fill="none" stroke="#000000" d="M613.86,-232.27C648.41,-238.82 692.51,-247.18 723.35,-253.03"/>
+<polygon fill="#000000" stroke="#000000" points="722.51,-256.43 732.99,-254.86 723.81,-249.56 722.51,-256.43"/>
+</g>
+<!-- proc~divain -->
+<g id="call~~graph~~CallGraph_node16" class="node">
+<title>proc~divain</title>
+<g id="a_call~~graph~~CallGraph_node16"><a xlink:href="../proc/divain.html" xlink:title="diva_class%divain">
+<polygon fill="#d9534f" stroke="#d9534f" points="815.58,-440.27 708.06,-440.27 708.06,-416 815.58,-416 815.58,-440.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-424.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%divain</text>
+</a>
+</g>
+</g>
+<!-- proc~divaa&#45;&gt;proc~divain -->
+<g id="call~~graph~~CallGraph_edge23" class="edge">
+<title>proc~divaa&#45;&gt;proc~divain</title>
+<path fill="none" stroke="#000000" d="M613.95,-226.04C629.71,-229.72 645.75,-236.36 657.06,-248.13 707.25,-300.39 643.86,-353.95 693.06,-407.13 694.6,-408.8 696.26,-410.33 698.03,-411.74"/>
+<polygon fill="#000000" stroke="#000000" points="696.01,-414.6 706.32,-417.02 699.77,-408.7 696.01,-414.6"/>
+</g>
+<!-- proc~divapr -->
+<g id="call~~graph~~CallGraph_node18" class="node">
+<title>proc~divapr</title>
+<g id="a_call~~graph~~CallGraph_node18"><a xlink:href="../proc/divapr.html" xlink:title="divapr">
+<polygon fill="#d9534f" stroke="#d9534f" points="788.82,-398.27 734.82,-398.27 734.82,-374 788.82,-374 788.82,-398.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-382.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">divapr</text>
+</a>
+</g>
+</g>
+<!-- proc~divaa&#45;&gt;proc~divapr -->
+<g id="call~~graph~~CallGraph_edge24" class="edge">
+<title>proc~divaa&#45;&gt;proc~divapr</title>
+<path fill="none" stroke="#000000" d="M613.93,-226.69C629.5,-230.42 645.43,-236.92 657.06,-248.13 696.21,-285.91 654.63,-326.63 693.06,-365.13 701.2,-373.29 712.43,-378.29 723.41,-381.35"/>
+<polygon fill="#000000" stroke="#000000" points="722.62,-384.76 733.15,-383.55 724.17,-377.93 722.62,-384.76"/>
+</g>
+<!-- proc~divaa&#45;&gt;proc~report -->
+<g id="call~~graph~~CallGraph_edge25" class="edge">
+<title>proc~divaa&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M613.97,-220.31C629.73,-222.48 645.76,-227.79 657.06,-239.13 723.87,-306.24 629.52,-378.92 693.06,-449.13 735.61,-496.15 771.24,-464.78 830.58,-487.13 849.51,-494.27 869.87,-503.97 886.3,-512.36"/>
+<polygon fill="#000000" stroke="#000000" points="884.65,-515.45 895.14,-516.94 887.88,-509.23 884.65,-515.45"/>
+</g>
+<!-- proc~divaco -->
+<g id="call~~graph~~CallGraph_node11" class="node">
+<title>proc~divaco</title>
+<g id="a_call~~graph~~CallGraph_node11"><a xlink:href="../proc/divaco.html" xlink:title="diva_class%divaco">
+<polygon fill="#d9534f" stroke="#d9534f" points="386.79,-958.27 276.27,-958.27 276.27,-934 386.79,-934 386.79,-958.27"/>
+<text xml:space="preserve" text-anchor="middle" x="331.53" y="-942.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%divaco</text>
+</a>
+</g>
+</g>
+<!-- proc~divadb -->
+<g id="call~~graph~~CallGraph_node13" class="node">
+<title>proc~divadb</title>
+<g id="a_call~~graph~~CallGraph_node13"><a xlink:href="../proc/divadb.html" xlink:title="diva_class%divadb">
+<polygon fill="#d9534f" stroke="#d9534f" points="817.45,-74.27 706.18,-74.27 706.18,-50 817.45,-50 817.45,-74.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-58.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%divadb</text>
+</a>
+</g>
+</g>
+<!-- proc~divadb&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge26" class="edge">
+<title>proc~divadb&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M811.69,-74.68C818.69,-78.15 825.3,-82.55 830.58,-88.13 899.99,-161.64 915.12,-289.46 918.42,-342.26"/>
+<polygon fill="#000000" stroke="#000000" points="914.92,-342.41 918.94,-352.21 921.91,-342.04 914.92,-342.41"/>
+</g>
+<!-- proc~divag&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge27" class="edge">
+<title>proc~divag&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M612.15,-174.77C627.3,-171.68 643.45,-166.81 657.06,-159.13 677.33,-147.71 671.69,-130.33 693.06,-121.13 749.21,-96.98 780.54,-86.04 830.58,-121.13 903.99,-172.62 916.93,-291.24 919.04,-342.18"/>
+<polygon fill="#000000" stroke="#000000" points="915.53,-342.19 919.32,-352.08 922.53,-341.98 915.53,-342.19"/>
+</g>
+<!-- proc~divag&#45;&gt;proc~divain -->
+<g id="call~~graph~~CallGraph_edge28" class="edge">
+<title>proc~divag&#45;&gt;proc~divain</title>
+<path fill="none" stroke="#000000" d="M612.1,-180.39C628.52,-183.07 645.41,-189 657.06,-201.13 721.42,-268.19 631.66,-337.36 693.06,-407.13 694.71,-409.01 696.53,-410.73 698.47,-412.29"/>
+<polygon fill="#000000" stroke="#000000" points="696.13,-414.94 706.43,-417.39 699.9,-409.04 696.13,-414.94"/>
+</g>
+<!-- proc~dzero -->
+<g id="call~~graph~~CallGraph_node20" class="node">
+<title>proc~dzero</title>
+<g id="a_call~~graph~~CallGraph_node20"><a xlink:href="../proc/dzero.html" xlink:title="DZERO">
+<polygon fill="#d9534f" stroke="#d9534f" points="788.82,-154.27 734.82,-154.27 734.82,-130 788.82,-130 788.82,-154.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-138.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">DZERO</text>
+</a>
+</g>
+</g>
+<!-- proc~divag&#45;&gt;proc~dzero -->
+<g id="call~~graph~~CallGraph_edge29" class="edge">
+<title>proc~divag&#45;&gt;proc~dzero</title>
+<path fill="none" stroke="#000000" d="M612.03,-170.35C646.79,-163.76 691.84,-155.22 723.22,-149.26"/>
+<polygon fill="#000000" stroke="#000000" points="723.87,-152.7 733.04,-147.4 722.56,-145.83 723.87,-152.7"/>
+</g>
+<!-- proc~divag&#45;&gt;proc~report -->
+<g id="call~~graph~~CallGraph_edge30" class="edge">
+<title>proc~divag&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M612.18,-176.31C672.82,-174.84 772.38,-182.26 830.58,-239.13 879,-286.45 846.83,-322.38 866.58,-387.13 879.68,-430.1 898.61,-478.96 909.87,-507.01"/>
+<polygon fill="#000000" stroke="#000000" points="906.63,-508.32 913.62,-516.27 913.11,-505.69 906.63,-508.32"/>
+</g>
+<!-- proc~divain&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge31" class="edge">
+<title>proc~divain&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M806.49,-415.53C814.56,-412.94 822.88,-410.09 830.58,-407.13 848.65,-400.2 868.23,-391.31 884.39,-383.58"/>
+<polygon fill="#000000" stroke="#000000" points="885.63,-386.87 893.11,-379.36 882.58,-380.57 885.63,-386.87"/>
+</g>
+<!-- proc~divain&#45;&gt;proc~report -->
+<g id="call~~graph~~CallGraph_edge32" class="edge">
+<title>proc~divain&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M802.23,-440.65C811.81,-444.39 821.81,-448.91 830.58,-454.13 856.55,-469.61 882.36,-492.82 899.4,-509.52"/>
+<polygon fill="#000000" stroke="#000000" points="896.85,-511.91 906.4,-516.51 901.8,-506.96 896.85,-511.91"/>
+</g>
+<!-- proc~divaop&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge33" class="edge">
+<title>proc~divaop&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M817.72,-775.46C822.57,-772.74 826.99,-769.36 830.58,-765.13 867.81,-721.38 852.56,-564.85 866.58,-509.13 877.59,-465.38 897.34,-416.47 909.3,-388.69"/>
+<polygon fill="#000000" stroke="#000000" points="912.36,-390.43 913.15,-379.86 905.95,-387.63 912.36,-390.43"/>
+</g>
+<!-- proc~divaop&#45;&gt;proc~report -->
+<g id="call~~graph~~CallGraph_edge34" class="edge">
+<title>proc~divaop&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M817.81,-774.08C822.46,-771.63 826.81,-768.68 830.58,-765.13 892.4,-706.95 911.52,-601.38 917.14,-554.13"/>
+<polygon fill="#000000" stroke="#000000" points="920.62,-554.5 918.21,-544.19 913.66,-553.76 920.62,-554.5"/>
+</g>
+<!-- proc~dump -->
+<g id="call~~graph~~CallGraph_node19" class="node">
+<title>proc~dump</title>
+<g id="a_call~~graph~~CallGraph_node19"><a xlink:href="../proc/dump.html" xlink:title="diva_solver%dump">
+<polygon fill="#d9534f" stroke="#d9534f" points="615.43,-108.27 503.41,-108.27 503.41,-84 615.43,-84 615.43,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-92.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%dump</text>
+</a>
+</g>
+</g>
+<!-- proc~dump&#45;&gt;proc~divadb -->
+<g id="call~~graph~~CallGraph_edge35" class="edge">
+<title>proc~dump&#45;&gt;proc~divadb</title>
+<path fill="none" stroke="#000000" d="M615.71,-86.75C640.14,-82.61 669.05,-77.71 694.61,-73.37"/>
+<polygon fill="#000000" stroke="#000000" points="694.95,-76.86 704.22,-71.74 693.77,-69.96 694.95,-76.86"/>
+</g>
+<!-- proc~dzero&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge36" class="edge">
+<title>proc~dzero&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M789.24,-147.18C802.98,-150.96 819.23,-157.4 830.58,-168.13 882.15,-216.95 905.9,-301.23 914.84,-342.28"/>
+<polygon fill="#000000" stroke="#000000" points="911.41,-342.97 916.85,-352.06 918.26,-341.56 911.41,-342.97"/>
+</g>
+<!-- proc~event_index -->
+<g id="call~~graph~~CallGraph_node22" class="node">
+<title>proc~event_index</title>
+<g id="a_call~~graph~~CallGraph_node22"><a xlink:href="../proc/event_index.html" xlink:title="diva_solver%event_index">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="173.14,-1000.27 28.12,-1000.27 28.12,-976 173.14,-976 173.14,-1000.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-984.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%event_index</text>
+</a>
+</g>
+</g>
+<!-- proc~fatal_error~2 -->
+<g id="call~~graph~~CallGraph_node24" class="node">
+<title>proc~fatal_error~2</title>
+<g id="a_call~~graph~~CallGraph_node24"><a xlink:href="../proc/fatal_error~2.html" xlink:title="dzero_state%fatal_error">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="830.58,-24.27 693.06,-24.27 693.06,0 830.58,0 830.58,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="761.82" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dzero_state%fatal_error</text>
+</a>
+</g>
+</g>
+<!-- proc~fatal_error&#45;&gt;proc~fatal_error~2 -->
+<g id="call~~graph~~CallGraph_edge37" class="edge">
+<title>proc~fatal_error&#45;&gt;proc~fatal_error~2</title>
+<path fill="none" stroke="#000000" d="M625.21,-12.13C643.11,-12.13 662.74,-12.13 681.36,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="681.3,-15.64 691.3,-12.14 681.3,-8.64 681.3,-15.64"/>
+</g>
+<!-- proc~initialize -->
+<g id="call~~graph~~CallGraph_node25" class="node">
+<title>proc~initialize</title>
+<g id="a_call~~graph~~CallGraph_node25"><a xlink:href="../proc/initialize.html" xlink:title="diva_solver%initialize">
+<polygon fill="#d9534f" stroke="#d9534f" points="622.18,-478.27 496.66,-478.27 496.66,-454 622.18,-454 622.18,-478.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-462.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%initialize</text>
+</a>
+</g>
+</g>
+<!-- proc~initialize&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge38" class="edge">
+<title>proc~initialize&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M620.55,-478.74C642.25,-483.28 666.95,-488.46 689.51,-493.19"/>
+<polygon fill="#000000" stroke="#000000" points="688.75,-496.61 699.26,-495.23 690.19,-489.76 688.75,-496.61"/>
+</g>
+<!-- proc~integrate -->
+<g id="call~~graph~~CallGraph_node26" class="node">
+<title>proc~integrate</title>
+<g id="a_call~~graph~~CallGraph_node26"><a xlink:href="../proc/integrate.html" xlink:title="diva_solver%integrate">
+<polygon fill="#d9534f" stroke="#d9534f" points="165.64,-294.27 35.62,-294.27 35.62,-270 165.64,-270 165.64,-294.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-278.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%integrate</text>
+</a>
+</g>
+</g>
+<!-- proc~integrate&#45;&gt;proc~advance -->
+<g id="call~~graph~~CallGraph_edge39" class="edge">
+<title>proc~integrate&#45;&gt;proc~advance</title>
+<path fill="none" stroke="#000000" d="M136.9,-269.66C176.44,-255.66 240.7,-232.92 284.25,-217.51"/>
+<polygon fill="#000000" stroke="#000000" points="285.16,-220.9 293.42,-214.27 282.83,-214.3 285.16,-220.9"/>
+</g>
+<!-- proc~integrate&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge40" class="edge">
+<title>proc~integrate&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M153.7,-294.72C223.62,-311.49 351.79,-341.76 461.79,-365.13 548.27,-383.51 587.63,-348.39 657.06,-403.13 687.36,-427.03 664.95,-455.7 693.06,-482.13 696.27,-485.16 699.87,-487.84 703.7,-490.22"/>
+<polygon fill="#000000" stroke="#000000" points="701.76,-493.15 712.23,-494.8 705.08,-486.98 701.76,-493.15"/>
+</g>
+<!-- proc~interpolate -->
+<g id="call~~graph~~CallGraph_node27" class="node">
+<title>proc~interpolate</title>
+<g id="a_call~~graph~~CallGraph_node27"><a xlink:href="../proc/interpolate.html" xlink:title="diva_solver%interpolate">
+<polygon fill="#d9534f" stroke="#d9534f" points="629.31,-356.27 489.54,-356.27 489.54,-332 629.31,-332 629.31,-356.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-340.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%interpolate</text>
+</a>
+</g>
+</g>
+<!-- proc~interpolate&#45;&gt;proc~divain -->
+<g id="call~~graph~~CallGraph_edge41" class="edge">
+<title>proc~interpolate&#45;&gt;proc~divain</title>
+<path fill="none" stroke="#000000" d="M626.29,-356.74C636.98,-360.2 647.62,-364.59 657.06,-370.13 676.84,-381.75 673.5,-395.15 693.06,-407.13 695.32,-408.52 697.68,-409.82 700.1,-411.04"/>
+<polygon fill="#000000" stroke="#000000" points="698.42,-414.12 708.98,-415 701.27,-407.73 698.42,-414.12"/>
+</g>
+<!-- proc~interpolate&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge42" class="edge">
+<title>proc~interpolate&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M629.37,-353.5C639.57,-357.35 649.26,-362.7 657.06,-370.13 694.91,-406.21 657.13,-444.15 693.06,-482.13 695.78,-485.01 698.86,-487.58 702.16,-489.86"/>
+<polygon fill="#000000" stroke="#000000" points="700.25,-492.8 710.66,-494.82 703.78,-486.75 700.25,-492.8"/>
+</g>
+<!-- proc~last_message~2 -->
+<g id="call~~graph~~CallGraph_node29" class="node">
+<title>proc~last_message~2</title>
+<g id="a_call~~graph~~CallGraph_node29"><a xlink:href="../proc/last_message~2.html" xlink:title="dzero_state%last_message">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="177.64,-1042.27 23.62,-1042.27 23.62,-1018 177.64,-1018 177.64,-1042.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1026.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dzero_state%last_message</text>
+</a>
+</g>
+</g>
+<!-- proc~optchk&#45;&gt;interface~str -->
+<g id="call~~graph~~CallGraph_edge43" class="edge">
+<title>proc~optchk&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M789.36,-740.4C803.67,-737 820.42,-730.5 830.58,-718.13 890.4,-645.29 842.16,-600.17 866.58,-509.13 878.27,-465.55 897.79,-416.59 909.53,-388.75"/>
+<polygon fill="#000000" stroke="#000000" points="912.6,-390.47 913.3,-379.9 906.16,-387.73 912.6,-390.47"/>
+</g>
+<!-- proc~optchk&#45;&gt;proc~report -->
+<g id="call~~graph~~CallGraph_edge44" class="edge">
+<title>proc~optchk&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M789.15,-739C802.87,-735.19 819.13,-728.76 830.58,-718.13 880.11,-672.18 904.66,-592.91 914.28,-553.62"/>
+<polygon fill="#000000" stroke="#000000" points="917.65,-554.58 916.51,-544.05 910.83,-553 917.65,-554.58"/>
+</g>
+<!-- proc~point_index -->
+<g id="call~~graph~~CallGraph_node31" class="node">
+<title>proc~point_index</title>
+<g id="a_call~~graph~~CallGraph_node31"><a xlink:href="../proc/point_index.html" xlink:title="diva_solver%point_index">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="171.64,-1084.27 29.62,-1084.27 29.62,-1060 171.64,-1060 171.64,-1084.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1068.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%point_index</text>
+</a>
+</g>
+</g>
+<!-- proc~restart -->
+<g id="call~~graph~~CallGraph_node33" class="node">
+<title>proc~restart</title>
+<g id="a_call~~graph~~CallGraph_node33"><a xlink:href="../proc/restart.html" xlink:title="diva_solver%restart">
+<polygon fill="#d9534f" stroke="#d9534f" points="617.31,-436.27 501.54,-436.27 501.54,-412 617.31,-412 617.31,-436.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-420.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%restart</text>
+</a>
+</g>
+</g>
+<!-- proc~restart&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge45" class="edge">
+<title>proc~restart&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M617.62,-430.82C631.11,-433.92 645.05,-438.47 657.06,-445.13 677.12,-456.27 673.9,-469.51 693.06,-482.13 698.12,-485.47 703.68,-488.47 709.36,-491.15"/>
+<polygon fill="#000000" stroke="#000000" points="707.69,-494.24 718.26,-495.01 710.47,-487.82 707.69,-494.24"/>
+</g>
+<!-- proc~set_equation_groups -->
+<g id="call~~graph~~CallGraph_node34" class="node">
+<title>proc~set_equation_groups</title>
+<g id="a_call~~graph~~CallGraph_node34"><a xlink:href="../proc/set_equation_groups.html" xlink:title="diva_solver%set_equation_groups">
+<polygon fill="#d9534f" stroke="#d9534f" points="196.02,-1126.27 5.25,-1126.27 5.25,-1102 196.02,-1102 196.02,-1126.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1110.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%set_equation_groups</text>
+</a>
+</g>
+</g>
+<!-- proc~set_events -->
+<g id="call~~graph~~CallGraph_node36" class="node">
+<title>proc~set_events</title>
+<g id="a_call~~graph~~CallGraph_node36"><a xlink:href="../proc/set_events.html" xlink:title="diva_solver%set_events">
+<polygon fill="#d9534f" stroke="#d9534f" points="628.18,-646.27 490.66,-646.27 490.66,-622 628.18,-622 628.18,-646.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-630.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%set_events</text>
+</a>
+</g>
+</g>
+<!-- proc~set_events&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge46" class="edge">
+<title>proc~set_events&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M628.51,-624.56C638.43,-621.7 648.26,-617.97 657.06,-613.13 694.76,-592.41 727.63,-553.71 745.8,-529.53"/>
+<polygon fill="#000000" stroke="#000000" points="748.47,-531.8 751.55,-521.67 742.82,-527.67 748.47,-531.8"/>
+</g>
+<!-- proc~set_message_options -->
+<g id="call~~graph~~CallGraph_node37" class="node">
+<title>proc~set_message_options</title>
+<g id="a_call~~graph~~CallGraph_node37"><a xlink:href="../proc/set_message_options.html" xlink:title="diva_class%set_message_options">
+<polygon fill="#d9534f" stroke="#d9534f" points="425.79,-832.27 237.27,-832.27 237.27,-808 425.79,-808 425.79,-832.27"/>
+<text xml:space="preserve" text-anchor="middle" x="331.53" y="-816.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%set_message_options</text>
+</a>
+</g>
+</g>
+<!-- proc~set_message_options~2 -->
+<g id="call~~graph~~CallGraph_node38" class="node">
+<title>proc~set_message_options~2</title>
+<g id="a_call~~graph~~CallGraph_node38"><a xlink:href="../proc/set_message_options~2.html" xlink:title="dzero_state%set_message_options">
+<polygon fill="#d9534f" stroke="#d9534f" points="657.06,-878.27 461.79,-878.27 461.79,-854 657.06,-854 657.06,-878.27"/>
+<text xml:space="preserve" text-anchor="middle" x="559.42" y="-862.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dzero_state%set_message_options</text>
+</a>
+</g>
+</g>
+<!-- proc~set_message_options&#45;&gt;proc~set_message_options~2 -->
+<g id="call~~graph~~CallGraph_edge47" class="edge">
+<title>proc~set_message_options&#45;&gt;proc~set_message_options~2</title>
+<path fill="none" stroke="#000000" d="M394.56,-832.77C422.7,-838.5 456.18,-845.31 485.52,-851.29"/>
+<polygon fill="#000000" stroke="#000000" points="484.56,-854.66 495.05,-853.23 485.95,-847.81 484.56,-854.66"/>
+</g>
+<!-- proc~set_messages -->
+<g id="call~~graph~~CallGraph_node39" class="node">
+<title>proc~set_messages</title>
+<g id="a_call~~graph~~CallGraph_node39"><a xlink:href="../proc/set_messages.html" xlink:title="diva_solver%set_messages">
+<polygon fill="#d9534f" stroke="#d9534f" points="178.39,-832.27 22.87,-832.27 22.87,-808 178.39,-808 178.39,-832.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-816.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%set_messages</text>
+</a>
+</g>
+</g>
+<!-- proc~set_messages&#45;&gt;proc~set_message_options -->
+<g id="call~~graph~~CallGraph_edge48" class="edge">
+<title>proc~set_messages&#45;&gt;proc~set_message_options</title>
+<path fill="none" stroke="#000000" d="M178.81,-820.13C193.85,-820.13 209.85,-820.13 225.61,-820.13"/>
+<polygon fill="#000000" stroke="#000000" points="225.51,-823.64 235.51,-820.14 225.51,-816.64 225.51,-823.64"/>
+</g>
+<!-- proc~set_order_groups -->
+<g id="call~~graph~~CallGraph_node40" class="node">
+<title>proc~set_order_groups</title>
+<g id="a_call~~graph~~CallGraph_node40"><a xlink:href="../proc/set_order_groups.html" xlink:title="diva_solver%set_order_groups">
+<polygon fill="#d9534f" stroke="#d9534f" points="187.02,-1168.27 14.25,-1168.27 14.25,-1144 187.02,-1144 187.02,-1168.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1152.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%set_order_groups</text>
+</a>
+</g>
+</g>
+<!-- proc~set_step -->
+<g id="call~~graph~~CallGraph_node41" class="node">
+<title>proc~set_step</title>
+<g id="a_call~~graph~~CallGraph_node41"><a xlink:href="../proc/set_step.html" xlink:title="diva_solver%set_step">
+<polygon fill="#d9534f" stroke="#d9534f" points="163.02,-1210.27 38.25,-1210.27 38.25,-1186 163.02,-1186 163.02,-1210.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1194.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%set_step</text>
+</a>
+</g>
+</g>
+<!-- proc~set_tolerance -->
+<g id="call~~graph~~CallGraph_node42" class="node">
+<title>proc~set_tolerance</title>
+<g id="a_call~~graph~~CallGraph_node42"><a xlink:href="../proc/set_tolerance.html" xlink:title="diva_solver%set_tolerance">
+<polygon fill="#d9534f" stroke="#d9534f" points="408.16,-625.27 254.89,-625.27 254.89,-601 408.16,-601 408.16,-625.27"/>
+<text xml:space="preserve" text-anchor="middle" x="331.53" y="-609.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%set_tolerance</text>
+</a>
+</g>
+</g>
+<!-- proc~set_tolerance&#45;&gt;proc~add_tolerance_group -->
+<g id="call~~graph~~CallGraph_edge49" class="edge">
+<title>proc~set_tolerance&#45;&gt;proc~add_tolerance_group</title>
+<path fill="none" stroke="#000000" d="M408.38,-606.08C422.17,-604.8 436.79,-603.44 451.28,-602.1"/>
+<polygon fill="#000000" stroke="#000000" points="451.18,-605.62 460.81,-601.21 450.53,-598.65 451.18,-605.62"/>
+</g>
+<!-- proc~solver_group -->
+<g id="call~~graph~~CallGraph_node43" class="node">
+<title>proc~solver_group</title>
+<g id="a_call~~graph~~CallGraph_node43"><a xlink:href="../proc/solver_group.html" xlink:title="diva_solver%solver_group">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="175.39,-1252.27 25.87,-1252.27 25.87,-1228 175.39,-1228 175.39,-1252.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1236.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%solver_group</text>
+</a>
+</g>
+</g>
+<!-- proc~solver_h -->
+<g id="call~~graph~~CallGraph_node44" class="node">
+<title>proc~solver_h</title>
+<g id="a_call~~graph~~CallGraph_node44"><a xlink:href="../proc/solver_h.html" xlink:title="diva_solver%solver_h">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="394.29,-916.27 268.77,-916.27 268.77,-892 394.29,-892 394.29,-916.27"/>
+<text xml:space="preserve" text-anchor="middle" x="331.53" y="-900.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%solver_h</text>
+</a>
+</g>
+</g>
+<!-- proc~solver_message -->
+<g id="call~~graph~~CallGraph_node45" class="node">
+<title>proc~solver_message</title>
+<g id="a_call~~graph~~CallGraph_node45"><a xlink:href="../proc/solver_message.html" xlink:title="diva_solver%solver_message">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="184.02,-1294.27 17.25,-1294.27 17.25,-1270 184.02,-1270 184.02,-1294.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1278.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%solver_message</text>
+</a>
+</g>
+</g>
+<!-- proc~solver_status -->
+<g id="call~~graph~~CallGraph_node46" class="node">
+<title>proc~solver_status</title>
+<g id="a_call~~graph~~CallGraph_node46"><a xlink:href="../proc/solver_status.html" xlink:title="diva_solver%solver_status">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="175.77,-1336.27 25.5,-1336.27 25.5,-1312 175.77,-1312 175.77,-1336.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1320.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%solver_status</text>
+</a>
+</g>
+</g>
+<!-- proc~solver_t -->
+<g id="call~~graph~~CallGraph_node47" class="node">
+<title>proc~solver_t</title>
+<g id="a_call~~graph~~CallGraph_node47"><a xlink:href="../proc/solver_t.html" xlink:title="diva_solver%solver_t">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="161.89,-1378.27 39.37,-1378.27 39.37,-1354 161.89,-1354 161.89,-1378.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1362.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%solver_t</text>
+</a>
+</g>
+</g>
+<!-- proc~solver_y -->
+<g id="call~~graph~~CallGraph_node48" class="node">
+<title>proc~solver_y</title>
+<g id="a_call~~graph~~CallGraph_node48"><a xlink:href="../proc/solver_y.html" xlink:title="diva_solver%solver_y">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="163.02,-1420.27 38.25,-1420.27 38.25,-1396 163.02,-1396 163.02,-1420.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-1404.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%solver_y</text>
+</a>
+</g>
+</g>
+<!-- proc~start -->
+<g id="call~~graph~~CallGraph_node49" class="node">
+<title>proc~start</title>
+<g id="a_call~~graph~~CallGraph_node49"><a xlink:href="../proc/start.html" xlink:title="diva_solver%start">
+<polygon fill="#d9534f" stroke="#d9534f" points="153.27,-686.27 48,-686.27 48,-662 153.27,-662 153.27,-686.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-670.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%start</text>
+</a>
+</g>
+</g>
+<!-- proc~start&#45;&gt;proc~diva -->
+<g id="call~~graph~~CallGraph_edge50" class="edge">
+<title>proc~start&#45;&gt;proc~diva</title>
+<path fill="none" stroke="#000000" d="M151.3,-686.72C186.1,-695.54 232.8,-707.37 269.81,-716.75"/>
+<polygon fill="#000000" stroke="#000000" points="268.94,-720.14 279.49,-719.2 270.66,-713.35 268.94,-720.14"/>
+</g>
+<!-- proc~start&#45;&gt;proc~last_message -->
+<g id="call~~graph~~CallGraph_edge51" class="edge">
+<title>proc~start&#45;&gt;proc~last_message</title>
+<path fill="none" stroke="#000000" d="M110.21,-661.72C146.26,-610.59 291.45,-414.7 461.79,-323.13 465.92,-320.92 470.26,-318.93 474.73,-317.16"/>
+<polygon fill="#000000" stroke="#000000" points="475.66,-320.54 483.91,-313.9 473.32,-313.95 475.66,-320.54"/>
+</g>
+<!-- proc~start&#45;&gt;proc~set_error -->
+<g id="call~~graph~~CallGraph_edge52" class="edge">
+<title>proc~start&#45;&gt;proc~set_error</title>
+<path fill="none" stroke="#000000" d="M153.45,-678.11C274.33,-686.46 571.21,-701.5 657.06,-655.13 707.19,-628.06 738.56,-564.95 752.45,-530.9"/>
+<polygon fill="#000000" stroke="#000000" points="755.56,-532.55 755.94,-521.96 749.04,-530 755.56,-532.55"/>
+</g>
+<!-- proc~start&#45;&gt;proc~set_message_options -->
+<g id="call~~graph~~CallGraph_edge53" class="edge">
+<title>proc~start&#45;&gt;proc~set_message_options</title>
+<path fill="none" stroke="#000000" d="M121.15,-686.58C161.34,-712.22 253.54,-771.03 301.04,-801.33"/>
+<polygon fill="#000000" stroke="#000000" points="299.15,-804.27 309.46,-806.7 302.91,-798.37 299.15,-804.27"/>
+</g>
+<!-- proc~start&#45;&gt;proc~set_tolerance -->
+<g id="call~~graph~~CallGraph_edge54" class="edge">
+<title>proc~start&#45;&gt;proc~set_tolerance</title>
+<path fill="none" stroke="#000000" d="M148.78,-661.57C184.64,-652.01 234.16,-638.82 272.45,-628.61"/>
+<polygon fill="#000000" stroke="#000000" points="273.22,-632.03 281.98,-626.07 271.41,-625.27 273.22,-632.03"/>
+</g>
+<!-- proc~stats -->
+<g id="call~~graph~~CallGraph_node50" class="node">
+<title>proc~stats</title>
+<g id="a_call~~graph~~CallGraph_node50"><a xlink:href="../proc/stats.html" xlink:title="diva_solver%stats">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="153.64,-916.27 47.62,-916.27 47.62,-892 153.64,-892 153.64,-916.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-900.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%stats</text>
+</a>
+</g>
+</g>
+<!-- proc~stats&#45;&gt;proc~divaco -->
+<g id="call~~graph~~CallGraph_edge55" class="edge">
+<title>proc~stats&#45;&gt;proc~divaco</title>
+<path fill="none" stroke="#000000" d="M153.86,-913.72C186.84,-919.77 229.72,-927.64 264.98,-934.11"/>
+<polygon fill="#000000" stroke="#000000" points="264.18,-937.52 274.65,-935.88 265.45,-930.63 264.18,-937.52"/>
+</g>
+<!-- proc~stats&#45;&gt;proc~solver_h -->
+<g id="call~~graph~~CallGraph_edge56" class="edge">
+<title>proc~stats&#45;&gt;proc~solver_h</title>
+<path fill="none" stroke="#000000" d="M153.86,-904.13C184.45,-904.13 223.55,-904.13 257.19,-904.13"/>
+<polygon fill="#000000" stroke="#000000" points="256.85,-907.64 266.85,-904.14 256.85,-900.64 256.85,-907.64"/>
+</g>
+<!-- proc~step_count -->
+<g id="call~~graph~~CallGraph_node51" class="node">
+<title>proc~step_count</title>
+<g id="a_call~~graph~~CallGraph_node51"><a xlink:href="../proc/step_count.html" xlink:title="diva_solver%step_count">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="170.14,-958.27 31.12,-958.27 31.12,-934 170.14,-934 170.14,-958.27"/>
+<text xml:space="preserve" text-anchor="middle" x="100.63" y="-942.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%step_count</text>
+</a>
+</g>
+</g>
+<!-- proc~step_count&#45;&gt;proc~divaco -->
+<g id="call~~graph~~CallGraph_edge57" class="edge">
+<title>proc~step_count&#45;&gt;proc~divaco</title>
+<path fill="none" stroke="#000000" d="M170.62,-946.13C200.37,-946.13 235.01,-946.13 264.43,-946.13"/>
+<polygon fill="#000000" stroke="#000000" points="264.34,-949.64 274.34,-946.14 264.34,-942.64 264.34,-949.64"/>
+</g>
+<!-- proc~str_ints&#45;&gt;proc~str_int -->
+<g id="call~~graph~~CallGraph_edge58" class="edge">
+<title>proc~str_ints&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" d="M1064.5,-400.13C1072.07,-398.41 1080.48,-396.5 1088.58,-394.66"/>
+<polygon fill="#000000" stroke="#000000" points="1089.26,-398.1 1098.24,-392.47 1087.71,-391.27 1089.26,-398.1"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pancallgraphCallGraph = svgPanZoom('#callgraphCallGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

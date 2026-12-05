@@ -1,0 +1,5261 @@
+!*************************************************************************
+!>
+!  Modernized version of the DIVA Variable Order Adams Method
+!  Ordinary Differential Equation Solver From the MATH77 library.
+!
+!  When converting between precisions, don't forget to change the value
+!  of KDIM set in parameter statements in a variety of routines, and to
+!  adjust comments for the data statements associated with EIBND in
+!  [[DIVACR]], and B in [[DIVAHC]].
+!
+!### Entries
+!  * [[DIVA]]    Main entry for starting the package.
+!  * [[DIVAA]]   Main program inside the package, calls the other routines,
+!                and does checks for output, and noise.  Called by the user
+!                if reverse communication is used.
+!  * [[DIVABU]]  Back ups the solution to the current base time, if a step
+!                that has been started must be taken over for some reason.
+!  * [[DIVACO]]  Called by user to get certain information from the common
+!                blocks.
+!  * [[DIVACR]]  Corrects the solution, estimates errors, and selects order.
+!  * [[DIVADB]]  Subroutine to assist in debugging codes.  Called by user to
+!                get a formatted list of all the variables used in the
+!                integration.  Not required in usual case.
+!  * DIVADE      Needed only for delay differential equations.  This is called
+!                by the user from the derivative subprogram.  (Not part of
+!                these sources.)
+!  * [[DIVAG]]   Required only if the user has G-Stops, i.e. places to call
+!                his output subroutine where certain functions have zeroes.
+!  * [[DIVAHC]]  Compute coefficients that depend on the step size history.
+!  * [[DIVAIN]]  Used to interpolate to arbitrary points.
+!  * [[DIVAOP]]  Used to process user option requests.
+!  * [[DIVAPR]]  Used to update the differences and to predict the solution
+!                at the end of the current step.
+!  * DERIVS (formal) Name of subroutine to be called for computing
+!  * [[OPTCHK]]  Used in checking storage allocation.
+!  * [[DZERO]]   Called only if [[DIVAG]] is used.  Iterates to find zeros of
+!                arbitrary (continuous) functions.
+!
+!### Original Copyright
+!
+!  Copyright (c) 1996 California Institute of Technology, Pasadena, CA.
+!  ALL RIGHTS RESERVED.
+!  Based on Government Sponsored Research NAS7-03001.
+
+    module diva_core
+
+    use diva_text, only: str
+    use iso_fortran_env, only: output_unit
+    use diva_constants
+    use dzero_module, only: dzero_state, dzero
+
+    implicit none
+
+    private
+
+
+    type, public :: diva_class
+        !! The DIVA integrator.  All of the state of an integration is in
+        !! an instance of this type, so several integrations can be
+        !! active at the same time.
+        !!
+        !! The user's derivative and output routines receive the instance,
+        !! so a user can extend this type to hold problem data.
+        private
+
+        ! formerly common block DIVASC: variables required for interpolation
+
+        real(wp) :: tn = 0.0_wp !! The value of TSPECS(1) at the conclusion of the last step.
+        real(wp) :: xi(kdim) = 0.0_wp !! XI(K) = TSPECS(1) - value of TSPECS(1) K steps previous.
+        integer          :: iopst = 0 !! Intended for possible use in stiff equations.
+        integer          :: kordi = 0 !! Order of differential equation being integrated.  If
+                                      !! all orders are the same, this set once at the beginning.
+        integer          :: kqmaxd = 0 !! Maximum integration order used for stiff equations.
+        integer          :: kqmaxi = 0 !! Maximum integration order used for nonstiff equations.
+        integer          :: ldt = 0 !! Used to keep track of state of difference table.
+                                    !!
+                                    !!  * -5  Used only on first step to indicate that an extra iteration
+                                    !!        is desired to get a firm estimate on the error.
+                                    !!  * -4  Set on initialization before there is any difference table.
+                                    !!  * -3  Set just after predicting, interpolation is not allowed when
+                                    !!        this value is set.
+                                    !!  * -2  Set when difference table is to be updated to the end of the
+                                    !!        current step, but no interpolation is to be done.  (For
+                                    !!        dumping the solution.)
+                                    !!  *  0  Calculations for current step are complete, it is not o.k. to
+                                    !!        update the difference table.
+                                    !!  *  1  Difference table has been updated to the end of the current
+                                    !!        step, e.g. by doing an interpolation.
+                                    !!  *  2  Set when doing a special interpolation during computation of
+                                    !!        derivatives.  (For delay equations.)
+        integer          :: maxdif = 0 !! Maximum differentiations required for stiff equations.
+        integer          :: maxint = 0 !! Maximum integrations required.  (= max. order of
+                                       !! differential equations if equations are not stiff.)
+        integer          :: nkdko = 0 !! If this is nonzero (option 17), it gives the location
+                                      !! in KORD() where a vector defining the order of each equation is
+                                      !! specified.
+        integer          :: nte = 0 !! Total number of equations being integrated = NEQ.
+        integer          :: nyny = 0 !! Location in Y() where the base value for Y() is saved.
+        integer          :: ndtf = 0 !! Location in F() where difference table starts.
+        integer          :: numdt = 0 !! Maximum allowed number of differences available for doing an integration.
+
+        ! formerly common block DIVAMC
+        integer  :: iop(3:23) = 0 !! Values set by options 3 to 22 (the original IOP3 to IOP22),
+                                  !! see [[DIVAOP]] and the DIVA documentation.  Special cases:
+                                  !!
+                                  !!  * IOP(6), IOP(7) number of interpolating / extrapolating
+                                  !!    G-Stops (the original NGSTOP(1:2)).
+                                  !!  * IOP(11) gives current step number of the method; tells how
+                                  !!    many of certain coefficients must be computed.
+                                  !!  * IOP(17) is used in initialization for option 17; afterwards
+                                  !!    it is KEXIT, which defines actions when KORD2I = -7:
+                                  !!    1 take the step over with reduced H, 2 take the step over,
+                                  !!    3 do the end of step call to OUTPUT, 4 reset TMARK then as 2,
+                                  !!    5 reset TMARK then as 3, 6 give the fatal error diagnostic.
+                                  !!  * IOP(21) location in F of the tolerance for finding G-Stops.
+                                  !!  * IOP(23) is the original IOP21S (not used).
+                                  !!
+                                  !! The others: IOP(3) how the final point is reached (0
+                                  !! interpolate, the default; 1 integrate to it; -1 extrapolate);
+                                  !! IOP(4) output every IOP(4) steps; IOP(5) the extra output
+                                  !! points; IOP(8) output when the step size changes; IOP(9) save
+                                  !! the solution; IOP(10) the number of diagnostic outputs left;
+                                  !! IOP(12) location in F of HINC, HDEC, HMIN and HMAX (0: not
+                                  !! set); IOP(13), IOP(14) reverse communication for the
+                                  !! derivatives and the output; IOP(15) return after the
+                                  !! initialization; IOP(16), IOP(18), IOP(19) location in KORD of
+                                  !! the error tolerance groups, the equation groups and the order
+                                  !! groups; IOP(20) option 20 (not active); IOP(22) reserved for
+                                  !! stiff equations.
+
+        integer  :: icf = 0 !! Final index for current loop in DIVACR.  Required by
+                            !! option 18.
+        integer  :: ics = 0 !! Starting index for current loop in DIVACR.
+        integer  :: idat(6) = 0 !! Used to store integer for error messages.  (Also used
+                                !! in DIVAA for temporary storage of KORD(2).  (Local array in DIVAIN.)
+        integer  :: igflg = 0 !! Used primarily in DIVAg, but also used in DIVA to keep
+                              !! track of the state of GSTOP calculations:
+                              !!
+                              !!  * -2 Extrapolatory G's initialized, but not the interpolatory.
+                              !!  * -1 Interpolatory G's initialized, but not the extrapolatory.
+                              !!  *  0 Set when integration is started or restarted, or option setting GSTOP is set.
+                              !!  *  1 Iterating to find a GSTOP.
+                              !!  *  2 User told that a GSTOP was found.
+                              !!  *  3 Checking G's at point where a GSTOP was located.
+                              !!  *  4 Checking G's at a T output point.
+                              !!  *  5 Usual case, no sign change detected.
+        integer  :: igstop(2) = 0 !! IGSTOP(k) is set in DIVAg to the index of the last G
+                                  !! with a 0, where k is one for an interpolatory G-Stop, and k is two
+                                  !! for an extrapolatory G-Stop.
+        integer  :: igtype(2) = 0 !! Array with two elements as for IGSTOP, but this saves
+                                  !! a flag giving the nature of convergence to the stop:
+                                  !!
+                                  !!  * 0  All known G-stops completely processed.
+                                  !!  * 4  Need to compute next value while iterating.
+                                  !!  * 5  Got good convergence.
+                                  !!  * 6  Got convergence, but not to desired accuracy.
+                                  !!  * 7  Problem in getting convergence.
+                                  !!  * 8  A fatal error of some type.
+        integer  :: ilgrep = 0 !! Used when correction to keep track of equations that
+                               !! are to use a certain error tolerance.
+        integer  :: ings = 0 !! Current index for G-stop being examined in DIVAG.
+        integer  :: itolep = 0 !! Used for temporary storage, and for the index of a
+                               !! tolerance relative to the start of tolerances.
+        integer  :: iy = 0 !! Used for the current index to the Y() array.  (Local
+                           !! variable in DIVAIN used in computing IYI.)  Equivalenced to
+                           !! IZFLAG in DIVAG.
+        integer  :: kemax = 0 !! Index associated with equation giving the largest
+                              !! value for (estimated error) / (requested error).
+        integer  :: kis = 0 !! Used to check if it is time to dump the solution.
+                            !! The check involves incrementing KIS at the end of the step, and
+                            !! dumping the solution if KIS is 0.
+                            !!
+                            !!  * -1  Set in DIVAcr when it is time to dump solution
+                            !!  *  0  When starting
+                            !!  *  2  After being dumped.
+                            !!
+                            !! This is set to 1000 just after a user specified discontinuity, and
+                            !! counted up from that point.
+        integer  :: kmark = 0 !! Identifies the type of output associated with the next
+                              !! output point specified by TSPECS.
+        integer  :: kord1i = 0 !! Helps in defining the state of the integrator.
+                               !! Frequently has the same value as KORD(1).  Meaning depends on the
+                               !! value of KORD(2), or the value about to be assigned to KORD(2).
+                               !!
+                               !!  * <  0  Happens when preparing to give output with extrapolation.
+                               !!  * =  0  Happens when checking F at points for noise test.
+                               !!  * =  1  (KORD(2)=-1)  End of integration has been reached.
+                               !!  * =  1  (KORD(2)= 0)  Computing first predicted derivative.
+                               !!  * =  1  (KORD(2)= 1)  Output for initial point.
+                               !!  * =  2  (KORD(2)=-1)  Giving diagnostic for noise limiting precision.
+                               !!  * =  2  (KORD(2)= 0)  Computing corrected derivative.
+                               !!  * =  2  (KORD(2)= 1)  Output for TSPECS(3).
+                               !!  * =  3  (KORD(2)=-1)  Diagnostic for step size reduction too fast.
+                               !!  * =  3  (KORD(2)= 0)  Computing variational derivative.
+                               !!  * =  3  (KORD(2)= 1)  Output for TSPECS(4).
+                               !!  * =  4  (KORD(2)=-1)  Error, discontinuity.
+                               !!  * =  4  (KORD(2)= 1)  Output for certain number of steps.
+                               !!  * =  5  (KORD(2)= 0)  Get initial derivatives for stiff equations.
+                               !!  * =  5  (KORD(2)= 1)  Extra output from TSPECS.
+                               !!  * =  6  (KORD(2)= 1)  End of step output.
+                               !!  * =  7  (KORD(2)= 0)  Evaluate G before extrapolated output point.
+                               !!  * =  7  (KORD(2)= 1)  Evaluate G before extrapolated output point.
+                               !!    (Also used when checking for other G's after
+                               !!    finding one.)
+                               !!  * =  8  (KORD(2)= 1)  Tell user step size has changed.
+                               !!  * =  9  (KORD(2)= 1)  Request for user to save solution.
+                               !!  * = 11  (KORD(2)=-1)  Error, step size too small at end of start.
+                               !!  * = 12  (KORD(2)=-1)  Error, step size is too small.
+                               !!  * = 13  (KORD(2)=-1)  Error, output points specified badly.
+                               !!  * = 21  (KORD(2)=-1)  H too small to give reasonable change when added
+                               !!    to T.
+                               !!  * = 22  (KORD(2)=-1)  Error, bad tolerance.
+                               !!  * = 23  (KORD(2)=-1)  Set after message for a fatal error.
+                               !!  * = 24  Set on error message in DIVA, along with KORD2I = -4.
+                               !!  * = 25  (KORD(2)=-1)  Internal error in DIVAA (a bug: please report it).
+                               !!
+                               !! On entry to the error processing in DIVAA (`report_step_error`) it is 1 to
+                               !! 8, which selects the message and the error code returned.
+        logical  :: usrret = .false. !! Set when a return is made to the user because
+                                     !! KORD(1) was set < 0 in DIVAF or DIVAO. On the next
+                                     !! call, KORD(1) is restored so the integration continues.
+        integer  :: kord2i = 0 !! Helps in defining the state of the integrator.
+                               !! Frequently has the same value as KORD(2).
+                               !!
+                               !!  * -3  Set in DIVAg, to get a derivative evaluation.
+                               !!  * -2  Set in DIVAg, to get another entry to OUTPUT.
+                               !!  * -1  Return to calling program, done, interrupt, or got an error.
+                               !!  *  1  Calling OUTPUT or returning to user for OUTPUT type action.
+                               !!  *  0  Calling DERIVS or returning to user for DERIVS type action.
+                               !!  * -4  Error message in DIVA and in DIVAop, along with KORD1I = 24.
+                               !!  * -5  Starting
+                               !!  * -6  Starting, getting the initial derivative value or derivatives
+                               !!    for the noise test.
+                               !!  * -7  Done some extrapolation, KEXIT defines the action to take.
+                               !!     Set in DIVAg to activate KEXIT action in DIVA.
+                               !!  * -8  Set when user has requested adjustment of the difference
+                               !!    tables for a discontinutiy.
+        integer  :: kpred = 0 !! Value assigned to KORD1I when getting a predicted
+                              !! derivative.  (1 used now, 5 planned for use with stiff equations.)
+        integer  :: kqdcon = 0 !! Number of coefficients computed with constant step
+                               !! size for stiff equations.
+        integer  :: kqicon = 0 !! Number of coefficients computed with constant step
+                               !! size for nonstiff equations.
+        integer  :: kqmaxs = 0 !! Maximum integration order for equations that have
+                               !! some limit on the error that can be committed.
+        integer  :: kqmxds = 0 !! Used to save KQMAXD in case step is repeated and the
+                               !! solution must be dumped.
+        integer  :: kqmxil = 0 !! Value of KQMAXI the last time integration coefficients
+                               !! were computed.
+        integer  :: kqmxip = 0 !! = KQMAXI + MAXINT, for computing integration coeffs.
+        integer  :: kqmxis = 0 !! Used to save KQMAXI in case step is repeated and the
+                               !! solution must be dumped.
+        integer  :: ksc = 0 !! Number of steps that have been taken with a constant
+                            !! step size.
+        integer  :: ksout = 0 !! When KSTEP reaches this value, the output routine is
+                              !! called with KORD(1) = 4.  The default value is a very large number.
+        integer  :: ksstrt = 0 !! Set when ending one derivative per step to KSTEP + 2.
+                               !! Checked later in DIVAHC to decide whether to set the step changing
+                               !! factors to their nominal values.
+        integer  :: kstep = 0 !! Number of steps taken since the start of integration.
+        integer  :: lex = 0 !! Indicates how to get values at next output point:
+                            !!
+                            !!  * -1  Extrapolate
+                            !!  *  0  Interpolate (The usual case.)
+                            !!  *  1  Integrate to the output point, integration is not continued.
+        integer  :: linc = 0 !! Used to indicate state of step size selection.
+                             !!
+                             !!  * -10 After computed derivatives at base time, after computing other
+                             !!    extra derivatives for the noise test.
+                             !!  * -9  After computed second extra derivative for noise test.
+                             !!  * -8  After computed first extra derivative for noise test.
+                             !!  * -7  Dumping the solution and then doing a user initiated restart,
+                             !!    or getting ready to compute extra derivatives for the noise
+                             !!    test.
+                             !!  * -6  Dumping the solution before a restart.
+                             !!  * -5  Set on the first step, and also set when dumping the solution
+                             !!    after a discontinuity.
+                             !!  * -4  Repeat step with no change in the step size.
+                             !!  * -3  Set when the error tolerance is set improperly.
+                             !!  * -2  User has complete control of selecting the step size.
+                             !!  * -1  Step is being repeated.
+                             !!  *  0  Step size is not to be increased on this step.
+                             !!  * k>0 Step size can be increased by HINCC**k.
+        integer  :: lincd = 0 !! Value of smallest k for which HINCC**k >= 2.
+                              !! (=-2 if user is specifying all step size changes.)
+        integer  :: lincq = 0 !! Value of smallest k for which HINCC**k >= 4.
+        integer  :: lsc = 0 !! Indicates if starting or if noise may be present.
+                            !!
+                            !!  * k<0 -k steps have been taken for which noise appears to be limiting the precision.
+                            !!  * 0   Usual case
+                            !!  * 1   Doing 1 derivative per step after initial part of start.
+                            !!  * 2   Used as flag that it is time to set LSC=0.
+                            !!  * 3   Third step, hold the order constant.
+                            !!  * 4   Second step, increase orders from 2 to 3.
+                            !!  * 5   First step, third time through the first step (if required).
+                            !!  * 6   First step, second time through.
+                            !!  * 7   First step, first time through.
+                            !!  * 8   Set on initialization.
+        integer  :: maxkqd = 0 !! Largest integration order allowed for stiff equations.
+        integer  :: maxkqi = 0 !! Largest integ. order allowed for nonstiff equations.
+        integer  :: method = 0 !! Defines kind of methods being used.
+                               !!  * -1  Only stiff equations are being integrated.
+                               !!  *  0  Only nonstiff equations are being integrated.
+                               !!  *  1  Both kinds of methods are required.
+        integer  :: ne = 0 !! Number of equations in the first group.  (=NTE if
+                           !! option 18 is not used.)
+        integer  :: neptol = 0 !! Used for temporary storage and to save the value of
+                               !! ITOLEP for error messages.
+        integer  :: ng = 0 !! Used in DIVAg for the number of g's in the current context.
+        integer  :: ngtot = 0 !! NGTOT(1) gives the number of interpolating G-Stops,
+                              !! and NGTOT(2) gives the number of extrapolating G-Stops.
+        integer  :: noiseq = 0 !! max(2, order of equation for which (error estimate)/
+                               !! (error requested) is a maximum).
+        integer  :: noutko = 0 !! If nonzero, gives the index in KORD where information
+                               !! on what equations are to be included in the diagnostic output is
+                               !! given.   See option 10.
+        integer  :: ntolf = 0 !! First location in F() where tolerance specifying
+                              !! accuracy desired is stored.
+        integer  :: ny = 0 !! Total order of the system.
+        real(wp) :: alpha(kdim) = 0.0_wp !! Array with I-th entry = (current step size) / XI(I).
+                                         !! Used in computing integration coefficients.
+        real(wp) :: beta(kdim+1) = 0.0_wp !! Array with I-th entry = product (K=1,I-1) of
+                                          !! (current (XI(K)) / XI(K) from previous step), BETA(1)=1. Used in
+                                          !! updating the difference tables.
+        real(wp) :: d(maxstf+maxord,maxord) = 0.0_wp !! Array to be used later to store coefficients for
+                                                     !! integrating stiff equations.
+                                                     !! derivatives.  Not used if option 13 is set.
+        real(wp) :: dnoise = 0.0_wp !! Used in determining if noise is limiting the
+                                    !! precision.  It is usually |highest difference used in correcting|
+                                    !! of the equation with the largest error estimate.
+        real(wp) :: ds(maxstf+maxord, maxord) = 0.0_wp !! Array to be used later to store coefficients for
+                                                       !! estimating errors when integrating stiff equations.
+        real(wp) :: eave = 0.0_wp !! This is a weighted average of past values of EIMAX.
+                                  !! It is adjusted to account for expected changes due to step changes.
+        real(wp) :: eimax = 0.0_wp !! Estimate of (error estimate / error requested) if the
+                                   !! step size should be increased.
+        real(wp) :: eimin = 0.0_wp !! An error estimate is small enough to allow a step
+                                   !! increase if the estimate of ((error with the step size increased) /
+                                   !! (error requested)) is less than EIMIN.
+        real(wp) :: emax = 0.0_wp !! Largest value computed for (error estimate) / (error
+                                  !! requested).
+        real(wp) :: erep = 0.0_wp !! If EMAX > EREP, a step is repeated.  Ordinarily
+                                  !! this has the value .3.  This is set < 0 if the error tolerance is
+                                  !! specified improperly, and is set to a large value if the user
+                                  !! requests complete control over the step size.  EREP is also set
+                                  !! < 0 after a user specified discontinuity.
+        real(wp) :: fdat(11) = 0.0_wp !! Used to store data for error messages.  (Local array in
+                                      !! DIVAIN.)
+        real(wp) :: g(kdim,maxord) = 0.0_wp !! Integration coefficients used for predicting solution.
+                                            !! G(I, J) gives the I-th coefficient for integrating a J-th order
+                                            !! differential equation.  G(1, 1) is equal to the step size.
+        real(wp) :: gs(kdim) = 0.0_wp !! Integration coefficients used in estimating errors.
+        real(wp) :: hc = 0.0_wp !! Ratio of (new step size) / (old step size)
+        real(wp) :: hdec = 0.0_wp !! Default value to use for HC when reducing the step
+                                  !! size.  (Values closer to 1 may be used some of the time.)
+        real(wp) :: hinc = 0.0_wp !! Default value to use for HC when increasing the step
+                                  !! size.  (Values closer to 1 may be used some of the time.)
+        real(wp) :: hincc = 0.0_wp !! Actual value used for default value of HC when
+                                   !! increasing the step size.  Set to HINC after start is considered
+                                   !! complete.  During the start HINCC is set to 1.125.
+        real(wp) :: hmax = 0.0_wp !! Largest value allowed for abs(step size).  Default
+                                  !! value is a very large number.
+        real(wp) :: hmaxp9 = 0.0_wp !! .9 * HMAX.
+        real(wp) :: hmin = 0.0_wp !! Smallest value allowed for abs(step size).  Default
+                                  !! value is 0.
+        real(wp) :: rbq(kdim) = 0.0_wp !! Array containing data for the preliminary noise test.
+        real(wp) :: robnd = 0.0_wp !! Used to influence the selection of integration order.
+                                   !! The larger ROBND, the harder it is to increase the order and the
+                                   !! easier it is to decrease it.
+        real(wp) :: sigma(kdim) = 0.0_wp !! The k-th entry of this array contains a factor that
+                                         !! gives the amount the k-th difference is expected to increase if the
+                                         !! step size in increased.  These numbers get bigger it there is a past
+                                         !! history of increasing the step size.
+        real(wp) :: snoise = 0.0_wp !! Value used in comparison with RBQ() on equation with
+                                    !! largest value for (error estimate) / (error requested).
+        real(wp) :: tg(2) = 0.0_wp !! TG(1) gives the last value of TSPECS(1) for which an
+                                   !! interpolatory G-Stop has been computed.  TG(2) is defined similarly
+                                   !! for extrapolatory G-Stops.
+        real(wp) :: tgstop(2) = 0.0_wp !! TGSTOP(1) gives the value of TSPECS(1) where the last
+                                       !! 0 for an interpolatory G-Stop was found.  TGSTOP(2) is defined
+                                       !! similarly for extrapolatory G-Stops.
+        real(wp) :: tmarka(2) = 0.0_wp !! TMARKA(1) = TMARK, location of the next output point.  TMARKA(2) =
+                                       !! TMARKX, location of the next output point to be found using
+                                       !! integration or extrapolation.
+        real(wp) :: tolg = 0.0_wp !! Tolerance to pass to dzero when locating G-Stops.
+        real(wp) :: tout = 0.0_wp !! Location of next output point defined by value of
+                                  !! TSPECS(3).  Such output is given with KORD(1) = 2.
+        real(wp) :: v(kdim+maxord) = 0.0_wp !! Array used in computing integration coefficients.
+
+        ! saved from one call to the next in DIVAA
+        real(wp) :: sigmas = 0.0_wp  !! Saved value of SIGMA(k) from the last step, where k =
+                                     !! integration order on last step.
+        real(wp) :: aa_tp = 0.0_wp   !! temporary storage in DIVAA
+        real(wp) :: aa_tp1 = 0.0_wp  !! temporary storage in DIVAA
+        real(wp) :: aa_tp2 = 0.0_wp  !! temporary storage in DIVAA
+        real(wp) :: aa_tp3 = 0.0_wp  !! temporary storage in DIVAA
+        real(wp) :: aa_tps1 = 0.0_wp !! temporary storage in DIVAA
+        real(wp) :: aa_tps2 = 0.0_wp !! temporary storage in DIVAA
+        real(wp) :: disadj = 0.0_wp  !! Value of stepsize when discontinuity is indicated.
+        integer  :: ldis = 0         !! Count of steps since user flagged a discontinuity.
+
+        ! saved in DIVACR
+        integer  :: koutko = 0 !! Used in DIVACR to track where output is wanted.
+        integer  :: lkqmax = 0 !! Max integration order on last step (DIVACR).
+
+        real(wp) :: cr_eps = 0.0_wp !! (DIVACR) absolute error tolerance for the current group of
+                                    !! equations.  Kept between calls: with option 18 a tolerance
+                                    !! group can continue into the next group of equations.
+        ! DIVACR: grouping of equations for the integration order (option 19).
+        ! Kept between calls: with option 18 an order group can continue
+        ! into the next group of equations.
+        integer  :: cr_ilgror = 0 !! last equation in the current order group
+        integer  :: cr_itolor = 0 !! next location in KORD for the order groups
+        integer  :: cr_jlgror = 0 !! type of the current order group
+        integer  :: cr_iord = 0   !! first equation in the current order group
+        integer  :: cr_kqlord = 0 !! integration order of the first equation in the group
+        real(wp) :: cr_tempao(4) = 0.0_wp !! accumulated values for the order selection
+        ! saved in DIVAHC
+        real(wp) :: hc_gg(maxord - 1 + 1/maxord) = 0.0_wp !! Array of length = max. differential
+                                                          !! equation order, used in DIVAHC.
+        real(wp) :: hc_w(kdim+maxord) = 0.0_wp !! Array used in computing integration coefficients.
+
+        ! saved in DIVAOP
+        integer  :: iopts(23) = [0,0,0,500000,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0] !! Current
+                                     !! default values of the options.
+        integer  :: liopt = 0        !! Value of the last index in IOPT on the last call.
+
+        ! saved in DIVAG
+        real(wp) :: gold = 0.0_wp  !! Previous value for element of G whose zero search is active.
+        real(wp) :: told = 0.0_wp  !! Value of TSPECS(1) on one side of a zero.
+        real(wp) :: tsave = 0.0_wp !! Value of TSPECS(1) before starting the search for a 0.
+
+        type(dzero_state) :: zs !! state of the [[dzero]] zero finder used for G-Stops.
+        ! messages
+        logical :: print_messages = .true.  !! print error messages and warnings
+        logical :: stop_on_fatal = .false.  !! stop the program after a fatal error (as MATH77 did)
+        integer :: message_unit = output_unit !! unit for messages and diagnostic output
+        logical :: fatal = .false.          !! a fatal error has occurred
+        character(len=:), allocatable :: last_msg !! the last error message or warning
+
+    contains
+        private
+        procedure, public :: diva
+        procedure, public :: divaa
+        procedure, public :: divaco
+        procedure, public :: divadb
+        procedure, public :: divag
+        procedure, public :: divain
+        procedure, public :: divaop
+        procedure, public :: set_message_options
+        procedure, public :: last_message
+        procedure, public :: fatal_error
+        procedure :: report
+    end type diva_class
+
+    abstract interface
+        subroutine diva_func(me, tspecs, y, f, kord)
+            !! User-supplied derivative (DIVAF) or output (DIVAO) subroutine.
+            !! See the DIVA documentation for the meaning of each argument.
+            !! `tspecs(1)` is the independent variable `t`, and `kord(1)`
+            !! indicates what action is required.
+            import :: wp, diva_class
+            implicit none
+            class(diva_class), intent(inout) :: me !! the solver calling this routine
+            real(wp) :: tspecs(*) !! `tspecs(1)` the independent variable, `(2)` the step size,
+                                  !! `(3)` the increment between the output points with
+                                  !! `kord(1) = 2`, `(4)` the final output point
+            real(wp) :: y(*)      !! the solution: for each equation, the dependent variable and
+                                  !! its derivatives up to one less than the order of the
+                                  !! equation; then the same at the beginning of the step
+                                  !! (the base values)
+            real(wp) :: f(*)      !! the derivatives (computed by DIVAF), then the error
+                                  !! tolerances, the data of some options, and the difference
+                                  !! tables
+            integer  :: kord(*)   !! `kord(1)` a flag for the user, `kord(2)` the routine it is
+                                  !! for, `kord(3)` extra information in some cases;
+                                  !! `kord(4:nte+3)` the integration orders, the rest the data
+                                  !! of the options
+        end subroutine diva_func
+    end interface
+    public :: diva_func
+
+    contains
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  Main routine.
+!
+!### Notes
+!
+!```
+!++S Default KDIM = 16
+!++  Default KDIM = 20
+!++  Default MAXORD = 2, MAXSTF = 1
+!++  Default INTEGO, VAREQ, OUTPUT, DUMP, GSTOP, EXTRAP
+!++  Default STIFF=.F., ARGM=.F., ERRSTO=.F.
+!```
+!
+!### History
+!  * 2015-03-15 DIVA  Krogh  Removed extra call divabu after noise test
+!  * 2015-03-15 DIVA  Krogh  Forced restart needs more reduction in h.
+!  * 2010-02-20 DIVA  Krogh  Fixed calling DIVAOP with array other than F
+!  * 2009-11-03 DIVA  Krogh  Added option 11, more variables initialized.
+!  * 2009-10-30 DIVA  Krogh  Gave KSSTRT and ROBND initial values.
+!  * 2009-10-30 DIVA  Krogh  Fixed reference to undefined location in F.
+!  * 2009-10-21 DIVA  Krogh  Got rid of NaN in diag. print when LSC=3.
+!  * 2009-10-15 DIVA  Krogh  A few changes on how noise is handled.
+!  * 2002-11-12 DIVA  Krogh  Fixed problem integrating to final output pt
+!  * 2002-08-29 DIVA  Krogh  Added test for invalid HMIN/HMAX.
+!  * 2002-07-26 DIVA  Krogh  Added KOUTKO to fully support Option 10.
+!  * 2002-05-14 DIVA  Krogh  Fix starting prob. for Option 18.
+!  * 2002-05-13 DIVA  Krogh  Put exponent letter in  numbers missing them
+!  * 2002-05-12 DIVA  Krogh  Added error message for bad option 5 usage.
+!  * 2001-09-07 DIVA  Krogh  Changes to allow user tol on G-Stops.
+!  * 2001-05-25 DIVA  Krogh  Minor change for making .f90 version.
+!  * 2001-05-18 DIVA  Krogh  Less computing with no error test
+!  * 2001-05-17 DIVA  Krogh  Fixed so with no error test can't start dump
+!  * 2001-04-24 DIVA  Krogh  Inserted comments from ivacom.
+!  * 2000-12-01 DIVA  Krogh  Removed (some of) unused C1, MAXSTF, METEXT.
+!  * 1999-12-28 DIVA  Krogh  Saved S in DIVACR for output consistency.
+!  * 1999-08-19 DIVA  Krogh  Removed superfluous test above label 3520.
+!  * 1997-04-22 DIVA  Krogh  Got rid of assigned go to's. F=0 if diag.
+!  * 1996-08-26 DIVA  Krogh  Initialize F to 0 if dumping solution.
+!  * 1996-08-23 DIVA  Krogh  Print TN not TSPECS(1) in error messages.
+!  * 1996-05-30 DIVA  Krogh  Changed DERIVS/OUTPUT to  DIVAF/DIVAO.
+!  * 1996-04-27 DIVA  Krogh  Changes to use .C. and C%%.
+!  * 1996-03-30 DIVA  Krogh  Added external statement.
+!  * 1996-03-25 DIVA  Krogh  Introduced TEXT1 to comply with F77.
+!  * 1996-02-27 DIVA  Krogh  Fixed so DUMP not affected by ignored eqs.
+!  * 1995-12-18 DIVA  Krogh  Fixed so no solution dump on 0 length integ.
+!  * 1995-11-09 DIVA  Krogh  Fixed so char. data at col. 72 is not ' '.
+!  * 1995-06-19 DIVA  Krogh  Fixed prob. with discon. just after restart.
+!  * 1995-05-09 DIVA  Krogh  Fixed G-Stop/discontinuity code interaction
+!  * 1995-04-26 DIVA  Krogh  Use KQMAXS instead of KQMAXI when LDIS>1000.
+!  * 1995-04-26 DIVA  Krogh  Keep current KQL on discontinutiy.
+!  * 1994-12-16 DIVA  Krogh  Fixed option 12 with K12 < 0.
+!  * 1994-11-11 DIVA  Krogh  Declared all vars.
+!  * 1994-11-02 DIVA  Krogh  Changes to use M77CON
+!  * 1994-09-08 DIVA  Krogh  Added CHGTYP code.
+!  * 1994-07-11 DIVA  Krogh  Fix to get same state with/without var. eqs.
+!  * 1994-03-07 DIVA  Krogh  Allow larger order in single precision.
+!  * 1994-01-14 DIVA  Krogh  Minor change to allow changing TFINAL.
+!  * 1993-04-27 DIVA  Krogh  Additions for Conversion to C.
+!  * 1993-04-12 DIVA  Krogh  Converted to use slightly altered MESS.
+!  * 1993-04-12 DIVA  Krogh  Fixed LSC so sol. saved when HMAX is small.
+!  * 1992-10-13 DIVA  Krogh  Fixed G-Stop/discontinuity code interaction.
+!  * 1992-09-21 DIVA  Krogh  Fixed bug in discontinuity code.
+!  * 1992-09-09 DIVA  Krogh  Fixed bug - Var. Eqs. with discontinuities.
+!  * 1992-08-07 DIVA  Krogh  Storage map printed only if option 10 /= 0
+!  * 1992-07-16 DIVA  Krogh  Restored correct discontinuity code.
+!  * 1992-06-16 DIVA  Krogh  Eliminate reuse of storage for option 12.
+!  * 1992-04-08 DIVA  Krogh  Removed unused labels, 1020, 2120.
+!  * 1992-03-30 DIVA  Krogh  Fixed bug in DIVAOP error message.
+!  * 1992-03-12 DIVA  Krogh  Simplified DIVABU, more digits in B's.
+!  * 1992-01-16 DIVA  Krogh  Fixed minor bug in error messages.
+!  * 1991-12-03 DIVA  Krogh  Major change for improved error checks.
+!  * 1991-06-17 DIVA  Krogh  Fixed bug in checking storage allocation.
+!  * 1991-04-11 DIVA  Krogh  Fixed minor bug re. option 12 in DIVAOP.
+!  * 1991-03-28 DIVA  Krogh  Removed check at label 650 for KORD2I<0.
+!  * 1991-02-08 DIVA  Krogh  Changed some floats to generics
+!  * 1990-11-08 DIVA  Krogh  Fixed bug on TSPECS on discon.
+!  * 1990-09-14 DIVA  Krogh  Fixed bug when discon. and sol. save.
+!  * 1990-09-13 DIVA  Krogh  Increased dimension of BETA by 1.
+!  * 1990-09-13 DIVA  Krogh  Added one more poss. on rel. error test.
+!  * 1990-09-11 DIVA  Krogh  Recent change messed up getting dump output.
+!  * 1990-06-05 DIVA  Krogh  Fixed bug in noise test, comments in IVACOM.
+!  * 1990-05-08 DIVA  Krogh  Fixed new bug when TMARK hit in DIVAG.
+!  * 1990-04-17 DIVA  Krogh  Fixed minor problem in DIVAIN error msg.
+!  * 1990-04-10 DIVA  Krogh  Fixed interaction between discon. & dump.
+!  * 1990-03-23 DIVA  Krogh  Fixed bug on option "-2", see 1989-12-07.
+!  * 1990-03-20 DIVA  Krogh  Fixed rarely occuring loop.
+!  * 1990-01-29 DIVA  Krogh  Removed unneeded labels.
+!  * 1989-12-14 DIVA  Krogh  Saved common block DIVAEV.
+!  * 1989-12-07 DIVA  Krogh  Added option "2" to DIVAOP.
+!  * 1989-11-09 DIVA  Krogh  Made GG a save var. in DIVAHC
+!  * 1989-08-21 DIVA  Krogh  Fix out of bounds ref. to V in DIVABU
+!  * 1989-07-26 DIVA  Krogh  Fix bug in initial dim. check
+!  * 1989-07-21 DIVA  Krogh  Code for integrating discontinuities
+!  * 1987-12-07 DIVA  Krogh  Initial code.
+
+
+
+    recursive subroutine DIVA(me, TSPECS, Y, F, KORD, NEQ, DIVAF, DIVAO, IDIMT,     &
+                    IDIMY, IDIMF, IDIMK, IOPT)
+
+      class(diva_class), intent(inout) :: me
+
+      real(wp), intent(inout) :: TSPECS(*) !! TSPECS(1): t, (2): step size h, (3): output
+                                           !! interval, (4): final point; then extra output
+                                           !! points (option 5)
+      real(wp), intent(inout) :: Y(*)      !! the solution, and (from Y(NY+1)) its values at
+                                           !! the base point of the step
+      real(wp), intent(inout) :: F(*)      !! F(1:NEQ): derivatives; then option data
+                                           !! (tolerances, ...) and the difference tables
+      integer, intent(inout) :: KORD(*)    !! KORD(1:3): flags for communication with the
+                                           !! user; KORD(4:NEQ+3): integration orders; then
+                                           !! option data
+      integer, intent(in) :: NEQ           !! the number of differential equations
+      procedure(diva_func), optional :: DIVAF !! the user's derivative routine (not needed
+                                              !! with reverse communication, option 13)
+      procedure(diva_func), optional :: DIVAO !! the user's output routine (not needed
+                                              !! with reverse communication, option 14)
+      integer, intent(in) :: IDIMT         !! dimension of TSPECS
+      integer, intent(in) :: IDIMY         !! dimension of Y
+      integer, intent(in) :: IDIMF         !! dimension of F
+      integer, intent(in) :: IDIMK         !! dimension of KORD
+      integer, intent(inout) :: IOPT(*)    !! the options (see the DIVA documentation)
+
+      integer KGO    !! which check is being done, or which error was found
+      integer INTCHK(0:30) !! information on the storage for OPTCHK.  INTCHK(1)
+                           !! (NXTCHK) is the next free location in INTCHK.
+      integer :: ILOW   !! the first location used by the current option
+      integer :: IHI    !! the last location used by the current option
+      integer :: JL     !! for checking the storage
+      integer :: JLIM   !! for checking the second item in the KORD lists of options 16 and 19
+      integer :: KFERR  !! for checking the tolerances of option 16
+      integer :: KQQ    !! the order of the current equation
+      integer :: J, K
+      integer :: IOPIVA(2) !! the length of IOPT, for the error messages
+
+      real(wp), parameter :: CM1 = -1.0_wp
+
+      !
+      ! ************** START OF EXECUTABLE CODE ******************
+      !
+      ! **** TEST IF CONTINUING AN INTEGRATION
+      if (KORD(1) /= 0) then
+         ! continue an integration
+         call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
+         return
+      end if
+
+      ! **** INITIALIZE VARIOUS SCALARS
+      IHI = 0
+      me%kstep = 0
+      me%kqmxis = 0
+      me%usrret = .false.
+      me%kord2i = -5
+      KORD(2) = -1
+      me%nte = NEQ
+      me%ne = me%nte
+      me%tolg = 0.0_wp
+      ! **** SET UP OPTIONS
+      if (IOPT(1) /= 0) call DIVAOP(me, IOPT, F)
+      IOPIVA = [1111, 0]
+      call DIVAOP(me, IOPIVA, F)
+      if (IOPT(1) == 0) IOPIVA(2) = 1
+
+      if ((me%ne <= 0) .or. (me%ne > 1000000)) then
+         me%idat(1) = me%ne
+         KGO = 8
+         call report_error()
+      else
+         ! diagnostic print of the storage allocation (option 10)?
+         INTCHK(0) = 0
+         if (me%iop(10) /= 0) INTCHK(0) = 1
+         call check_tspecs()
+         call check_kord()
+         call check_y()
+         call check_f()
+      end if
+
+      ! DIVAF and DIVAO are needed unless reverse communication is used
+      if (((me%iop(13) == 0) .and. .not. present(DIVAF)) .or. &
+          ((me%iop(14) == 0) .and. .not. present(DIVAO))) then
+         call me%report('DIVA', 'the derivative routine DIVAF (or option 13) and the ' // &
+                        'output routine DIVAO (or option 14) are needed.', fatal=.true.)
+         me%kord2i = -4
+      end if
+
+      if ((me%kord2i == -4) .or. (me%iop(10) /= 0)) then
+         ! (the errors have been reported; with diagnostic output (option 10)
+         ! the options are listed and the first return is also with KORD(1) = 24)
+         if (me%print_messages .or. me%iop(10) /= 0) &
+            write (me%message_unit, '(A)') 'DIVA: IOPT = ' // str(IOPT(1:IOPIVA(2)))
+         me%kord1i = 24
+         KORD(1) = 24
+      end if
+      me%tmarka(1) = TSPECS(1)
+      me%tmarka(2) = TSPECS(4) + TSPECS(2)
+
+      ! **** DONE WITH INITIALIZATION AND CHECKING INPUTS
+      if (me%iop(13) + me%iop(14) + me%iop(15) /= 0) return
+      call DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
+
+      contains
+
+         subroutine check_tspecs()
+            !! check the TSPECS storage allocation
+            INTCHK(2) = IDIMT
+            INTCHK(3) = 4
+            INTCHK(1) = 4
+            if (me%iop(5) /= 0) then
+               INTCHK(4) = 5
+               INTCHK(5) = 5
+               ! (if there is an error, the entry for option 5 is not used)
+               if (extra_output_points()) INTCHK(1) = 7
+            end if
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / TSPECS$E')
+            if (INTCHK(1) < 0) me%kord2i = -4
+         end subroutine check_tspecs
+
+         logical function extra_output_points() result(ok)
+            !! option 5: extra output points in TSPECS.  Returns false if
+            !! an error was found.
+            integer :: kerr
+            logical :: at_end
+            ok = .true.
+            if (me%iop(5) > 0) then
+               INTCHK(6) = me%iop(5) - 4
+               if (me%iop(5) < 5) then
+                  KGO = 12
+                  call tspecs_error(2)
+                  ok = .false.
+               end if
+               return
+            end if
+            ! blocks of output points described in KORD
+            IHI = -me%iop(5)
+            JL = 4
+            kerr = 0
+            at_end = .false.
+            do IHI = IHI, IDIMK-3, 3
+               J = abs(KORD(IHI))
+               if (J == 0) then
+                  at_end = .true.
+                  exit
+               end if
+               if (abs(KORD(IHI + 2)) > 1) then
+                  kerr = 6
+                  exit
+               end if
+               if ((J <= JL) .or. (J > KORD(IHI+1))) then
+                  kerr = 7
+                  exit
+               end if
+               JL = KORD(IHI+1)
+            end do
+            ok = kerr == 0
+            select case (kerr)
+            case (6)
+               me%idat(2) = -1
+               me%idat(3) = 1
+               KGO = 6
+               call tspecs_error(2)
+            case (7)
+               KGO = 7
+               me%idat(2) = JL + 1
+               me%idat(3) = KORD(IHI+1)
+               call tspecs_error(0)
+            case default
+               if (.not. at_end) then
+                  if (KORD(IHI) /= 0) IHI = IHI + 3
+               end if
+               INTCHK(6) = JL - 4
+            end select
+         end function extra_output_points
+
+         subroutine tspecs_error(inc)
+            !! error in setting up TSPECS for extra output
+            integer, intent(in) :: inc  !! added to IHI (the location in KORD to report)
+            IHI = IHI + inc
+            ILOW = -me%iop(5)
+            call kord_error_at()
+         end subroutine tspecs_error
+
+         subroutine check_kord()
+            !! check the KORD storage allocation
+            logical :: ok
+            INTCHK(2) = IDIMK
+            INTCHK(3) = me%ne + 3
+            INTCHK(1) = 4
+            if (me%iop(5) < 0) then
+               INTCHK(4) = 5
+               INTCHK(5) = -me%iop(5)
+               INTCHK(6) = IHI + me%iop(5)
+               INTCHK(1) = 7
+            end if
+            if (me%iop(18) /= 0) then
+               ! option 18: equation groups for variational equations
+               me%ne = abs(KORD(me%iop(18)))
+               INTCHK(INTCHK(1)) = 18
+               ILOW = me%iop(18)
+               KGO = 1
+               call check_option()
+            end if
+            if (me%nkdko /= 0) then
+               ! storage allocated for ode orders
+               INTCHK(INTCHK(1)) = 17
+               INTCHK(INTCHK(1)+1) = me%nkdko
+               INTCHK(INTCHK(1)+2) = me%nte
+               INTCHK(1) = INTCHK(1) + 3
+            end if
+            ! **** set initial integration orders, test ode orders ****
+            me%maxint = 0
+            me%maxdif = 0
+            me%ny = 0
+            ok = .true.
+            do K = 1, me%nte
+               if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + K - 1)
+               me%ny = me%ny + abs(me%kordi)
+               ! equation is to use an explicit method
+               KQQ = 1
+               me%maxint = max(me%maxint, me%kordi)
+               if ((me%kordi > MAXORD) .or. (me%kordi <= 0)) then
+                  ! set up error message.  KORDI is out of range.
+                  me%idat(1) = 17
+                  me%idat(2) = 1
+                  me%idat(3) = MAXORD
+                  if (me%nkdko /= 0) then
+                     KGO = 5
+                     ILOW = me%nkdko
+                     IHI = me%nkdko + K - 1
+                     call kord_error_values()
+                  else
+                     KGO = 9
+                     me%idat(4) = me%kordi
+                     call report_error()
+                  end if
+                  ok = .false.
+                  exit
+               end if
+               KORD(K + 3) = KQQ
+            end do
+            if (ok) then
+               ! set flags which depend on method used
+               me%method = 0
+               me%kpred = 1
+            end if
+            ! check KORD for diagnostic output control
+            if (me%iop(10) > 0) then
+               if (me%noutko /= 0) then
+                  INTCHK(INTCHK(1)) = 10
+                  ILOW = me%noutko
+                  KGO = 2
+                  call check_option()
+               end if
+            end if
+            ! check KORD for integration order control
+            if (me%iop(19) /= 0) then
+               INTCHK(INTCHK(1)) = 19
+               ILOW = me%iop(19)
+               JLIM = -30
+               KGO = 3
+               call check_option()
+            end if
+            ! check set up for error tolerances
+            INTCHK(INTCHK(1)) = 16
+            ILOW = me%iop(16)
+            JLIM = -5
+            KGO = 4
+            if (me%iop(16) /= 0) then
+               call check_option()
+            else
+               ! in current code, iop16=0 is an error
+               KGO = 10
+               call report_error()
+            end if
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / KORD$E')
+            if (INTCHK(1) < 0) me%kord2i = -4
+         end subroutine check_kord
+
+         subroutine check_y()
+            !! check the Y storage allocation
+            INTCHK(2) = IDIMY
+            INTCHK(3) = me%ny + me%ny
+            INTCHK(1) = 4
+            me%nyny = me%ny + 1
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / Y$E')
+            if (INTCHK(1) < 0) me%kord2i = -4
+         end subroutine check_y
+
+         subroutine check_f()
+            !! check the F storage allocation
+            INTCHK(2) = IDIMF
+            INTCHK(3) = me%nte
+            INTCHK(1) = 4
+            if (me%iop(16) /= 0) then
+               ! error tolerance info.
+               INTCHK(4) = 16
+               INTCHK(5) = me%ntolf
+               INTCHK(6) = IHI - me%iop(16) + 1
+               INTCHK(1) = 7
+            end if
+            if (me%iop(12) > 0) then
+               INTCHK(INTCHK(1)) = 12
+               INTCHK(INTCHK(1)+1) = me%iop(12)
+               INTCHK(INTCHK(1)+2) = 4
+               INTCHK(1) = INTCHK(1) + 3
+            end if
+            if (me%iop(21) > 0) then
+               INTCHK(INTCHK(1)) = 21
+               INTCHK(INTCHK(1)+1) = me%iop(21)
+               INTCHK(INTCHK(1)+2) = 1
+               INTCHK(1) = INTCHK(1) + 3
+            end if
+            ! set aside space for the difference tables.
+            INTCHK(INTCHK(1)) = 0
+            INTCHK(INTCHK(1)+1) = -KDIM * me%nte
+            INTCHK(INTCHK(1)+2) = 0
+            INTCHK(1) = INTCHK(1) + 3
+            INTCHK(INTCHK(1)) = -5 * me%nte
+            call OPTCHK(me, INTCHK, IOPT, 'DIVA / F$E')
+            if (INTCHK(1) < 0) then
+               me%kord2i = -4
+            else if (me%kord2i /= -4) then
+               do K = INTCHK(1)+1, INTCHK(INTCHK(1))
+                  if (INTCHK(INTCHK(K)) == 0) then
+                     me%ndtf = INTCHK(INTCHK(K)+1)
+                     me%numdt = min(KDIM, (INTCHK(INTCHK(K)+2)-me%ndtf+1) / me%nte)
+                     me%maxkqi = me%numdt - 1
+                  else
+                     ! take a quick return if needed space was not specified by user.
+                     me%kord2i = -4
+                  end if
+               end do
+            end if
+            if (me%iop(9) + abs(me%iop(10)) + me%iop(11) /= 0) then
+               ! insure user doesn't get in trouble with F not initialized.
+               F(me%ndtf : me%ndtf + me%nte*me%numdt - 1) = 0.0_wp
+            end if
+         end subroutine check_f
+
+         subroutine check_option()
+            !! check the values in KORD for option `INTCHK(INTCHK(1))`,
+            !! starting at `KORD(ILOW)` (`KGO` = 1: option 18, 2: option 10,
+            !! 3: option 19, 4: option 16).  Errors are reported and the
+            !! checking continues.
+            JL = 0
+            do IHI = ILOW, IDIMK
+               J = KORD(IHI)
+               select case (KGO)
+               case (1)
+                  ! variational equations
+                  if (J == me%nte) exit
+                  if (J > me%nte) then
+                     call kord_error(); return
+                  end if
+                  if (J == 0) cycle
+                  if (J <= JL) then
+                     call kord_error(); return
+                  end if
+                  JL = J
+               case (2)
+                  ! diagnostic output
+                  if (J >= me%nte) exit
+                  if (J <= JL) then
+                     call kord_error(); return
+                  end if
+                  JL = J
+               case default
+                  ! integration order control (KGO=3) and
+                  ! error tolerance equation grouping (KGO=4).
+                  if (J == me%nte) exit
+                  if (J > me%nte) then
+                     call kord_error(); return
+                  end if
+                  if (J > 0) then
+                     if (abs(JL) >= abs(J)) then
+                        call kord_error(); return
+                     end if
+                     JL = J
+                     cycle
+                  end if
+                  if (J == 0) then
+                     if (KGO == 3) then
+                        JL = -JL
+                        cycle
+                     end if
+                     KFERR = me%ntolf + IHI - ILOW
+                     if (F(KFERR) /= CM1) then
+                        ! set up error message, TOL must be -1.
+                        me%idat(1) = KFERR
+                        KGO = 11
+                        call report_error()
+                        return
+                     end if
+                  end if
+                  ! J < 0, or J = 0 with F(KFERR) = -1
+                  if ((JL <= 0) .and. (IHI /= ILOW)) then
+                     call kord_error(); return
+                  end if
+                  if (J < JLIM) then
+                     ! output an error message.
+                     me%idat(2) = JLIM
+                     me%idat(3) = 0
+                     call kord_error_at()
+                     return
+                  end if
+                  JL = -JL
+               end select
+            end do
+            call record_option()
+         end subroutine check_option
+
+         subroutine record_option()
+            !! save the space used by the option
+            INTCHK(1) = INTCHK(1) + 3
+            INTCHK(INTCHK(1)-2) = ILOW
+            INTCHK(INTCHK(1)-1) = IHI - ILOW + 1
+         end subroutine record_option
+
+         subroutine kord_error()
+            !! error in KORD indices
+            me%idat(2) = abs(JL) + 1
+            me%idat(3) = me%nte
+            call kord_error_at()
+         end subroutine kord_error
+
+         subroutine kord_error_at()
+            !! set up for print of message about KORD
+            me%idat(1) = INTCHK(INTCHK(1))
+            call kord_error_values()
+         end subroutine kord_error_at
+
+         subroutine kord_error_values()
+            !! the location and value in KORD for the error message
+            me%idat(4) = IHI
+            me%idat(5) = KORD(IHI)
+            call report_error()
+         end subroutine kord_error_values
+
+         subroutine report_error()
+            !! report the error found by check `KGO`, and
+            !! continue the checks as appropriate
+            character(len=:), allocatable :: what, text
+            integer :: last
+            me%kord2i = -4
+            select case (KGO)
+            case (1:7)
+               select case (KGO)
+               case (1); what = 'an equation group for variational equations'
+               case (2); what = 'an equation group for diagnostic print'
+               case (3); what = 'an equation group for integration order control'
+               case (4); what = 'an equation group for error control'
+               case (5); what = 'the order of a differential equation'
+               case (6); what = 'an output type for printing'
+               case default; what = 'an output group for printing'
+               end select
+               last = min(IHI + 2, IDIMK)
+               text = 'option ' // str(me%idat(1)) // ': KORD(' // str(me%idat(4)) // ') = ' // &
+                      str(me%idat(5)) // ' gives ' // what // ', and must be in [' // &
+                      str(me%idat(2)) // ', ' // str(me%idat(3)) // ']. KORD(' // str(ILOW) // &
+                      ':' // str(last) // ') = ' // str(KORD(ILOW:last))
+            case (8)
+               text = 'the number of equations is ' // str(me%idat(1)) // '; it must be in [1, 10**6].'
+            case (9)
+               text = 'option 17: the order of the equations is ' // str(me%idat(4)) // &
+                      '; it must be in [' // str(me%idat(2)) // ', ' // str(me%idat(3)) // '].'
+            case (10)
+               text = 'option 16 (error control) must be used.'
+            case (11)
+               text = 'F(' // str(me%idat(1)) // ') = ' // str(F(me%idat(1))) // &
+                      ', but it must be -1 when skipping the error check.'
+            case default
+               text = 'the option 5 argument must be <= 0 or > 4.'
+            end select
+            call me%report('DIVA', text)
+            ! errors in checking an option in KORD: still save its space
+            if (KGO <= 4) call record_option()
+            if (KGO == 11) then
+               KGO = 4
+               call record_option()
+            end if
+         end subroutine report_error
+
+    end subroutine diva
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  Main subroutine for variable order integration of ordinary
+!  differential equations
+!
+!### Structure
+!
+!  The integration is computed by internal procedures, each named for
+!  what it does (`reduce_stepsize`, `correct_y`, `report_step_error`,
+!  ...), which call each other.  A step stops when DIVAA needs something
+!  from outside: derivatives (`wait_for_derivatives`), output
+!  (`wait_for_output`), or the user's attention after a return
+!  (`wait_for_user`).  The loop in the body of DIVAA then calls the user's
+!  routine (DIVAF or DIVAO) and continues (`after_derivatives`,
+!  `after_output`), or, with reverse communication (options 13 and 14)
+!  and after a return to the user, returns; the next call continues in
+!  `continue_after_return`, from the flags KORD1I and KORD2I.
+!
+!  (In MATH77 this was one routine with GO TOs.  Its statement labels
+!  became the states of a state machine, and then these procedures; the
+!  arithmetic is unchanged, and the results are identical.)
+!
+!### History
+!  * 1989-02-24 DIVAA  Krogh   Big error with BETA(2)=1+epsilon -- looped
+!  * 1988-07-27 DIVAA  Krogh   Fixed to allow restart on a restart.
+!  * 1988-03-07 DIVAA  Krogh   Initial code.
+
+    recursive subroutine DIVAA(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)
+
+      class(diva_class), intent(inout) :: me
+
+      real(wp), intent(inout) :: TSPECS(*) !! as for [[DIVA]]
+      real(wp), intent(inout) :: Y(*)      !! as for [[DIVA]]
+      real(wp), intent(inout) :: F(*)      !! as for [[DIVA]]
+      integer, intent(inout) :: KORD(*)    !! as for [[DIVA]]
+      procedure(diva_func), optional :: DIVAF !! the user's derivative routine (not needed
+                                              !! with reverse communication, option 13)
+      procedure(diva_func), optional :: DIVAO !! the user's output routine (not needed
+                                              !! with reverse communication, option 14)
+
+      ! the user's routines, or null with reverse communication (pointers, since the
+      ! sections can't call an optional dummy procedure through host association;
+      ! not initialized in the declaration, which would make them SAVEd)
+      procedure(diva_func), pointer :: user_derivs !! DIVAF, if present
+      procedure(diva_func), pointer :: user_output !! DIVAO, if present
+      real(wp), parameter :: CMP75 = -0.75_wp
+      real(wp), parameter :: C0 = 0.0_wp
+      real(wp), parameter :: C1M5 = 1.0e-5_wp
+      real(wp), parameter :: C1M3 = 1.0e-3_wp
+      real(wp), parameter :: C2P5M3 = 2.5e-3_wp
+      real(wp), parameter :: C8M3 = 8.0e-3_wp
+      real(wp), parameter :: EIMINO = C8M3 !! when the step size is reduced and `eimin <= EIMINO`,
+                                           !! the reduction factor is 0.875
+      real(wp), parameter :: EXR = 0.1_wp  !! the step size is reduced if (error estimate) /
+                                           !! (error requested) on the next step is
+                                           !! estimated to be >= EXR
+      real(wp), parameter :: CP0625 = 0.0625_wp
+      real(wp), parameter :: CP1 = 0.1_wp
+      real(wp), parameter :: CP25 = 0.25_wp
+      real(wp), parameter :: CP3 = 0.3_wp
+      real(wp), parameter :: CP4 = 0.4_wp
+      real(wp), parameter :: CP5 = 0.5_wp
+      real(wp), parameter :: CP875 = 0.875_wp
+      real(wp), parameter :: C1 = 1.0_wp
+      real(wp), parameter :: C1P125 = 1.125_wp
+      real(wp), parameter :: C1P3 = 1.3_wp
+      real(wp), parameter :: C2 = 2.0_wp
+      real(wp), parameter :: C6 = 6.0_wp
+      real(wp), parameter :: C10 = 10.0_wp
+      real(wp), parameter :: C16 = 16.0_wp
+      real(wp), parameter :: C4096 = 4096.0_wp
+      integer I, J, K, J1, J2, L, LX
+      real(wp) XP, XP1
+
+      ! Declarations for error message processing.
+      integer :: waiting !! what DIVAA is waiting for when a step of the integration
+                         !! stops: derivatives, output, or the user (after a return)
+      integer, parameter :: waiting_for_nothing = 0     !! (still computing)
+      integer, parameter :: waiting_for_derivatives = 1 !! DIVAF, or a return with KORD(2) = 0
+      integer, parameter :: waiting_for_output = 2      !! DIVAO, or a return with KORD(2) = 1
+      integer, parameter :: waiting_for_user = 3        !! a return with KORD(2) = -1
+      logical :: SKIPCK !! skip the first test of an output point (in `scan_points`)
+      logical :: RESTRT !! a restart was requested by the user in this call (the next
+                        !! output point may then be the same as before)
+      integer, parameter :: KORD1_ERR(8) = [23, 13, 22, 3, 21, 2, 11, 12] !! KORD(1) returned
+                                    !! for the errors with KORD1I = 1 to 8 on entry to the
+                                    !! error processing (`report_step_error`)
+      character(len=:), allocatable :: ERRTXT
+      ! ********** START OF EXECUTABLE CODE ******************************
+      ! Continuing after a user requested return (KORD(1) < 0 set in DIVAF
+      ! or DIVAO): continue as if KORD(1) had not been changed.
+      if (me%usrret) then
+         me%usrret = .false.
+         if (KORD(1) < 0) KORD(1) = me%kord1i
+      end if
+
+      nullify (user_derivs, user_output)
+      if (present(DIVAF)) user_derivs => DIVAF
+      if (present(DIVAO)) user_output => DIVAO
+
+      RESTRT = .false.
+      ! Continue where the integration stopped (or start it); this runs until
+      ! DIVAA needs derivatives or output, or returns to the user.  With the
+      ! user's routines, they are called here and the integration goes on.
+      waiting = waiting_for_nothing
+      call continue_after_return()
+      do
+         select case (waiting)
+         case (waiting_for_derivatives)
+            if ((me%iop(13) /= 0) .or. .not. associated(user_derivs)) return
+            call user_derivs(me, TSPECS(1), Y, F, KORD(1))
+            waiting = waiting_for_nothing
+            call after_derivatives()
+         case (waiting_for_output)
+            if ((me%iop(14) /= 0) .or. .not. associated(user_output)) return
+            call user_output(me, TSPECS(1), Y, F, KORD(1))
+            waiting = waiting_for_nothing
+            call after_output()
+         case (waiting_for_user)
+            return
+         case default
+            ! (a bug in DIVAA: a step stopped without saying why) a fatal
+            ! error, returned to the user with KORD(1) = 25
+            call me%report('DIVAA', 'internal error: the integration stopped without ' // &
+                           'a reason (a bug in DIVA; please report it).', fatal=.true.)
+            me%kord1i = 25
+            me%kord2i = -1
+            KORD(1) = me%kord1i
+            call wait_for_user()
+         end select
+      end do
+
+      contains
+
+         subroutine add_jump()
+            !! A discontinuity in Y (KORD(2) = 3) that is done as a restart
+            !! (in the starting phase): Y holds the jump, but a restart starts
+            !! from the values in Y.  Store the new solution there: the base
+            !! values plus the jump, interpolated to TSPECS(1).
+            XP = TSPECS(1)
+            call jump_base_values()
+            if (me%kstep > 0) then
+               call DIVAIN(me, TSPECS, Y, F, KORD)
+            else
+               do J = 1, me%ny
+                  Y(J) = Y(me%nyny + J - 1)
+               end do
+            end if
+         end subroutine add_jump
+
+         subroutine jump_base_values()
+            !! Add the jump in Y (stored in Y by the user, KORD(2) = 3) at
+            !! XP to the base values of the solution.
+            J = 0
+            do I = 1, me%nte
+               if (me%nkdko /= 0) me%kordi = KORD(me%nkdko + I -1)
+               K = 1
+               J = J + me%kordi
+               XP1 = Y(J)
+               do
+                  Y(me%nyny + J - K) = Y(me%nyny + J - K) + XP1
+                  if (K >= me%kordi) exit
+                  XP1 = Y(J-K) + (me%tn - XP) * XP1 / dble(K)
+                  K = K + 1
+               end do
+            end do
+         end subroutine jump_base_values
+
+         recursive subroutine find_next_tmark()
+            !! Find the next output point TMARK (and TMARKX, the point to
+            !! integrate or extrapolate to) from the output points: those of
+            !! option 5 (in TSPECS, or in blocks described in KORD), then the
+            !! final point TSPECS(4).  Then set `next` to where to continue:
+            !! the output tests at the end of a step (`kord2i = 1`), the
+            !! continuation after a return (otherwise), a solution dump, or the
+            !! error for output points out of order.
+            XP = me%tmarka(1)
+            K = me%kmark
+            me%tmarka(1) = me%tout
+            me%kmark = 2
+            me%lex = 0
+            if (me%iop(5) > 0) then
+               ! option 5: the extra output points in TSPECS(5:K5)
+               if (me%iop(5) >= 5) call scan_points(5, me%iop(5), 0)
+            else if (me%iop(5) < 0) then
+               ! option 5: blocks [first, last, kind] of output points in KORD,
+               ! ending with a 0 (negative first entries are skipped)
+               I = -me%iop(5)
+               do
+                  I = I + 3
+                  J1 = KORD(I - 3)
+                  if (J1 < 0) cycle
+                  if (J1 == 0) exit
+                  call scan_points(J1, KORD(I - 2), KORD(I - 1))
+               end do
+            end if
+            ! the final point (option 3: how it is reached)
+            call scan_points(4, 4, me%iop(3))
+            if (me%kmark == 4) me%kmark = 3
+            ! TEST IF NEW TMARK IS ACCEPTABLE
+            if (me%g(1,1) * (XP - me%tmarka(1)) == 0) then
+               ! After a restart the next output point need not have changed (e.g.
+               ! the restart is at an event before TSPECS(4)), so this is not an
+               ! error.  (Bug in original MATH77 code.)
+               if ((K /= me%kmark) .or. RESTRT) then
+                  call tmark_accepted()
+               else if (me%kord1i == 3) then
+                  call test_dump_after_output()
+               else
+                  call output_points_error()
+               end if
+            else if (me%g(1,1) * (XP - me%tmarka(1)) > 0) then
+               call output_points_error()
+            else
+               call tmark_accepted()
+            end if
+         end subroutine find_next_tmark
+
+         subroutine scan_points(first, last, kind)
+            !! Update TMARK (and TMARKX) from the output points
+            !! TSPECS(first:last).  `kind` is 0 for points that are reached by
+            !! interpolation; otherwise they may be integrated or extrapolated
+            !! to (LX = 2 for TMARKX).
+            integer, intent(in) :: first !! the first point (index in TSPECS)
+            integer, intent(in) :: last  !! the last point
+            integer, intent(in) :: kind  !! 0, or how the points are reached (option 3 values)
+            J1 = first
+            J2 = last
+            L = kind
+            ! LOOP TO SET NEW TMARK (AND TMARKX)
+            do J = J1, J2
+               ! TEST IF EXTRAPOLATION NOT POSSIBLE
+               if (L == 0) then
+                  LX = 1
+               else
+                  LX = 2
+               end if
+               SKIPCK = (L /= 0) .and. (me%lex == 0)
+               do
+                  if (.not. SKIPCK) then
+                     if (me%g(1,1) * (TSPECS(J) - me%tmarka(LX)) >= 0) exit
+                  end if
+                  SKIPCK = .false.
+                  if (J /= 4) then
+                     if (me%g(1,1) * (TSPECS(J) - XP) < 0) exit
+                     if (.not. (me%g(1,1) * (TSPECS(J) - XP) > 0)) then
+                        if ((K >= J) .or. (K == 3)) exit
+                     end if
+                  end if
+                  me%tmarka(LX) = TSPECS(J)
+                  if (LX /= 2) then
+                     me%kmark = J
+                     exit
+                  end if
+                  me%lex = L
+                  LX = 1
+               end do
+            end do
+         end subroutine scan_points
+
+         recursive subroutine tmark_accepted()
+            !! the new TMARK is acceptable: continue with the output tests at
+            !! the end of a step, or after the return to the user
+            if (me%kord2i == 1) then
+               call test_output_point()
+            else
+               call continue_after_special_return()
+            end if
+         end subroutine tmark_accepted
+
+         ! ------------------------------------------------------------------
+         ! The entry of DIVAA: continue after a return to the user, or a
+         ! restart or discontinuity requested by the user.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine continue_after_return()
+            !! continue after a return to the user (by KORD2I)
+            if (me%kord2i == 0) then
+               call after_derivatives()
+               return
+            end if
+            if (me%kord2i > 0) then
+               call after_output()
+               return
+            end if
+            call continue_after_special_return()
+         end subroutine continue_after_return
+
+         recursive subroutine continue_after_special_return()
+            !! continue after a special return (restart, discontinuity, ...)
+            if (me%kord2i == -1) then
+               call after_return_to_user()
+               return
+            end if
+            if (me%kord2i == -5) then
+               call start_new_integration()
+               return
+            end if
+            if (me%kord2i+8 == 0) then
+               call user_discontinuity()
+               return
+            end if
+            call after_output()
+         end subroutine continue_after_special_return
+
+         recursive subroutine user_discontinuity()
+            !! set up for a discontinuity requested by the user
+            RESTRT = .false.
+            ! Set up for a discontinuity
+            XP = TSPECS(1)
+            if (KORD(2) == 3) then
+               ! Adjust for discontinuity in Y
+               call jump_base_values()
+            else
+               me%igflg = -3
+            end if
+            me%disadj = me%g(1,1)
+            XP1 = (XP - me%tn) / me%xi(1)
+            if (XP1 < CP25) then
+               K = 1
+               if (XP1 < CMP75) K = 2
+               TSPECS(1) = me%tn - me%xi(K)
+               TSPECS(2) = 2.0_wp*(me%tn - TSPECS(1))
+               call DIVAIN(me, TSPECS(1), Y, F, KORD)
+               do J = 1, me%ny
+                  Y(me%nyny + J - 1) = Y(J)
+               end do
+               ! Move difference tables back one step
+               me%tn = TSPECS(1)
+               do
+                  call DIVABU(me, F, KORD)
+                  if (K /= 2) exit
+                  me%ksc = max(me%ksc - 1, 1)
+                  do K = max(1, me%ksc), me%iop(11)-1
+                     me%beta(K+1) = me%beta(K) * (me%xi(K) / (me%xi(K+1) - me%xi(1)))
+                  end do
+                  K = 0
+               end do
+            end if
+            ! Take step to discontinuity.
+            me%g(1,1) = (XP - me%tn)
+            me%erep = -abs(me%erep)
+            me%kis = 1000
+            me%ldis = 1
+            me%lsc = 0
+            me%linc = 0
+            me%hincc = C1P125
+            me%ksstrt = me%kstep + 2
+            call stepsize_changed()
+         end subroutine user_discontinuity
+
+         ! ------------------------------------------------------------------
+         ! Initialize for starting an integration, and compute the initial
+         ! derivatives (by groups for variational equations, option 18).
+         ! ------------------------------------------------------------------
+
+         recursive subroutine start_new_integration()
+            !! initialize for starting an integration
+            RESTRT = .false.
+            ! INITIALIZE FOR STARTING AN INTEGRATION
+            me%g(1,1) = TSPECS(2)
+            me%lsc = 8
+            me%linc = -5
+            me%lincd = 64
+            me%ldt = -4
+            me%kqmaxi = 0
+            me%eimin = CP3
+            me%eave = C10
+            me%xi(1) = C0
+            me%igflg = 0
+            me%kis = 0
+            me%ksstrt = 0
+            me%robnd = 0.0_wp
+            call get_initial_derivatives()
+         end subroutine start_new_integration
+
+         recursive subroutine get_initial_derivatives()
+            !! go compute the initial derivatives
+
+            ! GO COMPUTE INITIAL DERIVATIVES
+            me%kord2i = -6
+            me%ics = 0
+            me%icf = me%ne
+            me%kord1i = me%kpred
+            call wait_for_derivatives()
+         end subroutine get_initial_derivatives
+
+         recursive subroutine variational_derivatives()
+            !! derivatives of the next group of equations (option 18)
+            ! SPECIAL LOGIC TO COMPUTE VARIATIONAL DERIVATIVES
+            if (me%kord1i == 3) then
+               call variational_next_group()
+               return
+            end if
+            me%kord1i = 3
+            KORD(3) = 0
+            call variational_next_group()
+         end subroutine variational_derivatives
+
+         recursive subroutine variational_next_group()
+            !! option 18: test for the next group of equations
+            if (me%icf == me%nte) then
+               call after_derivative_groups()
+               return
+            end if
+            if (me%kord2i == -6) then
+               if (me%ics == 1) then
+                  call after_derivative_groups()
+                  return
+               end if
+            end if
+            me%ics = me%icf + 1
+            ! option 18: find the next group of equations
+            do
+               KORD(3) = KORD(3) + 1
+               me%icf = me%iop(18) + KORD(3)
+               me%icf = abs(KORD(me%icf))
+               if (me%icf /= 0) exit
+            end do
+            call wait_for_derivatives()
+         end subroutine variational_next_group
+
+         recursive subroutine after_derivative_groups()
+            !! after the derivatives of all the groups
+            me%ics = 1
+            me%icf = me%ne
+            if (me%kord2i == 0) then
+               if (me%erep <= 0) then
+                  call discontinuity_steps()
+                  return
+               end if
+               call test_noise_and_start()
+               return
+            end if
+            if (me%linc + 5 == 0) then
+               call save_base_values()
+               return
+            end if
+            ! SOLUTION HAS BEEN INTERPOLATED AND F COMPUTED
+            me%kord1i = 0
+            me%linc = me%linc - 1
+            if (me%linc + 9 < 0) then
+               ! compute the second difference at closely spaced t
+               ! COMPUTE 2-ND DIFFERENCE AT CLOSE SPACED T VALUES
+               me%aa_tp2 = me%aa_tp3
+               call noise_test_difference()
+               return
+            end if
+            if (me%linc + 9 == 0) then
+               call noise_test_difference()
+               return
+            end if
+            TSPECS(1) = me%tn + (me%aa_tp + me%aa_tp)
+            me%aa_tp1 = F(me%kemax)
+            me%aa_tp2 = F(me%ndtf + me%numdt * me%kemax - me%numdt)
+            call interpolate_output()
+         end subroutine after_derivative_groups
+
+         ! ------------------------------------------------------------------
+         ! Update variables at the end of a step, and test for the various
+         ! types of output (end of step, output points, step counts, dumps).
+         ! ------------------------------------------------------------------
+
+         recursive subroutine update_for_next_step()
+            !! update the variables to prepare for the next step
+            ! END OF SPECIAL CODE FOR INITIALIZATION AT THE START
+            ! UPDATE VARIABLES TO PREPARE FOR NEXT STEP
+            me%ldt = 0
+            me%eimin = C2P5M3+me%eimin*(C6*me%eave+me%eimax)/((me%eimin+C1)*(C6*me%eimax+me%eave))
+            call save_base_values()
+         end subroutine update_for_next_step
+
+         recursive subroutine save_base_values()
+            !! save the base values, then test for the kinds of output
+            do J = 1, me%ny
+               Y(me%nyny + J - 1) = Y(J)
+            end do
+            me%tn = TSPECS(1)
+            ! TEST FOR VARIOUS TYPES OF OUTPUT
+            ! TEST FOR END OF STEP OUTPUT (OR IF DUMP OUTPUT TO BE TESTED FOR)
+            if (me%iop(6) == 0) then
+               call test_output_point()
+               return
+            end if
+            ! SET UP FOR END OF STEP OUTPUT
+            me%kord1i = 6
+            call output_wanted()
+         end subroutine save_base_values
+
+         recursive subroutine test_output_point()
+            !! test for an output point, and for the output every n steps
+            ! TEST FOR AN OUTPUT POINT
+            if (me%g(1,1) * (me%tmarka(1) - me%tn) <= 0) then
+               ! the integration has reached an output point
+               ! END OF SELECTING A NEW INITIAL STEPSIZE
+               ! END OF LOGIC FOR CASE WHEN ESTIMATED ERROR IS TOO BIG
+               ! INTEGRATION HAS REACHED AN OUTPUT POINT
+               if (me%kmark == 0) then
+                  me%tout = TSPECS(1) + TSPECS(3)   ! GET NEW TOUT
+                  call find_next_tmark()
+                  return
+               end if
+               me%kord1i = min(me%kmark, 5)
+               KORD(3) = me%kmark
+               if (TSPECS(1) == me%tmarka(1)) then
+                  call after_interpolation()
+                  return
+               end if
+               TSPECS(1) = me%tmarka(1)
+               call interpolate_output()
+               return
+            end if
+            ! TEST FOR TOO MANY STEPS OUTPUT
+            if (me%ksout > me%kstep) then
+               call test_solution_dump()
+               return
+            end if
+            me%kord1i = 4
+            call test_interpolate_to_tn()
+         end subroutine test_output_point
+
+         recursive subroutine test_interpolate_to_tn()
+            !! interpolate to TN for the output, unless TSPECS(1) = TN
+            if (TSPECS(1) == me%tn) then
+               call output_wanted()
+               return
+            end if
+            ! GO INTERPOLATE VALUES AT END OF LAST STEP
+            TSPECS(1) = me%tn
+            call interpolate_output()
+         end subroutine test_interpolate_to_tn
+
+         recursive subroutine test_solution_dump()
+            !! test whether the solution is to be saved (option 9)
+            if (me%iop(9) == 0) then
+               call test_stepsize_change()
+               return
+            end if
+            me%kqmxis = me%kqmaxi
+            me%kis = me%kis + 1
+            if (me%kis /= 0) then
+               call test_stepsize_change()
+               return
+            end if
+            call dump_solution()
+         end subroutine test_solution_dump
+
+         recursive subroutine dump_solution()
+            !! time to save the solution (option 9)
+            ! TIME TO DUMP THE SOLUTION
+            me%kord1i = 9
+            ! SET TO UPDATE THE DIFFERENCE TABLE
+            if (me%ldt == 1) then
+               call output_wanted()
+               return
+            end if
+            ! Note that doing this update can lead to very small differences in the
+            ! results because of round off differences.
+            me%ldt = -2
+            call interpolate_output()
+         end subroutine dump_solution
+
+         recursive subroutine test_stepsize_change()
+            !! count the step; test whether the step size may be changed
+            ! END OF TESTING FOR VARIOUS TYPES OF OUTPUT
+            ! TEST IF STEPSIZE MAY BE INCREASED OR IF TESTS SHOULD BE MADE
+            ! FOR DECREASING THE STEPSIZE (OR IF STARTING OR USER SELECTING H)
+            me%kstep = me%kstep + 1
+            if (me%linc == 0) then
+               ! test whether the error estimates require a smaller step size
+               ! END OF CODE FOR CASE WHEN ERROR ESTIMATES INDICATE STEPSIZE INCREASE
+               ! TEST IF ESTIMATED ERRORS INDICATE STEPSIZE SHOULD BE DECREASED
+               me%robnd = C1P3
+               if (me%eimax <= me%eave) then
+                  me%eave = me%eimax
+                  if ((me%eimax * me%emax) >= me%eimin) then
+                     call test_reduce_stepsize()
+                     return
+                  end if
+                  me%robnd = CP3 + (me%sigma(me%kqmaxs)/me%sigma(me%kqmaxs-1))
+                  call reset_linc()
+                  return
+               end if
+               me%eave = me%eave + CP4 * (me%eimax - me%eave)
+               if ((me%eimax * me%emax) < C1M3) then
+                  me%robnd = CP3 + (me%sigma(me%kqmaxs)/me%sigma(me%kqmaxs-1))
+                  call reset_linc()
+                  return
+               end if
+               call test_reduce_stepsize()
+               return
+            end if
+            if (me%linc > 0) then
+               ! the error estimates allow a larger step size
+               ! ERROR ESTIMATES INDICATE STEPSIZE CAN BE INCREASED
+               me%hc = me%hincc
+               if (me%linc > 1) me%hc = me%hc ** me%linc
+               me%g(1,1) = me%hc * me%g(1,1)
+               ! TEST IF NEW STEPSIZE IS TOO BIG
+               if (abs(me%g(1,1)) > me%hmax) then
+                  if (me%hmax <= 0) then
+                     ! RESTORE THE OLD STEPSIZE
+                     me%g(1,1) = me%xi(1)
+                     me%linc = 0
+                     call prepare_new_step()
+                     return
+                  end if
+                  ! NEW STEPSIZE IS TOO BIG
+                  if (abs(me%xi(1)) >= me%hmaxp9) then
+                     ! RESTORE THE OLD STEPSIZE
+                     me%g(1,1) = me%xi(1)
+                     me%linc = 0
+                     call prepare_new_step()
+                     return
+                  end if
+                  me%g(1,1) = sign(me%hmax, me%g(1,1))
+                  me%eave = me%eimax
+                  me%robnd = CP3 + me%hincc
+                  call change_stepsize()
+                  return
+               end if
+               me%eave = me%eimax
+               me%robnd = CP3 + me%hincc
+               call change_stepsize()
+               return
+            end if
+            ! ONLY POSSIBLE VALUES AT THIS POINT ARE
+            ! LINC = -2 OR -5
+            if (me%linc + 5 == 0) then
+               call change_stepsize()
+               return
+            end if
+            ! SETUP TO TELL USER ABOUT STEPSIZE CHANGE (OR TO CHANGE STEPSIZE)
+            me%kord1i = 8
+            call test_interpolate_to_tn()
+         end subroutine test_stepsize_change
+
+         ! ------------------------------------------------------------------
+         ! Select the step size for the next step: increase, keep or
+         ! reduce it, within the limits HMIN and HMAX.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine test_reduce_stepsize()
+            !! test whether the step size should be reduced
+            ! TEST IF STEPSIZE SHOULD BE REDUCED
+            if (me%emax * me%eimax < EXR * me%eave) then
+               call reset_linc()
+               return
+            end if
+            ! ERROR ESTIMATES INDICATE STEPSIZE SHOULD BE REDUCED
+            me%hc = me%hdec
+            if (me%eimin <= EIMINO) then
+               call reduce_stepsize()
+               return
+            end if
+            me%eimin = EIMINO
+            me%hc = CP875
+            call reduce_stepsize()
+         end subroutine test_reduce_stepsize
+
+         recursive subroutine reduce_stepsize()
+            !! reduce the step size by the factor HC
+            me%g(1,1) = me%hc * me%xi(1)
+            if (me%lsc == 1) then
+               ! SET LSC TO END STARTING PHASE
+               me%lsc = 2
+               call test_repeat_step()
+               return
+            end if
+            if (me%lsc > 1) then
+               call test_repeat_step()
+               return
+            end if
+            call test_hmin()
+         end subroutine reduce_stepsize
+
+         recursive subroutine test_hmin()
+            !! test the step size against HMIN
+            if (abs(me%g(1,1)) >= me%hmin) then
+               call test_repeat_step()
+               return
+            end if
+            if (abs(CP875*me%xi(1)) <= me%hmin) then
+               if (me%linc < 0) then
+                  ! STEPSIZE IS TOO SMALL TO BE REDUCED
+                  ! SET UP ERROR INDICATORS AND PREPARE FOR RETURN TO USER
+                  me%kord1i = 8
+                  call report_step_error()
+                  return
+               end if
+               ! RESTORE THE OLD STEPSIZE
+               me%g(1,1) = me%xi(1)
+               me%linc = 0
+               call prepare_new_step()
+               return
+            end if
+            me%g(1,1) = sign(me%hmin, me%g(1,1))
+            call test_repeat_step()
+         end subroutine test_hmin
+
+         recursive subroutine test_repeat_step()
+            !! test whether a step is being repeated
+            ! CHECK IF REPEATING A STEP
+            if (me%linc /= -1) then
+               call change_stepsize()
+               return
+            end if
+            call back_up_step()
+         end subroutine test_repeat_step
+
+         recursive subroutine back_up_step()
+            !! back up the differences and the step size to repeat a step
+            ! WHEN REPEATING A STEP, BACK UP THE DIFFERENCES AND STEPSIZE INFO.
+            call DIVABU(me, F, KORD)
+            ! TEST IF NOISE TEST (LINC = -7) OR IF H IS NOT
+            ! BEING CHANGED (LINC = -4)
+            if (me%linc + 4 < 0) then
+               call interpolate_output()
+               return
+            end if
+            if (me%linc + 4 == 0) then
+               call reset_linc()
+               return
+            end if
+            call change_stepsize()
+         end subroutine back_up_step
+
+         recursive subroutine change_stepsize()
+            !! change the step size (rounded to reduce roundoff in t)
+            ! STEPSIZE IS TO BE CHANGED
+            ! MODIFY STEPSIZE TO REDUCE ROUNDOFF ERROR IN ACCUMULATING INDEP. VAR.
+            me%aa_tp = C2 * abs(me%tn) + C4096 * abs(me%g(1,1))
+            me%aa_tp = (me%aa_tp + abs(me%g(1,1))) - me%aa_tp
+            if (me%aa_tp /= C0) me%g(1,1) = sign(me%aa_tp, me%g(1,1))
+            ! TEST IF NEW STEPSIZE SELECTED ACTUALLY GIVES A CHANGE
+            if (me%g(1,1) == TSPECS(2)) then
+               if (me%g(1,1) /= me%xi(1)) me%kqicon = -1
+               call prepare_new_step()
+               return
+            end if
+            call stepsize_changed()
+         end subroutine change_stepsize
+
+         recursive subroutine stepsize_changed()
+            !! store the new step size; test for its output (option 8)
+            TSPECS(2) = me%g(1,1)
+            if (me%iop(8) == 0) then
+               if (me%g(1,1) /= me%xi(1)) me%kqicon = -1
+               call prepare_new_step()
+               return
+            end if
+            ! SETUP TO TELL USER ABOUT STEPSIZE CHANGE (OR TO CHANGE STEPSIZE)
+            me%kord1i = 8
+            call test_interpolate_to_tn()
+         end subroutine stepsize_changed
+
+         recursive subroutine prepare_new_step()
+            !! prepare for beginning a new step
+            me%hc = min(EOVEP2, abs(me%g(1,1))) / EEPS2
+            ! PREPARE FOR BEGINNING A NEW STEP
+            if (me%linc > 0) then
+               me%linc = min(me%linc, me%lincq) + me%lincq
+               call test_singularity()
+               return
+            end if
+            call reset_linc()
+         end subroutine prepare_new_step
+
+         recursive subroutine reset_linc()
+            !! reset LINC to its default
+            me%linc = me%lincd
+            call test_singularity()
+         end subroutine reset_linc
+
+         recursive subroutine test_singularity()
+            !! test whether the step size is too small for t (a singularity)
+            if (me%hc > abs(me%tn)) then
+               ! begin a step; test the points to integrate or extrapolate to
+               TSPECS(1) = me%tn + me%g(1,1)
+               if (me%lex == 0) then
+                  call test_coefficients()
+                  return
+               end if
+               if (me%g(1,1) * (TSPECS(1) - me%tmarka(2)) < C0) then
+                  call test_coefficients()
+                  return
+               end if
+               TSPECS(1) = me%tmarka(2)
+               me%g(1,1) = me%tmarka(2) - me%tn
+               me%linc = 64
+               if (me%lex > 0) then
+                  ! INTEGRATE TO TMARKX
+                  me%kqicon = -1
+                  call test_coefficients()
+                  return
+               end if
+               if ((me%lsc < 4) .and. (me%g(1,1) / me%xi(1) < CP3)) then
+                  ! GIVE OUTPUT AT CURRENT TMARK (WITH EXTRAPOLATION)
+                  me%kord1i = -me%kmark
+                  TSPECS(1) = me%tmarka(1)
+                  call interpolate_output()
+                  return
+               end if
+               me%g(1,1) = CP875 * me%g(1,1)
+               call change_stepsize()
+               return
+            end if
+            ! GIVE SINGULARITY DIAGNOSTIC
+            me%kord1i = 5
+            call report_step_error()
+         end subroutine test_singularity
+
+         ! ------------------------------------------------------------------
+         ! Begin a new step: set TSPECS(1), compute the integration
+         ! coefficients (DIVAHC) and predict Y (DIVAPR).
+         ! ------------------------------------------------------------------
+
+         recursive subroutine test_coefficients()
+            !! test whether the integration coefficients must be computed
+            ! TEST IF SUBROUTINE FOR COMPUTING INTEGRATION COEFF. SHOULD BE CALLED
+            if (me%kqmaxi < me%kqicon) then
+               ! END OF SPECIAL LOGIC FOR CASE WHEN INTEG. COEFF. ROUTINE IS CALLED
+               call predict_y()
+               return
+            end if
+            ! GO COMPUTE COEFFICIENTS REQUIRED FOR THE INTEGRATION
+            ! TEST IF STARTING
+            if (me%lsc < 7) then
+               ! INTEGRATION IS NOT BEING STARTED
+               K = KORD(me%kemax + 3)
+               me%sigmas = me%sigma(K)
+               call DIVAHC(me)
+               ! ADJUST EAVE
+               me%aa_tps1 = me%beta(K)
+               if (me%aa_tps1 > C1) me%aa_tps1 = CP5 * me%aa_tps1 + CP5
+               me%eave = me%eave * me%aa_tps1 * (me%sigma(K) / me%sigmas)
+               ! TEST BELOW USED TO GET SAME RESULTS WITH/WITHOUT EXTRA EQUATIONS
+               if (K > me%kqicon) me%lsc = max(me%lsc, -3)
+               ! END OF SPECIAL LOGIC FOR CASE WHEN INTEG. COEFF. ROUTINE IS CALLED
+               call predict_y()
+               return
+            end if
+            call initialize_orders()
+         end subroutine test_coefficients
+
+         recursive subroutine initialize_orders()
+            !! when starting, set the orders to 1 and compute the coefficients
+            me%kqmaxi = 2
+            ! INITIALIZE FOR EQUATIONS WHICH ARE NOT STIFF
+            me%kqmaxd = 0
+            call DIVAHC(me)
+            J = me%ndtf
+            do I = 1, me%nte
+               KORD(I + 3) = 1
+               ! INITIALIZE THE DIFFERENCE TABLE
+               if (me%ldt == -4) F(J) = F(I)
+               F(J + 1) = C0
+               F(J + 2) = C0
+               J = J + me%numdt
+            end do
+            if (me%lsc == 5) then
+               ! GO GET PREDICTED DERIVATIVES
+               me%kord1i = me%kpred
+               ! CALL DIVAF  (OR RETURN)
+               me%kord2i = 0
+               call wait_for_derivatives()
+               return
+            end if
+            me%lsc = 7
+            me%ldt = 1
+            call predict_y()
+         end subroutine initialize_orders
+
+         recursive subroutine predict_y()
+            !! predict Y
+            ! PREDICT Y
+            call DIVAPR(me, Y, Y(me%nyny), F, KORD)
+            ! GO GET PREDICTED DERIVATIVES
+            me%kord1i = me%kpred
+            ! CALL DIVAF  (OR RETURN)
+            me%kord2i = 0
+            call wait_for_derivatives()
+         end subroutine predict_y
+
+         ! ------------------------------------------------------------------
+         ! Call DIVAF (or return for reverse communication), then
+         ! correct Y (DIVACR) and test the estimated error.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine wait_for_derivatives()
+            !! derivatives are wanted: stop the step (DIVAF is called, or DIVAA returns)
+            KORD(1) = me%kord1i
+            KORD(2) = 0
+            waiting = waiting_for_derivatives
+         end subroutine wait_for_derivatives
+
+         recursive subroutine after_derivatives()
+            !! after computing the derivatives
+            ! TEST FOR SPECIAL USER RETURN
+            if (KORD(1) < 0) then
+               ! User requested return (KORD(1) < 0)
+               me%usrret = .true.
+               call wait_for_user()
+               return
+            end if
+            ! TEST FOR SPECIAL CASE
+            if (me%kord2i /= 0) then
+               call continue_after_return()
+               return
+            end if
+            ! TRANSFER CONTROL TO PROPER PLACE AFTER COMPUTING DERIVATIVES
+            if (me%kord1i < 2) then
+               ! PREPARE FOR CORRECTING, AND CORRECT Y
+               me%itolep = 0
+               me%ilgrep = 0
+               me%iy = 1
+               me%eimax = C1M5
+               me%emax = C0
+               me%kqmaxi = 2
+               me%kqmaxs = 2
+               call correct_y()
+               return
+            end if
+            if (me%kord1i == 2) then
+               call update_for_next_step()
+               return
+            end if
+            if (me%ics <= me%icf) then
+               call correct_y()
+               return
+            end if
+            call variational_derivatives()
+         end subroutine after_derivatives
+
+         recursive subroutine correct_y()
+            !! correct Y, and test whether the estimated error is too big
+            call DIVACR(me, Y, F, KORD, F(me%ntolf), KORD(me%iop(16)))
+            ! TEST IF ESTIMATED ERROR IS TOO BIG (OR IF DIAGNOSTIC CALLED FOR)
+            if (me%emax > me%erep) then
+               if (me%erep <= 0) then
+                  ! a problem when correcting
+                  ! PROBLEM ENCOUNTERED WHEN CORRECTING
+                  if (me%ldis == 0) then
+                     me%erep = abs(me%erep)
+                     if (me%linc < -3) then
+                        ! GO DUMP SOLUTION BEFORE REPEATING THE STEP
+                        me%kqmaxi = me%kqmxis
+                        call DIVABU(me, F, KORD)
+                        call dump_solution()
+                        return
+                     end if
+                     ! BAD TOL
+                     me%kord1i = 3
+                     call report_step_error()
+                     return
+                  end if
+                  ! Extra checks when had a user specified discontinuity.
+                  if (me%iop(18) /= 0) then
+                     call variational_derivatives()
+                     return
+                  end if
+                  call discontinuity_steps()
+                  return
+               end if
+               call estimated_error_too_big()
+               return
+            end if
+            call after_correction()
+         end subroutine correct_y
+
+         recursive subroutine after_correction()
+            !! after correcting: the next group of equations (option 18)
+            if (me%iop(18) /= 0) then
+               call variational_derivatives()
+               return
+            end if
+            call test_noise_and_start()
+         end subroutine after_correction
+
+         recursive subroutine test_noise_and_start()
+            !! test whether noise limits the precision, or the starting phase
+            me%kord1i = 2
+            ! TEST IF NOISE APPEARS TO LIMIT PRECISION
+            if (me%emax < C0) then
+               ! noise appears to limit the precision
+               ! NOISE APPEARS TO BE LIMITING PRECISION
+               if (me%lsc <= 0) me%lsc = max(me%lsc - 1, -me%kqmaxs)
+               if (me%lsc == -1) then
+                  call after_step_tests()
+                  return
+               end if
+               if (abs(me%emax) < EXR) then
+                  ! CHANGE HINCC AND ADJUST SIGMA( )
+                  if (me%lsc /= -4) then
+                     call after_noise_tests()
+                     return
+                  end if
+                  if (me%hincc == C1P125) then
+                     call after_noise_tests()
+                     return
+                  end if
+                  me%aa_tps1 = C1P125 / me%hincc
+                  me%aa_tps2 = 1.0_wp
+                  do K = 2, me%iop(11)
+                     me%aa_tps2 = me%aa_tps2 * me%aa_tps1
+                     me%sigma(K) = me%sigma(K) * me%aa_tps2
+                  end do
+                  me%eave = me%eave * me%aa_tps1 ** (1-KORD(me%kemax+3))
+                  me%lincd = 6
+                  me%lincq = 12
+                  me%hincc = C1P125
+                  call after_step_tests()
+                  return
+               end if
+               me%linc = -7
+               me%aa_tps2 = (C1 + me%beta(me%noiseq - 1)) ** me%noiseq
+               if (me%snoise < EEPS10 * me%aa_tps2) then
+                  ! SET UP TO GIVE NOISE DIAGNOSTIC
+                  me%kord1i = 6
+                  call report_step_error()
+                  return
+               end if
+               me%aa_tp = sign(EEPT75 * abs(me%tn) + OVTM75, me%g(1,1))
+               if (abs(me%aa_tp) > abs(me%g(1,1))) then
+                  ! SET UP TO GIVE NOISE DIAGNOSTIC
+                  me%kord1i = 6
+                  call report_step_error()
+                  return
+               end if
+               TSPECS(1) = me%tn + me%aa_tp
+               me%kord1i = 0
+               ! GO TO BACK UP THE DIFFERENCES AND GET F(TSPECS(1))
+               call back_up_step()
+               return
+            end if
+            if (me%lsc == 0) then
+               call wait_for_derivatives()
+               return
+            end if
+            if (me%lsc > 0) then
+               call starting_logic()
+               return
+            end if
+            ! SET LSC=0 IF NOISE NO LONGER APPEARS TO LIMIT PRECISION
+            ! OR IF THE END OF THE STARTING PHASE HAS BEEN REACHED
+            me%lsc = 0
+            call after_step_tests()
+         end subroutine test_noise_and_start
+
+         recursive subroutine after_step_tests()
+            !! go to the next step, or get the derivatives for the corrector
+            if (me%method < 0) then
+               call update_for_next_step()
+               return
+            end if
+            ! CALL DIVAF  (OR RETURN)
+            me%kord2i = 0
+            call wait_for_derivatives()
+         end subroutine after_step_tests
+
+         ! ------------------------------------------------------------------
+         ! Noise appears to be limiting the precision: test it, and adjust
+         ! the tolerances or the step size changes.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine noise_test_difference()
+            !! test the second difference for noise
+            me%aa_tp3 = F(me%kemax)
+            me%aa_tps1 = abs((me%aa_tp3 - me%aa_tp1) - (me%aa_tp1 - me%aa_tp2))
+            if ((C16 * me%aa_tps1 * me%aa_tps2) >= me%dnoise) then
+               if (me%linc + 9 == 0) then
+                  ! GO INTERPOLATE VALUES AT END OF LAST STEP
+                  TSPECS(1) = me%tn
+                  call interpolate_output()
+                  return
+               end if
+               ! SET UP TO GIVE NOISE DIAGNOSTIC
+               me%kord1i = 6
+               call report_step_error()
+               return
+            end if
+            call adjust_noise_bounds()
+         end subroutine noise_test_difference
+
+         recursive subroutine adjust_noise_bounds()
+            !! adjust the bounds RBQ for the noise test
+            me%aa_tps2 = CP25 * me%snoise / me%rbq(me%noiseq)
+            do K = 2, me%numdt
+               me%aa_tps1 = me%aa_tps1 + me%aa_tps1
+               me%rbq(K) = max(me%aa_tps1, me%aa_tps2 * me%rbq(K))
+            end do
+            me%linc = 0
+
+            ! FTK Next two lines added 2009-10-15
+            if (abs(me%emax) < me%erep) then
+               call after_step_tests()
+               return
+            end if
+            ! FTK  LINC = -1  And then on 2015-03-14 commented out this line
+
+            me%g(1,1) = CP875 * me%g(1,1)
+            call test_hmin()
+         end subroutine adjust_noise_bounds
+
+         recursive subroutine after_noise_tests()
+            !! after the noise tests
+            if (me%lsc <= 0) then
+               call after_step_tests()
+               return
+            end if
+            call starting_logic()
+         end subroutine after_noise_tests
+
+         ! ------------------------------------------------------------------
+         ! Special logic for the first steps of an integration.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine starting_logic()
+            !! special logic for starting the integration
+            ! END OF CODE FOR CASE WHEN NOISE APPEARS TO LIMIT PRECISION
+            ! SPECIAL LOGIC FOR STARTING THE INTEGRATION
+            if (me%lsc == 1) then
+               call update_for_next_step()
+               return
+            end if
+            me%lsc = me%lsc - 1
+            if (me%lsc == 2) then
+               ! SET LSC TO DO ONE DERIVATIVE EVAL. PER STEP
+               me%lsc = 1
+               call update_for_next_step()
+               return
+            end if
+            if (me%lsc > 2) then
+               ! TEST IF FIRST TIME THROUGH THE FIRST STEP
+               if (me%lsc == 6) then
+                  ! GO GET PREDICTED DERIVATIVES
+                  me%kord1i = me%kpred
+                  ! CALL DIVAF  (OR RETURN)
+                  me%kord2i = 0
+                  call wait_for_derivatives()
+                  return
+               end if
+               ! END STARTING PHASE IF CONVERGENCE OF CORRECTOR ITERATES TOO SLOW
+               if (me%ldt == -5) then
+                  me%ldt = 0
+                  if (me%lsc == 4) then
+                     call test_hmin_at_start_end()
+                     return
+                  end if
+                  call initialize_orders()
+                  return
+               end if
+               me%lsc = min(me%lsc, 4)
+               call update_for_next_step()
+               return
+            end if
+            if (me%eimax <= (CP0625*me%eave*(me%sigma(me%kqmaxs)/me%sigmas)*(me%beta(me%kqmaxs+   1))**2)) then
+               call update_for_next_step()
+               return
+            end if
+            call test_hmin_at_start_end()
+         end subroutine starting_logic
+
+         recursive subroutine test_hmin_at_start_end()
+            !! test whether the step size is < HMIN at the end of the start
+            me%ksstrt = me%kstep + 2
+            ! TEST IF STEPSIZE IS TOO SMALL BEFORE ENDING STARTING PHASE
+            if (abs(me%g(1,1)) >= me%hmin) then
+               ! SET LSC=0 IF NOISE NO LONGER APPEARS TO LIMIT PRECISION
+               ! OR IF THE END OF THE STARTING PHASE HAS BEEN REACHED
+               me%lsc = 0
+               call after_step_tests()
+               return
+            end if
+            ! GIVE DIAGNOSTIC FOR STEPSIZE TOO SMALL AT END OF START
+            me%kord1i = 7
+            call report_step_error()
+         end subroutine test_hmin_at_start_end
+
+         ! ------------------------------------------------------------------
+         ! The estimated error is too big: repeat the step with a
+         ! smaller step size, or restart.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine estimated_error_too_big()
+            !! the estimated error is too big
+            ! END OF SPECIAL LOGIC FOR STARTING THE INTEGRATION
+            ! ESTIMATED ERROR IS TOO BIG
+            if (me%beta(2) < C1) then
+               call test_reduction_too_fast()
+               return
+            end if
+            if (me%beta(2) == C1) then
+               call repeat_step()
+               return
+            end if
+            me%hc = C1 / me%beta(2)
+            if (me%beta(2) >= C1P125) then
+               call repeat_step_reduce()
+               return
+            end if
+            call test_reduction_too_fast()
+         end subroutine estimated_error_too_big
+
+         recursive subroutine test_reduction_too_fast()
+            !! test whether the step size reduction is too rapid
+            if (me%beta(2) > CP1) then
+               call repeat_step()
+               return
+            end if
+            ! REQUIRED STEPSIZE REDUCTION IS TOO RAPID -- GIVE A DIAGNOSTIC
+            me%kord1i = 4
+            call report_step_error()
+         end subroutine test_reduction_too_fast
+
+         recursive subroutine test_dump_before_restart()
+            !! test whether the solution must be saved before a restart
+            ! TEST IF SOLUTION MUST BE DUMPED BEFORE A RESTART
+            me%linc = -1
+            if (me%iop(9) == 0) then
+               call restart_with_smaller_step()
+               return
+            end if
+            if (me%kis == 2) then
+               call restart_with_smaller_step()
+               return
+            end if
+            me%linc = -6
+            ! GO DUMP SOLUTION BEFORE REPEATING THE STEP
+            me%kqmaxi = me%kqmxis
+            call DIVABU(me, F, KORD)
+            call dump_solution()
+         end subroutine test_dump_before_restart
+
+         recursive subroutine repeat_step()
+            !! set up to repeat the step
+            ! SET UP TO REPEAT THE STEP
+            me%hc = CP5
+            call repeat_step_reduce()
+         end subroutine repeat_step
+
+         recursive subroutine repeat_step_reduce()
+            !! repeat the step with a smaller step size, or restart
+            me%linc = -1
+            if (me%lsc <= 3) then
+               call reduce_stepsize()
+               return
+            end if
+            call restart_with_smaller_step()
+         end subroutine repeat_step_reduce
+
+         recursive subroutine restart_with_smaller_step()
+            !! restart, since the error is too big on the first or second step
+            ! RESTART THE INTEGRATION IF ERROR IS TOO BIG ON FIRST OR SECOND STEP
+            ! LOOP TO SELECT A NEW INITIAL STEPSIZE
+            me%lsc = 7
+            ! loop to select a new initial step size
+            do
+               me%g(1,1) = me%g(1,1) * CP5
+               me%emax = me%emax * CP25
+               if (me%emax < CP3) exit
+            end do
+            call test_repeat_step()
+         end subroutine restart_with_smaller_step
+
+         ! ------------------------------------------------------------------
+         ! An output point has been reached: interpolate, call DIVAO (or
+         ! return), and go on as directed by the output type.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine interpolate_output()
+            !! interpolate (DIVAIN) for the output
+            call DIVAIN(me, TSPECS(1), Y, F, KORD)
+            call after_interpolation()
+         end subroutine interpolate_output
+
+         recursive subroutine after_interpolation()
+            !! after the interpolation: output, or output by extrapolation
+            if (me%kord1i == 0) then
+               call get_initial_derivatives()
+               return
+            end if
+            if (me%kord1i > 0) then
+               call output_wanted()
+               return
+            end if
+            ! OUTPUT POINT IS OBTAINED BY EXTRAPOLATION
+            me%kord1i = -me%kord1i
+            me%kord2i = -7
+            me%iop(17) = 4
+            ! TEST IF GSTOP-S ARE PRESENT
+            if (me%ngtot == 0) then
+               call wait_for_output()
+               return
+            end if
+            me%igflg = 4
+            me%iop(17) = 2
+            me%kord1i = 7
+            if (me%iop(7) == 0) then
+               call wait_for_output()
+               return
+            end if
+            me%kord1i = me%kpred
+            call wait_for_derivatives()
+         end subroutine after_interpolation
+
+         recursive subroutine output_wanted()
+            !! set up to call DIVAO (or return for the output)
+            ! CALL DIVAO  (OR RETURN)
+            me%kord2i = 1
+            call wait_for_output()
+         end subroutine output_wanted
+
+         recursive subroutine wait_for_output()
+            !! output is wanted: stop the step (DIVAO is called, or DIVAA returns)
+            KORD(1) = me%kord1i
+            KORD(2) = 1
+            waiting = waiting_for_output
+         end subroutine wait_for_output
+
+         recursive subroutine after_output()
+            !! after the output: test for a user return or a restart
+            ! TEST FOR SPECIAL USER RETURN OR FOR A RESTART
+            if (KORD(1) > 0) then
+               if (me%kord2i < 0) then
+                  select case (-me%kord2i)
+                  case (1)
+                     call after_return_to_user()
+                     return
+                  case (2)
+                     call output_wanted()
+                     return
+                  case (3)
+                     ! CALL DIVAF  (OR RETURN)
+                     me%kord2i = 0
+                     call wait_for_derivatives()
+                     return
+                  case (4)
+                     ! RETURN TO USER
+                     me%kord2i = -1
+                     KORD(1) = me%kord1i
+                     call wait_for_user()
+                     return
+                  case (5)
+                     call start_new_integration()
+                     return
+                  case (6)
+                     ! after computing the initial (or noise test) derivatives
+                     ! RETURN AFTER COMPUTING INITIAL (OR NOISE TEST) DERIVATIVES
+                     if (me%iop(18) == 0) then
+                        call after_derivative_groups()
+                        return
+                     end if
+                     call variational_derivatives()
+                     return
+                  case (7)
+                     ! after extrapolated or G-stop output: go where KEXIT says
+                     ! SPECIAL OUTPUT CASE (EXTRAPOLATION OR GSTOP)
+                     select case (me%iop(17))
+                     case (1)
+                        me%g(1,1) = CP875 * me%g(1,1)
+                        call change_stepsize()
+                        return
+                     case (2)
+                        call test_singularity()
+                        return
+                     case (3)
+                        ! end of step output after other computations (TSPECS(1) /= TN)
+                        ! SET UP AFTER OTHER COMPUTATIONS HAVE BEEN MADE (TSPECS(1)/=TN)
+                        me%kord1i = 6
+                        call test_interpolate_to_tn()
+                        return
+                     case (4)
+                        ! RESET TMARK BEFORE GOING WHERE DIRECTED BY KEXIT
+                        me%iop(17) = me%iop(17) - 2
+                        call transfer_after_output()
+                        return
+                     case (5)
+                        ! RESET TMARK BEFORE GOING WHERE DIRECTED BY KEXIT
+                        me%iop(17) = me%iop(17) - 2
+                        call transfer_after_output()
+                        return
+                     case (6)
+                        call errors_ignored()
+                        return
+                     end select
+                     ! RESET TMARK BEFORE GOING WHERE DIRECTED BY KEXIT
+                     me%iop(17) = me%iop(17) - 2
+                     call transfer_after_output()
+                     return
+                  case (8)
+                     call user_discontinuity()
+                     return
+                  end select
+               end if
+               if (me%kord2i == 0) then
+                  call after_derivatives()
+                  return
+               end if
+               call transfer_after_output()
+               return
+            end if
+            call test_dump_after_output()
+         end subroutine after_output
+
+         recursive subroutine test_dump_after_output()
+            !! test whether to save the solution after the output
+            if (me%iop(9) == 0) then
+               call test_output_flags()
+               return
+            end if
+            ! GO DUMP THE SOLUTION
+            me%linc = -7
+            me%itolep = KORD(1)
+            me%idat(1) = KORD(2)
+            me%neptol = me%kord1i
+            if (me%lsc /= 8) then
+               call dump_solution()
+               return
+            end if
+            call after_dump_return()
+         end subroutine test_dump_after_output
+
+         recursive subroutine after_dump_return()
+            !! restore the state after saving the solution
+            me%linc = min(0, me%lincd)
+            me%kord1i = me%neptol
+            KORD(1) = me%itolep
+            KORD(2) = me%idat(1)
+            call test_output_flags()
+         end subroutine after_dump_return
+
+         recursive subroutine test_output_flags()
+            !! test the flags the user set in the output routine
+            if (KORD(1) < 0) then
+               ! User requested return (KORD(1) < 0)
+               me%usrret = .true.
+               call wait_for_user()
+               return
+            end if
+            if (KORD(1) == 0) then
+               ! the user asked for a restart or a discontinuity (KORD(1) = 0)
+               ! USER HAS REQUESTED A RESTART
+               me%kord2i = -5
+               me%igflg = 0
+               RESTRT = .true.
+               if ((KORD(2) >= 2) .and. (me%lsc < 3)) me%kord2i = -8
+               ! (a discontinuity in the starting phase is done as a restart)
+               if ((KORD(2) == 3) .and. (me%kord2i == -5)) call add_jump()
+               if ((me%kord1i <= 3) .or. (me%kord1i == 5)) then
+                  call transfer_after_output()
+                  return
+               end if
+               if (me%kord2i == -5) then
+                  call start_new_integration()
+                  return
+               end if
+               call user_discontinuity()
+               return
+            end if
+            ! SET KORD1I=1 TO INDICATE THAT END OF INTEGRATION HAS BEEN REACHED
+            me%kord1i = 1
+            ! RETURN TO USER
+            me%kord2i = -1
+            KORD(1) = me%kord1i
+            call wait_for_user()
+         end subroutine test_output_flags
+
+         recursive subroutine transfer_after_output()
+            !! transfer control to the proper place after the output
+            ! TRANSFER CONTROL TO PROPER PLACE AFTER OUTPUT
+            if (me%kord1i < 5) then
+               ! after the output: by its kind (KORD1I)
+               if (me%kord1i == 3) then
+                  call find_next_tmark()
+                  return
+               end if
+               if (me%kord1i > 3) then
+                  ! continue after the output every n steps
+                  ! CONTINUE AFTER TOO MANY STEPS OUTPUT
+                  me%ksout = me%kstep + me%iop(4)
+                  call test_solution_dump()
+                  return
+               end if
+               me%tout = TSPECS(1) + TSPECS(3)   ! GET NEW TOUT
+               call find_next_tmark()
+               return
+            end if
+            if (me%kord1i == 5) then
+               call find_next_tmark()
+               return
+            end if
+            if (me%kord1i < 8) then
+               call test_output_point()
+               return
+            end if
+            if (me%kord1i == 8) then
+               ! after telling the user about the step size change
+               ! RETURN AFTER TELLING USER ABOUT STEPSIZE CHANGE
+               me%g(1,1) = TSPECS(2)
+               if (me%g(1,1) /= me%xi(1)) me%kqicon = -1
+               call prepare_new_step()
+               return
+            end if
+            ! RETURN AFTER DUMPING THE SOLUTION
+            me%kis = 2
+            ! TEST IF SOLUTION DUMP DUE TO RESTART, END, OR
+            ! DROP IN INTEG. ORDER
+            if (me%linc < 0) then
+               if (me%linc + 6 < 0) then
+                  call after_dump_return()
+                  return
+               end if
+               if (me%linc + 6 == 0) then
+                  call restart_with_smaller_step()
+                  return
+               end if
+               call reset_linc()
+               return
+            end if
+            call test_stepsize_change()
+         end subroutine transfer_after_output
+
+         ! ------------------------------------------------------------------
+         ! After an output, by its kind; and the error for output points
+         ! out of order.  (The next output point is found by
+         ! [[find_next_tmark]].)
+         ! ------------------------------------------------------------------
+
+         recursive subroutine output_points_error()
+            !! an error in the specification of the output points
+            if (me%kord1i == 13) then
+               call errors_ignored()
+               return
+            end if
+            ! SETUP TO INDICATE ERROR IN SPECIFICATION OF OUTPUT POINTS
+            me%kord1i = 2
+            me%idat(2) = me%kmark
+            if (me%kmark <= 3) me%idat(2) = me%kmark + 1
+            me%fdat(3) = TSPECS(me%idat(2))
+            call report_step_error()
+         end subroutine output_points_error
+
+         ! ------------------------------------------------------------------
+         ! Return to the user, continue after such a return, and
+         ! process errors.
+         ! ------------------------------------------------------------------
+
+         recursive subroutine wait_for_user()
+            !! return to the user (KORD(2) = -1), and stop
+            KORD(2) = -1
+            waiting = waiting_for_user
+         end subroutine wait_for_user
+
+         recursive subroutine after_return_to_user()
+            !! transfer control to the proper place after a return to the user
+            ! TRANSFER CONTROL TO PROPER PLACE AFTER RETURN TO USER
+            if (me%kord1i == 2) then
+               ! after giving the noise diagnostic
+               ! AFTER GIVING NOISE DIAGNOSTIC
+               me%kord1i = 2
+               if (KORD(2) >= 0) then
+                  me%aa_tps1 = EEPS10
+                  ! FTK Next line added 2009-10-15
+                  if (me%aa_tps1 < 0.49_wp * me%rbq(2)) then
+                     call adjust_noise_bounds()
+                     return
+                  end if
+               end if
+               ! SET NEW VALUE FOR OFFENDING TOL
+               F(me%ntolf + me%itolep - 1) = me%fdat(7)
+               if (me%linc + 7 /= 0) then
+                  call reset_linc()
+                  return
+               end if
+               me%linc = 0
+               call after_noise_tests()
+               return
+            end if
+            if (me%kord1i > 2) then
+               if (me%kord1i < 4) then
+                  ! test KORD(2) after a diagnostic or a discontinuity
+                  ! TEST KORD(2) AFTER ABOVE DIAGNOSTIC OR A DISCONTINUITY DIAGNOSTIC
+                  if (KORD(2) == 0) then
+                     call repeat_step()
+                     return
+                  end if
+                  call test_dump_before_restart()
+                  return
+               end if
+               if (me%kord1i == 4) then
+                  ! AFTER A DISCONTINUITY RETURN
+                  me%linc = -4
+                  if (KORD(2) < 0) then
+                     call test_dump_before_restart()
+                     return
+                  end if
+                  if (KORD(2) == 0) then
+                     call repeat_step()
+                     return
+                  end if
+                  call back_up_step()
+                  return
+               end if
+               if (me%kord1i == 13) then
+                  call find_next_tmark()
+                  return
+               end if
+               if (me%kord1i > 13) then
+                  call errors_ignored()
+                  return
+               end if
+               if (abs(me%g(1,1)) >= me%hmin) then
+                  if (me%kord1i == 11) then
+                     ! SET LSC=0 IF NOISE NO LONGER APPEARS TO LIMIT PRECISION
+                     ! OR IF THE END OF THE STARTING PHASE HAS BEEN REACHED
+                     me%lsc = 0
+                     call after_step_tests()
+                     return
+                  end if
+                  call reduce_stepsize()
+                  return
+               end if
+               if (KORD(2) == 0) then
+                  if (me%kord1i == 11) then
+                     call update_for_next_step()
+                     return
+                  end if
+                  ! go on with the current step size although the error is too big
+                  ! PROCEED WITH CURRENT STEPSIZE DESPITE ERROR BEING TOO BIG
+                  me%g(1,1) = me%xi(1)
+                  TSPECS(2) = me%g(1,1)
+                  me%emax = C0
+                  me%linc = 0
+                  if (me%kord1i < 2) then
+                     call after_correction()
+                     return
+                  end if
+                  call test_noise_and_start()
+                  return
+               end if
+               call errors_ignored()
+               return
+            end if
+            me%kord2i = 1
+            call find_next_tmark()
+         end subroutine after_return_to_user
+
+         recursive subroutine errors_ignored()
+            !! the errors were ignored: the computation can not continue
+            ! ERROR MESSAGES HAVE BEEN IGNORED -- COMPUTATION CAN NOT CONTINUE
+            me%kord1i = 1
+            call report_step_error()
+         end subroutine errors_ignored
+
+         recursive subroutine discontinuity_steps()
+            !! the steps after a discontinuity
+            me%kord1i = 2
+            me%ldis = me%ldis + 1
+            me%aa_tp = me%disadj / me%g(1,1)
+            if (me%kis >= 1000) then
+               if (me%ldis == 2) then
+                  if (me%kqmaxs <= 3) then
+                     me%ldis = 0
+                     me%erep = abs(me%erep)
+                     TSPECS(2) = me%g(1,1)*min(min(me%aa_tp, me%aa_tp**2), &
+                                             (CP25 * EXR/me%emax)**0.333333333_wp)
+                     call start_new_integration()
+                     return
+                  end if
+                  me%linc = -5
+                  if (me%iop(9) == 0) me%kis = 1001
+                  call update_for_next_step()
+                  return
+               end if
+               if (me%iop(9) == 0) me%kis = me%kis + 1
+               if (me%kqmaxs <= me%ldis + 2) me%kis = me%ldis + 1
+               me%linc = min(me%linc, me%ldis-2)
+            end if
+            if (me%ldis > 2*me%kqmaxs) then
+               me%erep = abs(me%erep)
+               me%ldis = 0
+               if (me%emax > me%erep) then
+                  call estimated_error_too_big()
+                  return
+               end if
+               call test_noise_and_start()
+               return
+            end if
+            if (me%aa_tp >= me%hincc**(me%linc+2)) then
+               if ((me%ldis /= 3) .and. (me%aa_tp > dble(me%kqmaxs))) me%lsc = 1
+               me%eimin = CP5
+               me%eave = me%eave * me%aa_tp**8
+            end if
+            if (me%lsc == 2) then
+               call test_hmin_at_start_end()
+               return
+            end if
+            if (me%emax > EXR) then
+               call repeat_step()
+               return
+            end if
+            call test_noise_and_start()
+         end subroutine discontinuity_steps
+
+         recursive subroutine report_step_error()
+            !! error processing: the message for an error in the step
+            ! ERROR PROCESSING
+            me%fdat(1) = me%tn
+            me%fdat(2) = me%g(1,1)
+            me%idat(1) = me%kstep
+            me%itolep = max(me%neptol, -me%neptol - 1)
+            J = 3
+            if (me%kord1i >= 7) then
+               J = 4
+               me%fdat(3) = me%hmin
+            end if
+            if (me%kord1i == 3) then
+               me%fdat(3) = C0
+               me%idat(2) = me%itolep
+               me%idat(3) = me%itolep + me%ntolf - 1
+            else if (me%kord1i > 3) then
+               me%fdat(J) = me%emax
+               me%idat(2) = me%kemax
+               me%idat(3) = me%itolep
+               me%idat(4) = me%itolep + me%ntolf - 1
+               me%fdat(J+1) = F(me%idat(4))
+               if (me%kord1i == 6) then
+                  ! the new value for the offending tolerance (used after the return for the noise diagnostic)
+                  me%idat(5) = me%idat(4)
+                  me%fdat(7) = 32.0_wp * abs(me%emax) * me%fdat(J+1)
+                  me%fdat(J+2) = me%fdat(7)
+               end if
+               if (me%neptol < 0) then
+                  me%idat(6) = me%idat(4)
+                  me%idat(5) = me%idat(4) + 1
+                  me%fdat(J+2) = F(me%idat(5))
+                  me%fdat(J+3) = me%fdat(J+1) * me%fdat(J+2)
+               end if
+            end if
+            ! the message
+            ERRTXT = 'at t = ' // str(me%tn) // ', step ' // str(me%kstep) // &
+                     ', h = ' // str(me%g(1,1)) // ': '
+            select case (me%kord1i)
+            case (1)
+               ERRTXT = ERRTXT // 'a previously reported error was fatal.'
+            case (2)
+               ERRTXT = ERRTXT // 'the output points are not properly ordered: TSPECS(' // &
+                        str(me%idat(2)) // ') = ' // str(me%fdat(3)) // '.'
+            case (3)
+               ERRTXT = ERRTXT // 'an error tolerance of 0 requires setting special flags.' // &
+                        ' Tolerance ' // str(me%idat(2)) // ' is F(' // str(me%idat(3)) // ') = 0.'
+            case default
+               select case (me%kord1i)
+               case (4); ERRTXT = ERRTXT // 'the step size was reduced too fast; doing a restart.'
+               case (5); ERRTXT = ERRTXT // 'h is so small that t + h = t.'
+               case (6); ERRTXT = ERRTXT // 'the error tolerance is too small.'
+               case (7); ERRTXT = ERRTXT // 'the step size at the end of the start is < HMIN = ' // &
+                                  str(me%hmin) // '.'
+               case (8); ERRTXT = ERRTXT // 'the error estimates require a step size < HMIN = ' // &
+                                  str(me%hmin) // '.'
+               end select
+               if (me%idat(2) < 1) then
+               ! (no error estimate yet: nothing more to say)
+               else
+               ERRTXT = ERRTXT // ' (Estimated error)/(requested error) for equation ' // &
+                        str(me%idat(2)) // ' is ' // str(me%fdat(J)) // '.'
+               if (me%neptol < 0) then
+                  ERRTXT = ERRTXT // ' Tolerance ' // str(me%idat(3)) // ' is F(' // &
+                           str(me%idat(4)) // ') * F(' // str(me%idat(5)) // ') = ' // &
+                           str(me%fdat(J+1)) // ' * ' // str(me%fdat(J+2)) // ' = ' // &
+                           str(me%fdat(J+3)) // '.'
+                  if (me%kord1i == 6) ERRTXT = ERRTXT // ' Replacing F(' // str(me%idat(6)) // &
+                                               ') with ' // str(me%fdat(7)) // '.'
+               else
+                  ERRTXT = ERRTXT // ' Tolerance ' // str(me%idat(3)) // ' is F(' // &
+                           str(me%idat(4)) // ') = ' // str(me%fdat(J+1)) // '.'
+                  if (me%kord1i == 6) ERRTXT = ERRTXT // ' Replacing F(' // str(me%idat(5)) // &
+                                               ') with ' // str(me%fdat(7)) // '.'
+               end if
+               end if
+            end select
+            K = me%kord1i
+            me%kord1i = KORD1_ERR(K)
+            call me%report('DIVAA', ERRTXT, fatal=(K == 1))
+            ! RETURN TO USER
+            me%kord2i = -1
+            KORD(1) = me%kord1i
+            call wait_for_user()
+         end subroutine report_step_error
+
+    end subroutine divaa
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  This subroutine restores the difference table to its state
+!  at the beginning of the current step.  if the integration order
+!  was increased, it is reduced. the common array xi is also
+!  restored to its state at the beginning of the step. if the
+!  stepsize is not being changed, the array v used to compute
+!  integration coefficients is restored.
+!
+!### History
+!  * 1987-12-07 DIVABU Krogh   Initial code.
+
+    recursive subroutine divabu(me, f, kord)
+
+    class(diva_class), intent(inout) :: me
+
+    integer, intent(inout) :: kord(*)  !! the DIVA `kord` array (integration orders)
+    real(wp), intent(inout) :: f(*)    !! the DIVA `f` array (difference tables)
+
+    integer :: i, l, kqq, j, k
+    real(wp) :: tpd
+
+    real(wp), parameter :: c0 = 0.0_wp
+    real(wp), parameter :: c2 = 2.0_wp
+
+    ! ********
+    ! begin loop to back up difference tables
+    ! ********
+    l = me%ndtf - 1
+    do i = 1, me%nte
+         kqq = kord(i + 3)
+         ! equation is not stiff
+         if (kqq > 2) then
+            if (f(l + kqq) == c0) then
+               ! order was increased, and thus must be decreased
+               kqq = kqq - 1
+               kord(i + 3) = kqq
+            end if
+         end if
+         j = min(kqq, me%ksc)
+         me%kqmaxi = max(me%kqmaxi, kqq)
+         if (kqq /= 1) f(l + kqq + 1) = 0.0_wp
+         ! back up for backward differences
+         do k = 1, j
+            f(l + k) = f(l + k) - f(l + k + 1)
+         end do
+         if (kqq > me%ksc) then
+            ! back up for modified divided differences
+            do k = j+1, kqq
+               f(l + k) = (f(l+k) - f(l+k+1)) / me%beta(k)
+            end do
+         end if
+         f(l + kqq + 1) = f(l + kqq + 1) / me%beta(kqq + 1)
+         l = l + me%numdt
+    end do
+! end of loop to back up difference tables
+
+    ! ********
+    ! back up xi to beginning of the step
+    ! ********
+    i = me%ksc + 1
+    if (i <= me%iop(11)) then
+        tpd = me%xi(1)
+        ! check below needed when starting?
+        if (tpd /= me%xi(2)) then
+            do k = i, me%iop(11)
+                me%xi(k - 1) = me%xi(k) - tpd
+            end do
+            call last_xi()
+        end if
+    else if (i == me%iop(11) + 1) then
+        call last_xi()
+    end if
+    me%kqicon = -1
+    me%icf = me%ne
+    me%ics = 1
+    me%ldt = 1
+
+    contains
+
+        subroutine last_xi()
+            !! set the last XI
+            me%xi(me%iop(11)) = c2 * me%xi(me%iop(11) - 1)
+            if (me%iop(11) /= 2) me%xi(me%iop(11)) = me%xi(me%iop(11)) - me%xi(me%iop(11) - 2)
+        end subroutine last_xi
+
+    end subroutine divabu
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  THIS SUBROUTINE RETURNS THE FOLLOWING DATA FROM COMMON
+!
+!  * ID(1) = KEMAX  =  INDEX OF EQUATION WITH LARGEST ERROR ESTIMATE
+!  * ID(2) = KSTEP  =  CURRENT STEP NUMBER
+!  * ID(3) = NUMDT  =  NUMBER OF DIFFERENCES USED FOR EACH EQUATION
+!  * ID(4) =           RESERVED FOR FUTURE USE
+!  * ID(5) =           RESERVED FOR FUTURE USE
+!  * RD(1) = EMAX   =  MAX. RATIO OF ESTIMATED ERROR TO REQUESTED ERROR
+!  * RD(2) =           RESERVED FOR FUTURE USE
+!  * RD(3) =           RESERVED FOR FUTURE USE
+!
+!### History
+!  * 1987-12-07 DIVACO Krogh   Initial code.
+
+    recursive subroutine divaco(me, id, rd)
+
+    class(diva_class), intent(inout) :: me
+
+    integer, intent(out)  :: id(5) !! `[kemax, kstep, numdt, 0, 0]`
+    real(wp), intent(out) :: rd(3) !! `[emax, 0, 0]`
+
+    id = [me%kemax, me%kstep, me%numdt, 0, 0]  ! id(4:5) are reserved
+    rd = [me%emax, 0.0_wp, 0.0_wp]       ! rd(2:3) are reserved
+
+    end subroutine divaco
+!*************************************************************************
+
+!*************************************************************************
+!>
+! This subroutine:
+!
+!  1. Corrects y for equations which are not stiff
+!  2. Estimates errors
+!  3. Selects integration orders
+!  4. Tests if noise limits the precision
+!
+!### History
+!  * 1988-08-25 DIVACR Krogh   Fix bug in relative error test.
+!  * 1988-01-15 DIVACR Krogh   Initial code.
+
+    recursive subroutine divacr(me, y, f, kord, tol, lgroup)
+
+    class(diva_class), intent(inout) :: me
+    real(wp), intent(inout) :: y(*) !! vector of predicted values on entry, and of corrected
+                                    !! values when the return is made.
+    real(wp), intent(inout) :: f(*) !! derivatives and difference tables
+    integer, intent(inout) :: kord(*) !! `kord(4:nte+3)` are the integration orders
+    real(wp), intent(inout) :: tol(*) !! vector containing error tolerances (and possibly
+                                      !! relative error factors, which are updated).
+    integer, intent(in) :: lgroup(*)  !! vector indicating how error tolerances are to be grouped
+                                      !! (and possibly how integration orders are to be grouped).
+
+    integer :: kql     !! the integration order at the start
+    integer :: kqn     !! the integration order at the end
+    integer :: kqd     !! `max(2, integration order)`
+    integer :: jlgrep  !! the first entry of `lgroup` for the current error tolerance rule
+    integer :: ll      !! for the groups of equations of the integration order control
+    integer :: l, i, j, k, next
+    real(wp) :: e      !! (estimated error) / (requested accuracy)
+    real(wp) :: ei     !! what `e` would be with the step size increased
+    real(wp) :: ercoef !! (error coefficient of the formula) / `eps`
+    real(wp) :: rnd    !! usually the current estimated error; for deciding if noise
+                       !! limits the precision
+    real(wp) :: rnoise !! compared with `rbq` in the preliminary noise test
+    real(wp) :: s      !! estimate of (step size) * (eigenvalue of the Jacobian)
+    real(wp) :: tpp    !! usually the same as `tps3`
+    real(wp) :: tps1   !! the difference of order `kqq - 2`
+    real(wp) :: tps2   !! the difference of order `kqq - 1`
+    real(wp) :: tps3   !! the difference of order `kqq`: the last one used in the corrector
+    real(wp) :: tps4   !! the difference of order `kqq + 1`
+    real(wp) :: tp2, tps5, tps6, tps7
+    logical :: print_eq
+
+    ! what to do after the order selection
+    integer, parameter :: order_increased = 1 !! order increased (3250)
+    integer, parameter :: order_changed   = 2 !! order changed (3260)
+    integer, parameter :: order_same      = 3 !! order not changed (3270)
+    integer, parameter :: in_group        = 4 !! not the last equation in an order group (3290)
+
+    real(wp), parameter :: cm8 = -8.0_wp
+    real(wp), parameter :: cm2 = -2.0_wp
+    real(wp), parameter :: cmp5 = -0.5_wp
+    real(wp), parameter :: c0 = 0.0_wp
+    real(wp), parameter :: cq3125 = 0.03125_wp
+    real(wp), parameter :: cp1 = 0.1_wp
+    real(wp), parameter :: cp125 = 0.125_wp
+    real(wp), parameter :: cp25 = 0.25_wp
+    real(wp), parameter :: cp5 = 0.5_wp
+    real(wp), parameter :: cp8 = 0.8_wp
+    real(wp), parameter :: c1 = 1.0_wp
+    real(wp), parameter :: c1p4 = 1.4_wp
+    real(wp), parameter :: c2 = 2.0_wp
+    real(wp), parameter :: c4 = 4.0_wp
+    real(wp), parameter :: c10 = 10.0_wp
+    real(wp), parameter :: c20 = 20.0_wp
+    real(wp), parameter :: c40 = 40.0_wp
+    real(wp), parameter :: c1000 = 1000.0_wp
+    !> for each kind of error tolerance, the factor for its exponential averaging
+    real(wp), parameter :: ref(4) = [c1, 0.9375_wp, 0.75_wp, cp5]
+    !> limits on the estimated error with the step size increased (for each order):
+    !> a little more conservative about increasing the step at low orders
+    real(wp), parameter :: eibnd(kdim-1) = [0.1_wp, 0.1_wp, 0.14_wp, 0.19_wp, 0.26_wp, &
+                                            0.36_wp, 0.50_wp, 0.69_wp, 0.94_wp, &
+                                            (c1, j = 10, kdim-1)]
+
+    ! for the diagnostic output (option 10)
+    character(len=*), parameter :: fmt_row = '(I4, I3, I4, 1P, 11ES11.3)'
+
+    l = me%ndtf - 1
+    if (me%ics /= 1) l = l + (me%ics - 1) * me%numdt
+    do i = me%ics, me%icf
+        if (me%nkdko /= 0) me%kordi = kord(me%nkdko + i - 1)
+        me%iy = me%iy + abs(me%kordi)
+        kql = kord(i + 3)
+        kqn = abs(kql)
+        kqd = max(2, kqn)
+
+        ! ********
+        ! obtain the error tolerance specified by the user
+        ! ********
+        if (i > me%ilgrep) then
+            me%itolep = abs(me%itolep) + 1
+            me%cr_eps = tol(me%itolep)
+            me%ilgrep = lgroup(me%itolep)
+            if (me%ilgrep <= 0) then
+                ! not a simple absolute error test
+                jlgrep = me%ilgrep
+                ! get old relative error factor
+                tps6 = tol(me%itolep + 1)
+                me%ilgrep = lgroup(me%itolep + 1)
+                me%itolep = -me%itolep - 1
+                if (jlgrep == 0) then
+                    ! no check on the error estimate is to be made (eps = -1)
+                    if (me%cr_eps + c1 /= 0) then
+                        call bad_tolerance(); return
+                    end if
+                else
+                    if (jlgrep < -1) then
+                        ! compute new relative error factor
+                        tps1 = c0
+                        do j = i, me%ilgrep
+                            tps1 = tps1 + abs(f(j))
+                        end do
+                        tps1 = abs(me%g(1,1)) * tps1 / real(me%ilgrep - i + 1, wp)
+                        if (me%lsc > 2) then
+                            ! on first 3 steps increase tps6 when computing rel. error factor
+                            tps6 = max(c4 * tps1, tps6)
+                        end if
+                        ! on the first time through the first step, the
+                        ! relative error factor is not stored
+                        if (me%lsc /= 7) then
+                            tps6 = max(tps1, tps6)
+                            tol(-me%itolep) = tps6 * ref(-jlgrep - 1)
+                        end if
+                    end if
+                    ! compute absolute error tolerance
+                    me%cr_eps = me%cr_eps * tps6
+                    if (me%cr_eps <= c0) then
+                        call bad_tolerance(); return
+                    end if
+                end if
+            else if (me%cr_eps <= c0) then
+                call bad_tolerance(); return
+            end if
+        end if
+
+        ! ********
+        ! obtain information used for error estimation, order selection, etc.
+        ! ********
+        tpp = f(i) - f(l + 1)
+        tps3 = tpp
+        tps4 = tpp - f(l + kqd + 1)
+        tps2 = tpp + f(l + kqd)
+        tps1 = tpp + f(l + kqd - 1)
+        e = abs(tps3) + abs(tps4)
+        rnd = e
+        ei = e + abs(tps2)
+        ercoef = abs(me%gs(kqn + 1)) / me%cr_eps
+        if (kql < 4) then
+            if (me%lsc <= 2) then
+                if (kql < 2) call order_one()
+            else
+                ! logic associated with starting the integration
+                tps4 = c0
+                if (me%lsc < 5) then
+                    ! second and third steps
+                    if (me%lsc == 4) tpp = cp8 * tpp  ! adjust correction made on second step
+                    ! adjust estimated errors
+                    e = abs(tps3)
+                    rnd = c4 * e
+                else
+                    ! first step
+                    e = e * cq3125
+                    tps3 = c0
+                    f(l + 4) = c0
+                    s = c0
+                    if (me%lsc == 7) then
+                        ! first time through the first step
+                        f(l + 4) = tpp
+                    else
+                        tpp = f(i) - f(l + 5)
+                        tps4 = tpp
+                        e = c2 * abs(tps4)
+                    end if
+                    f(l + 5) = f(i)
+                end if
+            end if
+        end if
+
+        ! ********
+        ! noise test and error estimate
+        ! ********
+        e = e * ercoef
+        rnoise = c0
+        if (.not. (me%cr_eps < c0)) then
+            tps5 = abs(f(l + 2)) + abs(f(i))
+            if (tps5 /= c0) call noise_test()
+            ! ********
+            ! compute error estimates and information for selecting the stepsize
+            ! ********
+            if (e >= abs(me%emax)) then
+                call store_emax()
+            else if (.not. (-e <= abs(me%emax))) then
+                me%snoise = rnoise
+                me%dnoise = rnd
+                me%noiseq = kqd
+                call store_emax()
+            end if
+            ! determine how much stepsize can be increased
+            ei = ei * ercoef * me%sigma(kqd)
+            me%eimax = max(me%eimax, ei)
+            if (me%linc > 0) then
+                k = 0
+                do
+                    if (ei >= min(me%eimin, eibnd(kqn))) then
+                        me%linc = k
+                        exit
+                    end if
+                    k = k + 1
+                    if (k == me%linc) exit
+                    ei = ei * me%sigma(kqd)
+                end do
+            end if
+        end if
+
+        ! ********
+        ! select the integration order
+        ! ********
+        if (me%iop(19) == 0) then
+            next = select_order()
+        else
+            next = grouped_order()
+        end if
+        select case (next)
+        case (order_increased)
+            f(l + kqn + 1) = -f(l + kqd + 1)
+            if (me%lsc > 0) f(l + kqn + 1) = f(l + 1) - f(i)
+            kord(i + 3) = kqn
+            call order_bookkeeping()
+        case (order_changed)
+            kord(i + 3) = kqn
+            call order_bookkeeping()
+        case (order_same)
+            call order_bookkeeping()
+        end select
+
+        ! ********
+        ! determine if time to store the solution (optional), and correct
+        ! ********
+        if (store_solution()) then
+            do k = 1, me%kordi
+                y(me%iy - k) = y(me%iy - k) + me%g(kql + 1, k) * tpp
+            end do
+        end if
+
+        ! ********
+        ! diagnostic output (option 10)
+        ! ********
+        if (me%iop(10) > 0) then
+            if (i == 1) then
+                me%idat(1) = me%kstep
+                me%idat(2) = me%lsc
+                me%idat(3) = me%ksc
+                me%idat(4) = me%iop(11)
+                me%fdat(1) = me%tn
+                me%fdat(2) = me%g(1,1)
+                me%fdat(3) = me%eimin
+                me%fdat(4) = me%eave
+                me%fdat(5) = me%sigma(me%iop(11))
+                me%fdat(6) = me%robnd
+                write (me%message_unit, '(A,I0,A,1P,ES16.8,A,ES12.5,A,I0,A,ES9.2,A,ES11.4,A,I0,A,I0,A,ES11.4,A,ES11.4)') &
+                    'KSTEP=', me%kstep, ' T=', me%tn, ' H=', me%g(1,1), ' LSC=', me%lsc, &
+                    ' EIMIN=', me%eimin, ' EAVE=', me%eave, ' KSC=', me%ksc, ' SIGMA(', me%iop(11), &
+                    ')=', me%sigma(me%iop(11)), ' RQ=', me%robnd
+                write (me%message_unit, '(A)') '   I KQ  LI          E         EI        EPS          F' // &
+                    '   high order predicted differences (4)          RNOISE      STIFF       BETA'
+                me%koutko = me%noutko
+            end if
+            print_eq = .true.
+            if (me%koutko /= 0) then
+                if (kord(me%koutko) > 0) then
+                    if (i < kord(me%koutko)) then
+                        print_eq = .false.
+                    else
+                        me%koutko = me%koutko + 1
+                    end if
+                else
+                    if (i >= abs(kord(me%koutko))) me%koutko = me%koutko + 1
+                end if
+            end if
+            if (print_eq) then
+                me%idat(1) = i
+                me%idat(2) = kql
+                me%idat(3) = me%linc
+                me%fdat(1) = e
+                me%fdat(2) = ei
+                me%fdat(3) = me%cr_eps
+                me%fdat(4) = f(i)
+                me%fdat(5) = tps1
+                me%fdat(6) = tps2
+                me%fdat(7) = tps3
+                me%fdat(8) = tps4
+                me%fdat(9) = rnoise
+                me%fdat(10) = 0.0_wp
+                if (kql == 1) me%fdat(10) = s
+                me%fdat(11) = me%beta(kqd)
+                write (me%message_unit, fmt_row) i, kql, me%linc, me%fdat(1:11)
+            end if
+            if (i == me%nte) me%iop(10) = me%iop(10) - 1
+        end if
+        l = l + me%numdt
+    end do
+
+    contains
+
+        subroutine store_emax()
+            !! store parameters associated with the largest value of e
+            me%emax = e
+            me%kemax = i
+            me%neptol = me%itolep
+        end subroutine store_emax
+
+        subroutine bad_tolerance()
+            !! error tolerance is specified improperly
+            me%kemax = i
+            me%neptol = me%itolep
+            me%linc = -3
+            me%erep = -abs(me%erep)
+        end subroutine bad_tolerance
+
+        subroutine order_one()
+            !! integration order = 1 is treated as a special case
+            tpp = tpp + f(l + 2)
+            if (me%beta(2) >= c1p4) ei = ei * c1000
+            ! estimate new value for s
+            s = f(l + 4)
+            if (s /= c0) then
+                s = max(cm8, c2 * me%beta(2) * (tps1 - tps2 - f(l + 5)) / s)
+                ! modify tpp (to get better stability characteristics)
+                if (.not. (s >= cmp5)) tpp = tpp * max(cp25, (cm2 - c2 * s) / (s * s))
+                tps4 = tps4 * abs(s)
+            end if
+            e = cp25 * (e + abs(tps4))
+            ei = ei + abs(tps4 * s)
+            ! store information required to estimate s on next step
+            f(l + 4) = tpp
+            f(l + 5) = f(i)
+        end subroutine order_one
+
+        subroutine noise_test()
+            !! noise test (`tps5 /= 0`)
+            rnoise = rnd / tps5
+            if (rnoise > me%rbq(kqd)) then
+                if (.not. (rnoise < c1)) then
+                    tps4 = 1.1_wp * rnd
+                    tps3 = rnd
+                end if
+                return
+            end if
+            ! noise is apparently slowing convergence of the differences.  reduce ei
+            ei = rnd
+            tps5 = abs(eeps2 * y(me%iy - 1)) / me%cr_eps
+            if (tps5 < abs(e)) then
+                if (me%lsc > 0) return
+            else
+                e = tps5
+                rnoise = c0
+            end if
+            e = -abs(e)
+            if (me%eimin > cp1) ei = (c10 * me%eimin) * ei
+            ! compute reduction to be made in ei
+            if (rnoise > (c20 * me%rbq(kqd))) return
+            k = -6 - me%lsc
+            ! reduce ei when noise apparently limits precision
+            do
+                if (k <= 0) exit
+                k = k - 1
+                ei = cp5 * ei
+                if (.not. (ei > me%eimin)) exit
+            end do
+        end subroutine noise_test
+
+        integer function select_order() result(next)
+            !! select the integration order: sets `kqn`, and
+            !! returns what is to be done next.
+            integer, parameter :: increase = 1, to_one = 2, decrease = 3, no_change = 4
+            integer :: action
+            if (me%lsc <= 0) then
+                action = check_order()
+            else if (me%lsc < 3) then
+                ! special order selection when starting
+                if (c40 * min(abs(tps4), abs(tps3)) > abs(tps2)) then
+                    if (me%cr_eps /= -c1) me%lsc = 2
+                end if
+                if (abs(tps4) < abs(tps3)) then
+                    if (c4 * abs(tps4) <= abs(tps2)) then
+                        action = try_increase()
+                    else
+                        action = no_change
+                    end if
+                else
+                    action = check_order()
+                end if
+            else if (me%lsc == 3) then
+                action = no_change
+            else if (me%lsc == 5) then
+                if (s + 0.125_wp < 0) then
+                    action = to_one
+                else
+                    action = try_increase()
+                end if
+            else if (me%lsc <= 6) then
+                action = try_increase()
+            else
+                action = no_change
+            end if
+
+            select case (action)
+            case (increase)
+                kqn = kqn + 1
+            case (to_one)
+                kqn = 1
+            case (decrease)
+                kqn = kqn - 1
+            end select
+            if (kql == 0) then
+                call group_order_selected()
+                next = order_same
+                return
+            end if
+            select case (action)
+            case (increase)
+                next = order_increased
+            case (to_one)
+                ! when order is reduced to 1 with adams method set f(l+4)=0
+                f(l + 4) = c0
+                next = order_changed
+            case (decrease)
+                f(l + kqd) = f(l + kqd) + tpp
+                next = order_changed
+            case default
+                next = order_same
+            end select
+        end function select_order
+
+        integer function check_order() result(action)
+            !! check if order can be increased or should be decreased
+            integer, parameter :: to_one = 2, decrease = 3, no_change = 4
+            tps5 = me%robnd * abs(tps4)
+            tps6 = me%robnd * (tps5 + abs(tps3))
+            tps7 = abs(tps1) + abs(tps2)
+            if (tps5 >= abs(tps3)) then
+                ! check if order should be decreased
+                if (tps6 < tps7 .or. tps5 < abs(tps3 - tps4) .or. &
+                    ((tps3 == tps4) .and. (me%lsc <= 0)) .or. kqn < 2) then
+                    action = no_change
+                else if (kqn > 2) then
+                    action = decrease
+                else
+                    action = to_one
+                end if
+            else if (tps6 >= tps7) then
+                action = no_change
+            else
+                action = try_increase()
+            end if
+        end function check_order
+
+        integer function try_increase() result(action)
+            !! increase the order, if allowed
+            integer, parameter :: increase = 1, no_change = 4
+            if (kqn >= me%maxkqi) then
+                action = no_change
+            else
+                action = increase
+            end if
+        end function try_increase
+
+        integer function grouped_order() result(next)
+            !! equations are grouped to use the same integration order (option 19)
+            if (i > 1 .and. i <= me%cr_ilgror) then
+                ! not the first equation in the group
+                if (me%cr_jlgror == 0) then
+                    next = order_same
+                    return
+                else if (me%cr_jlgror > 0) then
+                    next = select_order()
+                    return
+                end if
+                ! accumulate variables used in order selection
+                me%cr_tempao = me%cr_tempao + abs([tps1, tps2, tps3, tps4])
+            else
+                if (i <= 1) me%cr_itolor = me%iop(19)
+                me%cr_jlgror = kord(me%cr_itolor)
+                me%cr_itolor = me%cr_itolor + 1
+                if (me%cr_jlgror > 0) then
+                    ! orders in current group can be different
+                    me%cr_ilgror = me%cr_jlgror
+                    next = select_order()
+                    return
+                end if
+                me%cr_ilgror = kord(me%cr_itolor)
+                me%cr_itolor = me%cr_itolor + 1
+                if (me%cr_jlgror == 0 .or. (me%cr_jlgror < -2 .and. kqd + me%cr_jlgror >= 0)) then
+                    ! order is not going to be changed
+                    me%cr_jlgror = 0
+                    next = order_same
+                    return
+                end if
+                ! initialize for accumulating variables used in order selection
+                me%cr_iord = i
+                me%cr_kqlord = kql
+                me%cr_tempao = abs([tps1, tps2, tps3, tps4])
+            end if
+            if (i /= me%cr_ilgror) then
+                next = in_group
+            else
+                ! last equation in the group: go select the integration order
+                kql = 0
+                tps1 = me%cr_tempao(1)
+                tps2 = me%cr_tempao(2)
+                tps3 = me%cr_tempao(3)
+                tps4 = me%cr_tempao(4)
+                next = select_order()
+            end if
+        end function grouped_order
+
+        subroutine group_order_selected()
+            !! the integration order for a group of equations has been selected
+            kql = me%cr_kqlord
+            if (kqn == abs(kql)) then
+                call order_unchanged()
+            else if (kqn > abs(kql)) then
+                if (me%cr_jlgror == -2) then
+                    kqn = abs(kql)
+                    call order_unchanged()
+                else
+                    call store_group_order()
+                end if
+            else
+                if (me%cr_jlgror >= -2) then
+                    call store_group_order()
+                else
+                    ! integration order was selected outside permitted range
+                    kqn = abs(kql)
+                    call order_unchanged()
+                end if
+            end if
+        end subroutine group_order_selected
+
+        subroutine order_unchanged()
+            !! integration order of a group is not going to be changed
+            if ((kql /= 1) .or. (me%lsc > 0)) then
+                call store_group_order()
+            else
+                call adams_order_one()
+            end if
+        end subroutine order_unchanged
+
+        subroutine adams_order_one()
+            !! set 4-th entry in difference tables so that standard
+            !! adams method is used when kql=1
+            do k = me%cr_iord, i
+                f(me%ndtf + k*me%numdt - me%numdt + 3) = c0
+            end do
+        end subroutine adams_order_one
+
+        subroutine store_group_order()
+            !! store results for the equations in the group
+            ll = me%ndtf + me%numdt * me%cr_iord - me%numdt
+            do j = me%cr_iord, i
+                kord(j + 3) = kqn
+                if (kqn < kql) then
+                    f(ll + kqd - 1) = f(ll + kqd - 1) + (f(j) - f(ll))
+                else
+                    if (kqn > kql) f(ll + kqn) = f(ll + kqd)
+                    f(ll + kqd) = c0
+                end if
+                ll = ll + me%numdt
+            end do
+            if (kqn == 1) call adams_order_one()
+        end subroutine store_group_order
+
+        subroutine order_bookkeeping()
+            !! maximum integration orders
+            me%kqmaxi = max(kqn, me%kqmaxi)
+            if (me%cr_eps > c0) me%kqmaxs = max(kqn, me%kqmaxs)
+            f(l + kqd + 1) = c0
+        end subroutine order_bookkeeping
+
+        logical function store_solution() result(correct)
+            !! determine if it is time to store the solution (optional).
+            !! returns false if the correction is not to be done.
+            correct = .true.
+            if (kqn > me%kis) return
+            if (me%kis >= 1000) then
+                tp2 = max(1.5_wp, real(kqn, wp) * c2 ** (1001 - me%kis)) * abs(tps4)
+                do
+                    if (.not. (tp2 > abs(f(l + kqn)))) exit
+                    if (kqn > kql) exit
+                    kqn = kqn - 1
+                    if (kqn <= 1) then
+                        kqn = 1
+                        exit
+                    end if
+                end do
+                kord(i + 3) = kqn
+                if (i == 1) me%lkqmax = 0
+                me%lkqmax = max(kqn, me%lkqmax)
+                me%kqmaxi = me%lkqmax
+                if (me%kis == 1000) then
+                    if (i == me%kemax) me%emax = real(8 + kqn**2, wp) * abs(me%emax)
+                    correct = .false.
+                end if
+            else if ((e /= c0) .and. (me%cr_eps > c0)) then
+                if (me%iop(9) > 0) then
+                    if (abs(e)*real(me%kis - kqn + 2, wp)**(kqn + 1) <= 1.0e-2_wp) return
+                end if
+                me%kis = -1
+            end if
+        end function store_solution
+
+    end subroutine divacr
+!*************************************************************************
+
+!*************************************************************************
+!>
+! SUBROUTINE TO COMPUTE COEFFICIENTS REQUIRED FOR INTEGRATING
+! ORDINARY DIFFERENTIAL EQUATIONS
+!
+!### History
+!  * 1988-05-20 DIVAHC Krogh   Initial code.
+
+    recursive subroutine divahc(me)
+
+    class(diva_class), intent(inout) :: me
+
+    integer :: k, n, j
+    real(wp) :: tp1, tp2, temp, tp
+
+    real(wp), parameter :: c0     = 0.0_wp
+    real(wp), parameter :: cp1    = 0.1_wp
+    real(wp), parameter :: crbqi  = 0.421875_wp
+    real(wp), parameter :: cp5    = 0.5_wp
+    real(wp), parameter :: cp5625 = 0.5625_wp
+    real(wp), parameter :: c1     = 1.0_wp
+    real(wp), parameter :: c1p125 = 1.125_wp
+
+    real(wp), parameter :: b(kdim+maxord) = [( 1.0_wp / real(k*(k+1), wp), k = 1, kdim+maxord )] !! `b(k) = 1/(k*(k+1))`
+
+    ! set step number of method
+    me%iop(11) = min(me%kqmaxi + 1, kdim)
+
+    if (me%kqicon < 0) then
+        ! ********
+        ! stepsize just changed: set constants depending on new stepsize
+        ! ********
+        me%kqmxil = me%kqmaxi
+        tp1 = me%g(1,1)
+        me%hc_gg(1) = tp1 * tp1
+        me%g(1, 2) = me%hc_gg(1) * cp5
+        do k = 3, me%maxint
+            me%hc_gg(k - 1) = me%g(1, k - 1) * tp1
+            me%g(1, k) = me%hc_gg(k - 1) / real(k, wp)
+        end do
+        ! set constants indicating step change
+        me%kqicon = 0
+        me%kqmxip = 1
+        me%ksc = 1
+        if (me%lsc >= 7) then
+            ! special set-up of constants on the very first step
+            me%hincc = c1p125
+            me%lincd = 6
+            me%lincq = 12
+            if (.not. (me%hinc > c0)) then
+                me%lincd = -2
+                me%linc = -2
+                me%robnd = c1
+            end if
+            me%sigma(1) = 1.0_wp
+            me%beta(1) = c1
+            do n = 1, me%iop(11)
+                me%xi(n) = tp1
+                me%alpha(n) = c1
+                me%beta(n + 1) = c1
+                me%sigma(n + 1) = real(n + 1, wp) * me%sigma(n) * me%hincc
+            end do
+            temp = eeps16
+            me%rbq(1) = c1
+            me%rbq(2) = cp1
+            tp = crbqi
+            ! in the loop below rbq(k) is computed to be
+            ! approximately (3/4 ** ((k-1) ** 2 - 1) / 10
+            ! .5625 = (3/4) ** 2    tp = (3/4) ** (2*k -3)
+            do k = 3, kdim
+                temp = temp + temp
+                me%rbq(k) = max(temp, me%rbq(k - 1) * tp)
+                tp = tp * cp5625
+            end do
+        else
+            ! set-up after the first step
+            tp2 = me%xi(1)
+            me%xi(1) = tp1
+            me%beta(2) = tp1 / tp2
+            k = 2
+            if (.not. (me%hincc == me%hinc) .and. me%lsc == 0 .and. &
+                (me%kstep - me%ksstrt - me%kqmaxs) >= 10) then
+                me%hincc = c1
+                me%lincd = 0
+                do
+                    me%lincd = me%lincd + 1
+                    me%hincc = me%hincc * me%hinc
+                    if (.not. (me%hincc < 2.0_wp)) exit
+                end do
+                me%linc = (me%linc * (me%lincd + me%lincd)) / me%lincq
+                me%lincq = me%lincd + me%lincd
+                me%hincc = me%hinc
+            end if
+            call changing_parameters()
+        end if
+    else
+        if (me%kqmaxi > me%kqmxil) then
+            ! integration order was increased -- get new v's
+            me%kqmxil = me%kqmaxi
+            me%kqmxip = me%kqmxil + me%maxint
+            k = me%kqmxip
+            me%v(k) = b(k)
+            if (me%kqicon /= 1) then
+                do n = 2, me%kqicon
+                    k = k - 1
+                    me%v(k) = me%v(k) - me%alpha(n) * me%v(k + 1)
+                end do
+            end if
+        else
+            me%iop(11) = max(me%iop(11), me%kqmxil+1)
+        end if
+        if (me%iop(11) > me%ksc) then
+            ! compute parameters which are still changing as a
+            ! result of a change in the stepsize
+            tp2 = me%xi(me%ksc)
+            ! update constant step counter
+            me%ksc = me%ksc + 1
+            k = me%ksc
+            me%beta(k) = c1
+            call changing_parameters()
+        end if
+    end if
+
+    if (me%kqicon >= me%kqmxip) return
+
+    ! ********
+    ! compute integration coefficients which are still changing
+    ! ********
+    me%kqmxil = max(me%kqmaxi, me%kqmxil)
+    me%kqmxip = me%kqmxil + me%maxint
+    j = me%kqmxip - me%kqicon
+    n = me%kqicon + 1
+    me%kqicon = n
+    if (n == 1) then
+        ! initialize v and w
+        do k = 1, j
+            me%v(k) = b(k)
+            me%hc_w(k) = me%v(k)
+        end do
+    else
+        if (n == kdim) return
+        ! update v and initialize w
+        do k = 1, j
+            me%v(k) = me%v(k) - me%alpha(n) * me%v(k + 1)
+            me%hc_w(k) = me%v(k)
+        end do
+    end if
+    do
+        ! store integration coefficients
+        me%g(n + 1, 1) = me%g(1,1) * me%hc_w(1)
+        me%gs(n + 1) = me%g(n + 1, 1) - me%g(n, 1)
+        if (me%maxint >= 2) me%g(n + 1, 2) = me%hc_gg(1) * me%hc_w(2)
+        n = n + 1
+        if (n > me%kqmxil) exit
+        ! inner loop for computing integration coefficients
+        j = j - 1
+        do k = 1, j
+            me%hc_w(k) = me%hc_w(k) - me%alpha(n) * me%hc_w(k + 1)
+        end do
+    end do
+
+    contains
+
+        subroutine changing_parameters()
+            !! loop to compute new values of the parameters, from `k`, `tp2`
+            temp = me%hincc
+            do n = k, me%iop(11)
+                tp1 = tp2 + me%g(1,1)
+                tp2 = me%xi(n)
+                me%xi(n) = tp1
+                me%alpha(n) = me%g(1,1) / tp1
+                me%beta(n + 1) = me%beta(n) * (tp1 / tp2)
+                temp = max(temp, real(n, wp) * (me%alpha(n) * me%hincc))
+                me%sigma(n) = me%sigma(n - 1) * temp
+            end do
+            if (me%iop(11) /= kdim) me%xi(me%iop(11) + 1) = tp2 + me%g(1,1)
+        end subroutine changing_parameters
+
+    end subroutine divahc
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  SUBROUTINE TO DO INTERPOLATION FOR VARIABLE ORDER INTEG. ROUTINE
+!
+!### History
+!  * 1988-01-14 DIVAIN Krogh   Initial code.
+
+    recursive subroutine divain(me, t, y, f, kord)
+
+    class(diva_class), intent(inout) :: me
+    real(wp), intent(in) :: t(*) !! `t(1)` is the value of the independent variable
+                                 !! at which values are wanted, `t(2)` is the largest
+                                 !! distance from `tn` allowed for extrapolation.
+    real(wp), intent(inout) :: y(*) !! interpolated values are returned here, in the
+                                    !! same order as the solution in DIVA.
+    real(wp), intent(inout) :: f(*) !! the DIVA work array; interpolated derivatives
+                                    !! are returned in `f(1:nte)`.
+    integer, intent(in) :: kord(*)  !! the DIVA `kord` array.
+
+    integer :: ici    !! index offset in `c`: 0 for interpolation, 1 or 0 for differentiation,
+                      !! and d-1, d-2, ..., 0 for integration (d: the order of the equation)
+    integer :: idt    !! base index in the difference table
+    integer :: interp !! added to the integration order to get the order of the interpolation:
+                      !! `3 - kqmaxi` if `hi = 0`; 1 if `|hi| > |xi(1)|` and `hi*xi(1) < 0`;
+                      !! else 0 (the usual case)
+    integer :: integ  !! the number of integrations (< 0: differentiations, 0: interpolation);
+                      !! also a counter when computing the coefficients
+    integer :: iy     !! for computing `iyi`
+    integer :: iyi    !! `y(iyi)` is being computed
+    integer :: iyn    !! `y(iyn)` is the base value for `y(iyi)`
+    integer :: iyni   !! base index for computing `iyn`
+    integer :: kqmxi  !! the largest order used for the integration or interpolation,
+                      !! `kqmaxi + interp - 1`
+    integer :: kqmxs  !! the largest step number, `max(kqmxi, kqmaxd)`
+    integer :: kqq    !! the integration order of the current equation
+    integer :: l      !! the initial value of `ldt`, but 1 if `ldt = -1` and `maxint >= 0`
+    integer :: i, j, k, kk, n
+    real(wp) :: c(kdim+maxord-1)   !! interpolation coefficients
+    real(wp) :: eta(kdim)          !! for computing the coefficients
+    real(wp) :: gamma(kdim)        !! for computing the coefficients
+    real(wp) :: hi                 !! the distance from the base point `tn` of the interpolation
+    real(wp) :: tp1, xp1
+
+    real(wp), parameter :: c0 = 0.0_wp
+    real(wp), parameter :: c1 = 1.0_wp
+    real(wp), parameter :: c2 = 2.0_wp
+
+    real(wp) :: rlo, rhi  !! the range where interpolation is reasonable
+
+    ! ********
+    ! check the state of the difference table
+    ! ********
+    l = me%ldt
+    if (l < -2) then
+        ! interpolation is not allowed now (just after predicting)
+        call me%report('DIVAIN', 'interpolating at t = ' // str(t(1)) // ': interpolation is ' // &
+                       'not allowed now (internal variable LDT = ' // str(me%ldt) // ').', fatal=.true.)
+        return
+    end if
+
+    if (l == 0 .or. l == -2) then
+        ! update the difference tables to the end of the current step
+        k = me%ndtf
+        do i = 1, me%nte
+            kqq = kord(i + 3)
+            if (kqq > 0) then
+                tp1 = f(i) - f(k)
+                n = k + max(abs(kqq), 2)
+                do j = k, n
+                    f(j) = f(j) + tp1
+                end do
+            end if
+            k = k + me%numdt
+        end do
+        me%ldt = 1
+        if (l /= 0) return  ! only the update was wanted
+    end if
+
+    ! ********
+    ! compute the coefficients
+    ! ********
+    interp = 0
+    hi = t(1) - me%tn
+    gamma(1) = hi / me%xi(1)
+    if (gamma(1) == 0) then
+        interp = 2 - me%kqmaxi
+    else if (gamma(1) > 0) then
+        if (gamma(1) > c2) call range_warning()
+    else if (.not. (gamma(1) >= -c1)) then
+        interp = 1
+        if (.not. (abs(hi) <= abs(t(2)))) call range_warning()
+    end if
+    kqmxi = me%kqmaxi + interp - 1
+    kqmxs = kqmxi
+    do n = 2, kqmxs
+        gamma(n) = (hi + me%xi(n-1)) / me%xi(n)
+    end do
+
+    integ = me%maxint
+    if (integ < 0) return
+    if (integ > 0) then
+        ! coefficients for the highest order integral
+        do n = 1, integ
+            c(n) = hi / real(n, wp)
+        end do
+        i = integ + 1
+        integ = integ + kqmxi
+        do n = i, integ
+            c(n) = c(n - 1) * (real(n - me%maxint, wp) / real(n, wp))
+        end do
+        do n = 1, kqmxi
+            eta(n) = hi / me%xi(n)
+        end do
+        i = integ
+        do
+            j = integ
+            integ = j - 1
+            if (integ <= me%maxint) exit
+            do n = j, i
+                c(n) = eta(n - integ) * c(n) + c(n - 1)
+            end do
+        end do
+        do n = j, i
+            c(n) = eta(n - integ) * c(n)
+        end do
+        ici = integ - 1
+    else
+        call derivative_coefficients()
+    end if
+
+    ! ********
+    ! interpolate: integ is the number of integrals of the derivative
+    ! (integ = 0 gives the derivatives)
+    ! ********
+    do
+        iy = 1
+        iyni = me%nyny + ici - 1
+        idt = me%ndtf
+        do i = 1, me%nte
+            if (me%nkdko /= 0) me%kordi = kord(me%nkdko + i - 1)
+            iy = iy + abs(me%kordi)
+            kqq = kord(i + 3)
+            if (kqq > 0 .and. (integ == 0 .or. me%kordi >= integ)) then
+                k = max(abs(kqq) + interp, 2)
+                iyi = iy - integ
+                iyn = iyi + iyni
+                xp1 = c0
+                do j = k + ici, ici + 1, -1
+                    xp1 = xp1 + c(j) * f(idt - ici - 1 + j)
+                end do
+                if (integ == 0) then
+                    f(i) = xp1
+                else
+                    do kk = ici, 1, -1
+                        xp1 = c(kk) * (xp1 + y(iyn))
+                        iyn = iyn - 1
+                    end do
+                    y(iyi) = xp1 + y(iyn)
+                end if
+            end if
+            idt = idt + me%numdt
+        end do
+        integ = integ - 1
+        if (integ < 0) exit
+        if (integ == 0) then
+            call derivative_coefficients()
+        else
+            ! coefficients for the next lower integral
+            do n = 1, kqmxi
+                c(integ + n) = gamma(n) * c(integ + n - 1) - eta(n) * c(integ + n)
+            end do
+            ici = integ - 1
+        end if
+    end do
+
+    contains
+
+        subroutine derivative_coefficients()
+            !! coefficients for interpolating the derivatives
+            c(1) = c1
+            ici = 0
+            do n = 1, kqmxs
+                c(n + 1) = gamma(n) * c(n)
+            end do
+        end subroutine derivative_coefficients
+
+        subroutine range_warning()
+            !! warning: `t(1)` is outside the range where interpolation is reasonable
+            rlo = me%tn - t(2)
+            rhi = me%tn + c2 * me%xi(1)
+            if (me%xi(1) < 0) then
+                rlo = rhi
+                rhi = me%tn - t(2)
+            end if
+            call me%report('DIVAIN', 'interpolating at t = ' // str(t(1)) // ', with tn = ' // &
+                           str(me%tn) // ', T(2) = ' // str(t(2)) // ' and h = ' // str(me%xi(1)) // &
+                           ': t should be in [' // str(rlo) // ', ' // str(rhi) // '].')
+        end subroutine range_warning
+
+    end subroutine divain
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  SUBROUTINE TO SET UP OPTIONS FOR DIFFERENTIAL EQUATION PACKAGE DIVA
+!
+!### History
+!  * 1987-12-07 DIVAOP Krogh   Initial code.
+
+    recursive subroutine divaop(me, iopt, fopt)
+
+    class(diva_class), intent(inout) :: me
+    integer, intent(inout) :: iopt(*)   !! the options (see DIVA). When `iopt(1) = 1111`,
+                                        !! `iopt(2)` is set to the last index used in
+                                        !! `iopt` on the previous call.
+    real(wp), intent(in) :: fopt(*)     !! floating point data for the options
+
+    integer :: ia     !! the absolute value of the option number
+    integer :: multj  !! -1 after option -1111 (the following option values are negated), else 1
+    integer :: i, j, k
+
+    real(wp), parameter :: c0     = 0.0_wp
+    real(wp), parameter :: cp25   = 0.25_wp
+    real(wp), parameter :: cp3    = 0.3_wp
+    real(wp), parameter :: cp5    = 0.5_wp
+    real(wp), parameter :: cp875  = 0.875_wp
+    real(wp), parameter :: cp9    = 0.9_wp
+    real(wp), parameter :: c1     = 1.0_wp
+    real(wp), parameter :: c1p125 = 1.125_wp
+    real(wp), parameter :: c2     = 2.0_wp
+    real(wp), parameter :: c4     = 4.0_wp
+
+    !> number of entries in `iopt` used by each option
+    !! (the option number and its extra parameters)
+    integer, parameter :: incop(22) = [1, 3, 2, 2, 2, 2, 2, 1, 2, 3, 1, 2, &
+                                       1, 1, 1, 3, 2, 2, 2, 2, 2, 2]
+
+
+    multj = 1
+    k = 1
+    do
+        i = iopt(k)
+        ia = abs(i)
+
+        if (ia > 21) then
+            if (ia /= 1111) then
+                ia = 1
+                call option_error()
+                return
+            end if
+            if (i < 0) then
+                ! -1111: following options are negated
+                multj = -1
+                k = k + 1
+                cycle
+            end if
+            ! 1111: initialize for starting a new integration
+            iopt(2) = me%liopt
+            me%iop(3:23) = me%iopts(3:23)
+            me%ksout = me%iopts(4)
+            me%kmark = 1 - me%iopts(1)
+            me%kordi = me%iopts(17)
+            me%nkdko = max(-me%kordi, 0)
+            me%iopst = me%iopts(22)
+            me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
+            if (me%iopts(12) == 0) then
+                call stepsize_nominal()
+                me%kqicon = -1
+                me%hmaxp9 = me%hmax * cp9
+            end if
+            return
+        end if
+
+        if (i == 0) exit  ! end of the options
+
+        if (i < 0) then
+            ! set a nominal value
+            me%iopts(ia) = 0
+            select case (ia)
+            case (1)
+            case (2)
+                ! set all options to their nominal values
+                ia = 1
+                me%iopts(1) = 0
+                me%iopts(3:22) = 0
+                me%iop(3:22) = 0
+                me%iopts(4) = 500000
+                me%iop(4) = me%iopts(4)
+                me%iopts(17) = 1
+                me%tolg = 0.0_wp
+                me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
+                call stepsize_nominal()
+                me%kqicon = -1
+                me%hmaxp9 = me%hmax * cp9
+            case (12)
+                call stepsize_nominal()
+                me%kqicon = -1
+                me%hmaxp9 = me%hmax * cp9
+            case default
+                if (ia == 4) me%iopts(4) = 500000
+                if (ia == 21) me%tolg = 0.0_wp
+                me%iop(ia) = me%iopts(ia)
+            end select
+            k = k + incop(ia)
+            cycle
+        end if
+
+        ! set the specified option
+        j = iopt(k + 1)
+        select case (incop(ia))
+        case (1)
+            ! option with no extra parameters
+            me%iopts(ia) = 1
+            if (ia > 2) me%iop(ia) = me%iopts(ia)
+            k = k + incop(ia)
+            cycle
+        case (3)
+            ! option with a second extra parameter
+            select case (ia)
+            case (10)
+                me%noutko = iopt(k + 2)
+                if (me%noutko < 0) then
+                    call option_error(); return
+                end if
+            case (16)
+                me%ntolf = iopt(k + 2)
+                if (me%ntolf <= 0) then
+                    call option_error(); return
+                end if
+            case default
+                ! option 2: next output point is fopt(iopt(k+2)), of type j
+                if (.not. (j == 3 .and. me%kmark /= 3 .and. &
+                           me%xi(1)*(fopt(iopt(k+2)) - me%tmarka(1)) >= c0)) then
+                    me%tmarka(1) = fopt(iopt(k+2))
+                    me%kmark = j
+                end if
+                k = k + incop(ia)
+                cycle
+            end select
+        case default
+            ! option with one extra parameter
+            if (ia == 12) then
+                call stepsize_control()
+                k = k + incop(ia)
+                cycle
+            end if
+            if (ia == 4) me%ksout = j
+            if (ia == 21) me%tolg = fopt(j)
+        end select
+
+        me%iopts(ia) = j * multj
+        if (abs(ia - 7) <= 1) then
+            ! special parameters for G-Stops
+            me%igflg = 0
+            me%ngtot = me%iopts(7) + max(me%iopts(6), 0)
+            if (j > 500) then
+                call option_error(); return
+            end if
+        end if
+        ! test for errors
+        if (j <= 0 .and. ia /= 5 .and. ia /= 17) then
+            if ((j < -1) .or. (j == -1 .and. ia == 7) .or. &
+                (ia == 4) .or. (ia == 11) .or. (ia >= 16)) then
+                call option_error(); return
+            end if
+        end if
+        me%iop(ia) = me%iopts(ia)
+        k = k + incop(ia)
+    end do
+
+    ! usual return with no error
+    me%liopt = k
+
+    contains
+
+        subroutine stepsize_nominal()
+            !! nominal values for the stepsize control
+            me%erep = cp3
+            me%hinc = c2
+            me%hdec = cp5
+            me%hmin = erov10
+            me%hmax = ovd10
+        end subroutine stepsize_nominal
+
+        subroutine stepsize_control()
+            !! option 12: stepsize control
+            if (me%iopts(12) == 0) call stepsize_nominal()
+            me%iopts(12) = j * multj
+            if (j == 0) then
+                me%kqicon = -1
+            else if (j > 0) then
+                ! user values for stepsize control
+                if (fopt(j) /= c0) me%hinc = max(c1p125, min(fopt(j), c4))
+                if (fopt(j + 1) /= c0) me%hdec = min(cp875, max(fopt(j + 1), cp25))
+                if (fopt(j + 2) /= c0) me%hmin = fopt(j + 2)
+                if (fopt(j + 3) /= c0) me%hmax = fopt(j + 3)
+                if ((me%hmin > me%hmax) .or. (me%hmax <= 0.0_wp)) then
+                    call me%report('DIVAOP', 'option 12: HMIN = ' // str(fopt(j+2)) // &
+                                   ' is > HMAX = ' // str(fopt(j+3)) // '.')
+                    me%kord2i = -4
+                end if
+                me%kqicon = -1
+            else
+                ! user has complete control of the stepsize
+                me%erep = c1 / erov10
+                me%hinc = -c2
+                me%iop(8) = 1
+                me%lincd = -2
+                me%linc = -2
+                me%robnd = c1
+                me%tolg = 0.0_wp
+            end if
+            me%hmaxp9 = me%hmax * cp9
+        end subroutine stepsize_control
+
+        subroutine option_error()
+            !! error in the iopt specifications
+            call me%report('DIVAOP', 'error in the IOPT specifications: IOPT = ' // &
+                           str(iopt(1:k + incop(ia) - 1)), fatal=.true.)
+            me%kord1i = 24
+            me%kord2i = -4
+            me%liopt = k
+        end subroutine option_error
+
+    end subroutine divaop
+!*************************************************************************
+
+!*************************************************************************
+!>
+! This subroutine:
+!
+!  1. Updates the difference table from the previous step (if not
+!     done already).
+!  2. Predicts what the values of the dependent variables, y, and
+!     the difference table, dt, will be at the end of the current step.
+!
+!### History
+!  * 1988-01-13 DIVAPR Krogh   Initial code.
+
+    recursive subroutine divapr(me, y, yn, f, kord)
+
+    class(diva_class), intent(inout) :: me
+    real(wp), intent(inout) :: y(*)    !! Vector of predicted values computed by this subroutine.
+    real(wp), intent(in) :: yn(*)      !! Vector of values of y computed on the last step.
+    real(wp), intent(inout) :: f(*)    !! Vector of derivative values, and the difference tables.
+    integer, intent(in) :: kord(*)     !! `kord(4:nte+3)` are the integration orders.
+
+    integer :: i
+    integer :: integ !! Number of integrations being done.
+    integer :: j, k, kqq, l, n
+    real(wp) :: temp(kdim)
+    real(wp) :: tp1
+    real(wp) :: xp
+
+    real(wp), parameter :: c0 = 0.0_wp
+
+    me%iy = 0
+    l = me%ndtf - 1
+    do i = 1, me%nte
+        integ = me%kordi
+        if (me%nkdko /= 0) integ = kord(me%nkdko + i - 1)
+        kqq = kord(i + 3)
+        if (kqq == 0) then
+            ! equation is not being integrated
+            me%iy = me%iy + abs(integ)
+            l = l + me%numdt
+            cycle
+        end if
+        n = kqq
+        k = max(abs(kqq), 2)
+        if (me%ldt /= 0) then
+            ! get predicted differences from the updated difference table
+            if (k > me%ksc) then
+                ! modified divided differences
+                f(l + k + 1) = f(l + k + 1) * me%beta(k + 1)
+                temp(k) = f(l + k) * me%beta(k)
+                f(l + k) = temp(k)
+                do
+                    k = k - 1
+                    if (k <= me%ksc) exit
+                    temp(k) = f(l + k) * me%beta(k)
+                    f(l + k) = temp(k) + f(l + k + 1)
+                end do
+            else
+                ! backward differences
+                temp(k) = f(l + k)
+                k = k - 1
+            end if
+            do
+                temp(k) = f(l + k)
+                f(l + k) = temp(k) + f(l + k + 1)
+                k = k - 1
+                if (k == 0) exit
+            end do
+        else
+            ! update the difference table and get predicted differences
+            tp1 = f(i) - f(l + 1)
+            if (k > me%ksc) then
+                ! modified divided differences
+                f(l + k + 1) = (f(l + k + 1) + tp1) * me%beta(k + 1)
+                temp(k) = (f(l + k) + tp1) * me%beta(k)
+                f(l + k) = temp(k)
+                do
+                    k = k - 1
+                    if (k <= me%ksc) exit
+                    temp(k) = (f(l + k) + tp1) * me%beta(k)
+                    f(l + k) = temp(k) + f(l + k + 1)
+                end do
+            else
+                ! backward differences
+                f(l + k + 1) = f(l + k + 1) + tp1
+                temp(k) = f(l + k) + tp1
+                f(l + k) = temp(k)
+                k = k - 1
+            end if
+            do
+                temp(k) = f(l + k) + tp1
+                f(l + k) = temp(k) + f(l + k + 1)
+                k = k - 1
+                if (k == 0) exit
+            end do
+        end if
+        ! compute the predicted y's using integration
+        do
+            me%iy = me%iy + 1
+            xp = c0
+            do j = n, 1, -1
+                xp = xp + me%g(j, integ) * temp(j)
+            end do
+            k = integ - 1
+            do j = k, 1, -1
+                xp = xp + me%g(1, j) * yn(me%iy + j)
+            end do
+            y(me%iy) = yn(me%iy) + xp
+            integ = integ - 1
+            if (k <= 0) exit
+        end do
+        l = l + me%numdt
+    end do
+    me%ldt = -3
+
+    end subroutine divapr
+!*************************************************************************
+
+!*************************************************************************
+!>
+! Debug print of the state of the integrator.
+!
+!### History
+!  * 2009-11-04 DIVADB Krogh Included TOLG, initilized the unitialized.
+!  * 2000-12-01 DIVADB Krogh Removed unused parameter METXTF.
+!  * 1996-07-02 DIVADB Krogh Transpose flag for matrix output in C.
+!  * 1996-03-25 DIVADB Krogh Introduced TEXT1-TEXT4 to comply with F77.
+!  * 1996-01-19 DIVADB Krogh Changed NTEXT to TEXT to agree with doc.
+!  * 1995-04-26 DIVADB Krogh Fixed print of V & G's for high order eqs.
+!  * 1994-11-11 DIVADB Krogh Declared all vars.
+!  * 1994-10-20 DIVADB Krogh Changes to use M77CON
+!  * 1994-09-12 DIVADB Krogh Added CHGTYP code.
+!  * 1994-03-07 DIVADB Krogh Allow larger order in single precision.
+!  * 1993-05-03 DIVADB Krogh Additions for Conversion to C.
+!  * 1993-04-14 DIVADB Krogh Changes for new MESS usage.
+!  * 1992-04-08 DIVADB Krogh Unused labels 10 and 60 removed.
+!  * 1992-03-10 DIVADB Krogh Fixed value for KDIM in single p. version.
+!  * 1992-02-17 DIVADB Krogh Made tabs depend on # digits output.
+!  * 1991-11-04 DIVADB Krogh Switched to use MESS, DMESS
+!  * 1990-03-08 DIVADB Krogh Unused stiff vars. set to 0.
+!  * 1989-07-21 DIVADB Krogh Code for integrating discontinuities
+!  * 1988-06-07 DIVADB Krogh Dim. of IVC2 and DVC2 upped by 1 (old bug)
+!  * 1987-12-07 DIVADB Krogh Initial code.
+
+    recursive subroutine divadb(me, lprint, tspecs, y, f, kord, text)
+
+    class(diva_class), intent(inout) :: me
+    integer, intent(in) :: lprint          !! what to print: `10*n1 + n2`, with the digits
+                                           !!
+                                           !! * `n1 = 1`: no variables outside the integrator
+                                           !! * `n1 = 2`: TSPECS, the current and past Y, the
+                                           !!   current F, the contents of KORD, and the tolerances
+                                           !! * `n1 = 3`: as 2, and the difference tables up to
+                                           !!   the highest difference used
+                                           !! * `n1 = 4`: as 3, but all the storage for the
+                                           !!   differences, not only the part in use
+                                           !! * `n2 = 1`: no variables inside the integrator
+                                           !! * `n2 = 2`: the scalar variables of the interpolation
+                                           !! * `n2 = 3`: as 2, and the other scalar variables
+                                           !! * `n2 = 4`: as 3, and the arrays XI, BETA, ALPHA, the
+                                           !!   first column of G, GS, RBQ and SIGMA
+                                           !! * `n2 = 5`: as 4, and the arrays G and V
+    real(wp), intent(in) :: tspecs(*)      !! the DIVA `tspecs` array
+    real(wp), intent(in) :: y(*)           !! the DIVA `y` array
+    real(wp), intent(in) :: f(*)           !! the DIVA `f` array
+    integer, intent(in) :: kord(*)         !! the DIVA `kord` array
+    character(len=*), intent(in) :: text   !! heading for the output
+
+    integer :: n1, n2, i, k, kmax, ntol, nord, u
+
+    u = me%message_unit
+    ! initialize some variables that may not have been set
+    me%kqdcon = 0
+    me%kqmxds = 0
+    me%maxkqd = 0
+    me%gs(1) = 1.0_wp
+    if (me%iop(6) == 0) then
+        me%igtype(1) = 0
+        me%igstop(1) = 0
+        me%tg(1) = 0.0_wp
+        me%tgstop(1) = 0.0_wp
+    end if
+    if (me%iop(7) == 0) then
+        me%igtype(2) = 0
+        me%igstop(2) = 0
+        me%tg(2) = 0.0_wp
+        me%tgstop(2) = 0.0_wp
+    end if
+    if (me%iop(6) + me%iop(7) == 0) then
+        me%ings = 0
+        me%ng = 0
+    end if
+    if (me%iop(10) == 0) me%noutko = 0
+
+    write (u, '(A)') text
+    n1 = lprint / 10
+    n2 = lprint - 10 * n1
+
+    if (n1 > 1) then
+        ! ---- the arguments, except the differences
+        call vector('TSPECS', tspecs(1:max(me%iop(5), 4)))
+        call vector('Y', y(1:me%ny))
+        call vector('Y at the base point', y(me%nyny:me%nyny+me%ny-1))
+        call vector('F', f(1:me%nte))
+        write (u, '(A)') 'KORD(1:3): ' // str(kord(1:3))
+        write (u, '(A)') 'integration orders: ' // str(kord(4:me%nte+3))
+        if (me%nkdko > 0) write (u, '(A)') 'equation orders: ' // str(kord(me%nkdko:me%nkdko+me%nte-1))
+        k = me%iop(16)
+        do
+            if (kord(k) < 0) k = k + 1
+            k = k + 1
+            if (.not. (kord(k - 1) < me%nte)) exit
+        end do
+        ntol = k - me%iop(16)
+        write (u, '(A)') 'tolerance groups: ' // str(kord(me%iop(16):me%iop(16)+ntol-1))
+        call vector('tolerances', f(me%ntolf:me%ntolf+ntol-1))
+        if (n1 /= 2) then
+            ! ---- the difference tables
+            kmax = me%numdt
+            if (n1 == 3) kmax = me%kqmaxs
+            write (u, '(A)') 'differences (row k: difference k-1; column: equation):'
+            do k = 1, kmax
+                write (u, '(I4, 1P, *(ES24.15))') k - 1, &
+                    (f(me%ndtf + (i-1)*me%numdt + k - 1), i = 1, me%nte)
+            end do
+        end if
+    end if
+
+    if (n2 <= 1) return
+    ! ---- variables for interpolation
+    write (u, '(A)') 'TN = ' // str(me%tn)
+    call values('IOPST KORDI KQMAXD KQMAXI LDT MAXDIF MAXINT NKDKO NTE NYNY NDTF NUMDT', &
+                [me%iopst, me%kordi, me%kqmaxd, me%kqmaxi, me%ldt, me%maxdif, &
+                 me%maxint, me%nkdko, me%nte, me%nyny, me%ndtf, me%numdt])
+    if (n2 == 2) return
+    ! ---- the other scalars
+    call values('ICF ICS IGFLG IGTYPE(1) IGTYPE(2) IGSTOP(1) IGSTOP(2) ILGREP INGS', &
+                [me%icf, me%ics, me%igflg, me%igtype, me%igstop, me%ilgrep, me%ings])
+    call values('IOP3 IOP4 IOP5 IOP6 IOP7 IOP8 IOP9 IOP10 IOP11 IOP12 IOP13 IOP14 ' // &
+                'IOP15 IOP16 IOP17 IOP18 IOP19 IOP20 IOP21 IOP22 IOP21S', me%iop(3:23))
+    call values('ITOLEP IY KEMAX KIS KMARK KORD1I KORD2I KPRED KQDCON KQICON KQMAXS ' // &
+                'KQMXDS KQMXIL KQMXIP KQMXIS KSC KSOUT KSSTRT KSTEP LEX LINC LINCD ' // &
+                'LINCQ LSC MAXKQD MAXKQI METHOD NE NEPTOL NG NGTOT NOISEQ NOUTKO NTOLF NY', &
+                [me%itolep, me%iy, me%kemax, me%kis, me%kmark, me%kord1i, me%kord2i, &
+                 me%kpred, me%kqdcon, me%kqicon, me%kqmaxs, me%kqmxds, me%kqmxil, &
+                 me%kqmxip, me%kqmxis, me%ksc, me%ksout, me%ksstrt, me%kstep, me%lex, &
+                 me%linc, me%lincd, me%lincq, me%lsc, me%maxkqd, me%maxkqi, me%method, &
+                 me%ne, me%neptol, me%ng, me%ngtot, me%noiseq, me%noutko, me%ntolf, me%ny])
+    call rvalues('DNOISE EAVE EIMAX EIMIN EMAX EREP ROBND SNOISE', &
+                 [me%dnoise, me%eave, me%eimax, me%eimin, me%emax, me%erep, me%robnd, me%snoise])
+    call rvalues('TG(1) TG(2) TGSTOP(1) TGSTOP(2) TMARK TMARKX TOUT TOLG', &
+                 [me%tg, me%tgstop, me%tmarka, me%tout, me%tolg])
+    call rvalues('HC HDEC HINC HINCC HMAX HMAXP9 HMIN', &
+                 [me%hc, me%hdec, me%hinc, me%hincc, me%hmax, me%hmaxp9, me%hmin])
+    if (n2 == 3) return
+    ! ---- the arrays
+    nord = 0
+    if (n2 > 4) nord = min(me%maxint, maxord)
+    write (u, '(A)', advance='no') '   K                   XI(K)                 BETA(K)' // &
+        '                ALPHA(K)                  G(K,1)                  RBQ(K)' // &
+        '                SIGMA(K)                   GS(K)'
+    if (n2 > 4) then
+        write (u, '(A)', advance='no') '                    V(K)'
+        do i = 2, nord
+            write (u, '(A)', advance='no') '                  G(K,' // str(i) // ')'
+        end do
+    end if
+    write (u, *)
+    do k = 1, me%kqmaxs
+        write (u, '(I4, 1P, *(ES24.15))') k, me%xi(k), me%beta(k), me%alpha(k), me%g(k, 1), &
+            me%rbq(k), me%sigma(k), me%gs(k), (me%v(k), i = 1, merge(1, 0, n2 > 4)), &
+            (me%g(k, i), i = 2, nord)
+    end do
+    call rvalues('EEPS2 EEPT75 EOVEP2 OVTM75 OVD10 EEPS10 EEPS16 EROV10', &
+                 [eeps2, eept75, eovep2, ovtm75, ovd10, eeps10, eeps16, erov10])
+
+    contains
+
+        subroutine vector(name, v)
+            !! print a vector, with its name
+            character(len=*), intent(in) :: name  !! the name
+            real(wp), intent(in) :: v(:)          !! the values
+            write (u, '(A)') name // ':'
+            write (u, '(1P, 4ES24.15)') v
+        end subroutine vector
+
+        subroutine values(names, v)
+            !! integer values, as `name=value`
+            character(len=*), intent(in) :: names  !! the names, separated by single spaces
+            integer, intent(in) :: v(:)            !! the values
+            character(len=:), allocatable :: line, nm
+            integer :: j, p, q
+            line = ''
+            p = 1
+            do j = 1, size(v)
+                q = index(names(p:) // ' ', ' ') + p - 2
+                nm = names(p:q)
+                p = q + 2
+                call add(line, nm // '=' // str(v(j)))
+            end do
+            if (len(line) > 0) write (u, '(A)') line
+        end subroutine values
+
+        subroutine rvalues(names, v)
+            !! real values, as `name=value`
+            character(len=*), intent(in) :: names  !! the names, separated by single spaces
+            real(wp), intent(in) :: v(:)           !! the values
+            character(len=:), allocatable :: line, nm
+            integer :: j, p, q
+            line = ''
+            p = 1
+            do j = 1, size(v)
+                q = index(names(p:) // ' ', ' ') + p - 2
+                nm = names(p:q)
+                p = q + 2
+                call add(line, nm // '=' // str(v(j)))
+            end do
+            if (len(line) > 0) write (u, '(A)') line
+        end subroutine rvalues
+
+        subroutine add(line, item)
+            !! add an item to a line, writing the line when it gets long
+            character(len=:), allocatable, intent(inout) :: line  !! the line so far
+            character(len=*), intent(in) :: item                  !! the item to add
+            if (len(line) + len(item) + 2 > 100) then
+                write (u, '(A)') line
+                line = ''
+            end if
+            if (len(line) > 0) then
+                line = line // '  ' // item
+            else
+                line = item
+            end if
+        end subroutine add
+
+    end subroutine divadb
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  SUBROUTINE TO LOCATE OUTPUT POINTS AT ZEROS OF ARBITRARY
+!  FUNCTIONS  **** GSTOPS **** FOR DIFFERENTIAL EQUATION
+!  INTEGRATOR DODE (OR DIVA).
+!
+!### History
+!  * 2001-09-07 DIVAG  Krogh  Changes to allow user tol on G-Stops.
+!  * 1995-06-20 DIVAG  Krogh  Fixed problem introduced with last change.
+!  * 1995-05-09 DIVAG  Krogh  Fixed G-Stop/discontinuity code interaction
+!  * 1994-11-11 DIVAG  Krogh  Declared all vars.
+!  * 1994-10-20 DIVAG  Krogh  Changes to use M77CON
+!  * 1994-09-12 DIVAG  Krogh  Added CHGTYP code.
+!  * 1994-08-17 DIVAG  Krogh  Modified internal comment.
+!  * 1994-03-07 DIVAG  Krogh  Allow larger order in single precision.
+!  * 1993-04-27 DIVAG  Krogh  Additions for Conversion to C.
+!  * 1992-10-12 DIVAG  Krogh  Fixed G-Stop/discontinuity code interaction
+!  * 1992-09-17 DIVAG  Krogh  Slight change in check for sign change.
+!  * 1992-04-08 DIVAG  Krogh  Unused labels 140,150,230, and 250 removed.
+!  * 1992-03-10 DIVAG  Krogh  Fixed value for KDIM in single p. version.
+!  * 1990-01-29 DIVAG  Krogh  Added arg to call to DERMN.
+!  * 1988-03-04 DIVAG  Krogh  Initial code.
+
+    recursive subroutine divag(me, tspecs, y, f, kord, iflag, nstop, gnew, gt)
+
+    class(diva_class), intent(inout) :: me
+    real(wp), intent(inout) :: tspecs(*) !! the DIVA `tspecs` array
+    real(wp), intent(inout) :: y(*)      !! the DIVA `y` array
+    real(wp), intent(inout) :: f(*)      !! the DIVA `f` array
+    integer, intent(inout) :: kord(*)    !! the DIVA `kord` array
+    integer, intent(out) :: iflag  !! What to do next:
+                                   !!
+                                   !!  * 1 Normal return, no G-Stop: continue as usual.
+                                   !!  * 2 Return from DIVAO only: an output point was passed
+                                   !!    while looking for a G-Stop; give the usual output.
+                                   !!  * 3 Return immediately (DIVAF / DIVAO), no G-Stop processing.
+                                   !!  * 4 Compute `gnew` again with the new `tspecs(1)` and `y`,
+                                   !!    and call DIVAG again.
+                                   !!  * 5 A G-Stop was found (index `nstop`), with good convergence.
+                                   !!  * 6 As 5, but the requested accuracy was not attained.
+                                   !!  * 7 As 5, but convergence was in trouble.
+                                   !!  * 8 Fatal error: DIVAG was called with bad values in `kord`.
+    integer, intent(inout) :: nstop !! index of the G-Stop found (negative for an
+                                    !! extrapolating G-Stop), or 0.
+    real(wp), intent(inout) :: gnew(*) !! the current values of the G functions
+    real(wp), intent(inout) :: gt(*)   !! values of the G functions saved by DIVAG
+
+    integer :: ig  !! `kord(2)` on entry: 0 for extrapolating G-Stops, 1 for interpolating
+    integer :: i
+
+
+    iflag = 1
+    ig = kord(2)   ! 0 for an extrapolating G (called from DIVAF), 1 for interpolating (from DIVAO)
+    if ((ig /= 0) .and. (ig /= 1)) then
+        call me%report('DIVAG', 'called with bad values of KORD: KORD(1) = ' // str(kord(1)) // &
+                       ', KORD(2) = ' // str(kord(2)) // ', at t = ' // str(tspecs(1)) // &
+                       ', step ' // str(me%kstep) // '.', fatal=.true.)
+        iflag = 8
+        me%iop(17) = 6
+        call kexit_return()
+        return
+    end if
+
+    select case (me%igflg)
+    case (3)
+        ! continue checking the G's at a point where a G-Stop was located
+        call scan()
+    case (4:)
+        call scan_all()
+    case (2)
+        ! user has been told that a G-Stop was found.  Test if called
+        ! from output when the call should be from derivs
+        if ((me%igtype(1) == 0) .and. (ig /= 0)) then
+            call call_derivs()
+        else
+            ! protect against a noisy G near the zero
+            if (gnew(me%ings) == 0.0_wp) gnew(me%ings) = gt(me%ings)
+            call scan_all()
+        end if
+    case (1)
+        ! iterating to find a G-Stop
+        call continue_search()
+    case default
+        ! ********* initial point *********
+        if (me%igflg == -3) then
+            me%igflg = 5
+            return
+        end if
+        me%igtype(ig + 1) = 0
+        if ((me%iop(5 + ig + 1) <= 0) .or. (ig + me%igflg == -1)) then
+            me%igflg = 5
+        else
+            me%igflg = ig - 2
+        end if
+        me%ng = me%iop(5 + 2 - ig)
+        do i = 1, me%ng
+            gt(i) = gnew(i)
+        end do
+        call store_last_g()
+    end select
+
+    contains
+
+        subroutine scan_all()
+            !! test all the G's for a change in sign
+            me%ng = me%iop(5 + 2 - ig)
+            me%ings = 0
+            call scan()
+        end subroutine scan_all
+
+        subroutine scan()
+            !! test for a change in the sign of a G, starting after `me%ings`
+            do
+                me%ings = me%ings + 1
+                if (me%ings > me%ng) then
+                    ! no (more) sign changes
+                    if (me%igflg < 4) then
+                        call after_search()
+                    else if (me%igflg == 4) then
+                        call no_change_at_output_point()
+                    else
+                        call store_last_g()
+                    end if
+                    return
+                end if
+                if (gnew(me%ings) == 0) then
+                    if (gt(me%ings) == 0) cycle
+                else if (gnew(me%ings) > 0) then
+                    if (.not. (gt(me%ings) < 0)) then
+                        gt(me%ings) = gnew(me%ings)
+                        cycle
+                    end if
+                else
+                    if (gt(me%ings) <= 0) then
+                        gt(me%ings) = gnew(me%ings)
+                        cycle
+                    end if
+                end if
+                call sign_change()
+                return
+            end do
+        end subroutine scan
+
+        subroutine sign_change()
+            !! a sign change has been found
+            nstop = me%ings
+            if (ig == 0) nstop = -me%ings
+            if (me%igflg /= 5) then
+                call start_zero_search()
+            else if (ig /= 0) then
+                ! an interpolated G changed sign
+                call check_output_point()
+            else
+                ! back up differences and other stuff to the beginning of the step
+                call divabu(me, f, kord)
+                if (me%kord1i == 2) then
+                    ! correcting
+                    call retry_step()
+                else if (me%lsc < 4) then
+                    ! through the first step
+                    call check_output_point()
+                else if (me%lsc == 7) then
+                    ! first derivative evaluation of the first step: find the
+                    ! G-Stop, and use it to get a new initial stepsize
+                    call start_zero_search()
+                else
+                    call new_stepsize()
+                end if
+            end if
+        end subroutine sign_change
+
+        subroutine new_stepsize()
+            !! set a new stepsize after a sign change when starting
+            me%g(1,1) = tspecs(1) - me%tn
+            call retry_step()
+        end subroutine new_stepsize
+
+        subroutine retry_step()
+            !! set kexit to try the new stepsize
+            me%iop(17) = 1
+            tspecs(1) = me%tn
+            call to_kexit()
+        end subroutine retry_step
+
+        subroutine check_output_point()
+            !! usual case: test if the sign change in G precedes the next output point
+            me%iop(17) = ig + 2
+            if (me%g(1,1) * (tspecs(1) - me%tmarka(1)) <= 0) then
+                call start_zero_search()
+            else
+                ! set up to evaluate G at the output point
+                me%igflg = 4
+                tspecs(1) = me%tmarka(1)
+                nstop = 0
+                call interpolate()
+            end if
+        end subroutine check_output_point
+
+        subroutine start_zero_search()
+            !! initialize the zero finder
+            me%told = me%tg(2 - ig)
+            me%gold = gt(me%ings)
+            me%tsave = tspecs(1)
+            me%itolep = me%igflg
+            me%igflg = 1
+            me%iy = 0
+            call zero_step()
+        end subroutine start_zero_search
+
+        subroutine continue_search()
+            !! test if the zero has already been found
+            if (me%iy < 1) then
+                me%igflg = me%itolep
+                ! set kord2i to initial value to avoid a loop
+                me%kord2i = ig
+                call scan()
+            else if (me%iy > 1) then
+                call zero_found()
+            else
+                call zero_step()
+            end if
+        end subroutine continue_search
+
+        subroutine zero_step()
+            !! one step of the zero finder
+            call dzero(me%zs, tspecs(1), gnew(me%ings), me%told, me%gold, me%iy, me%tolg)
+            if (me%iy /= 1) then
+                ! convergence -- choose told to give a change in sign
+                if (gnew(me%ings) == 0.0_wp) then
+                    me%told = tspecs(1)
+                else if (tspecs(1) == me%told) then
+                else if (tspecs(1) > me%told) then
+                    if (.not. (me%g(1,1) <= 0)) me%told = tspecs(1)
+                else
+                    if (me%g(1,1) < 0) me%told = tspecs(1)
+                end if
+                ! check if the sign change is due to noise
+                tspecs(1) = me%told + me%xi(1)
+            end if
+            ! interpolate new y, and go compute G again
+            call interpolate()
+        end subroutine zero_step
+
+        subroutine zero_found()
+            !! the zero finder has converged
+            logical :: noise
+            tspecs(1) = me%told
+            if (gnew(me%ings) == 0) then
+                noise = .true.
+            else if (gnew(me%ings) > 0) then
+                noise = .not. (gt(me%ings) <= 0)
+            else
+                noise = gt(me%ings) < 0
+            end if
+            if (noise) then
+                ! zero was evidently due to noise
+                tspecs(1) = me%tsave
+                me%iy = 0
+            else
+                ! save information about the stop
+                me%igflg = 3
+                me%tgstop(2 - ig) = tspecs(1)
+                me%igtype(2 - ig) = me%iy + 3
+                me%igstop(2 - ig) = nstop
+            end if
+            nstop = 0
+            call interpolate()
+        end subroutine zero_found
+
+        subroutine no_change_at_output_point()
+            !! no sign change at a T output point
+            if (ig == 0) then
+                ! set up for call to output
+                me%kord1i = 7
+                me%kord2i = -2
+                iflag = 3
+                call store_last_g()
+            else
+                ! adjust kexit and set up to give output
+                me%iop(17) = me%iop(17) + 2
+                me%kord1i = min(me%kmark, 5)
+                kord(3) = me%kmark
+                kord(1) = me%kord1i
+                me%igflg = 5
+                iflag = 2
+                call kexit_return()
+            end if
+        end subroutine no_change_at_output_point
+
+        subroutine after_search()
+            !! after the search for a sign change: test if the user has been told of the G-Stop
+            if (me%igflg == 2) then
+                call check_extrapolated()
+                return
+            end if
+            ! a G-Stop has been found
+            if (me%lsc == 7) then
+                ! starting
+                call new_stepsize()
+                return
+            end if
+            iflag = me%igtype(2 - ig)
+            nstop = me%igstop(2 - ig)
+            me%ings = abs(nstop)
+            ! IGSTOP is not cleared when IGTYPE is reset, so it may still hold the
+            ! index of an earlier G-stop.  Ignore it if no G-stop of this type is
+            ! pending, else GT for that G is flipped and a spurious G-stop is
+            ! reported later.  (Bug in original MATH77 code.)
+            if (me%igtype(2 - ig) == 0) me%ings = 0
+            if (me%ings == 0) then
+                ! Only an extrapolating G-stop was found.  Set IGFLG as is done
+                ! below, otherwise the next call (from DIVAF) re-reports the same
+                ! G-stop forever.  (Bug in original MATH77 code.)
+                if (ig /= 0) me%igflg = 2
+                call tell_extrapolated()
+                return
+            end if
+            gt(me%ings) = -gt(me%ings)
+            if (ig == 0) then
+                ! an extrapolated G-Stop was found, set up to check
+                ! interpolated stops (if any)
+                me%ng = me%iop(5 + 1)
+                me%ings = 0
+                iflag = 3
+                nstop = me%igstop(2)
+                call call_output()
+            else
+                me%igflg = 2
+                if (me%igtype(1) /= 0) then
+                    ! an interpolated G-Stop was found: check again in case of
+                    ! multiple stops at exactly the same point
+                    call call_output()
+                else
+                    call tell_extrapolated()
+                end if
+            end if
+        end subroutine after_search
+
+        subroutine tell_extrapolated()
+            !! tell the user of an extrapolated G-Stop
+            iflag = me%igtype(2)
+            nstop = me%igstop(2)
+            me%ings = abs(nstop)
+            call call_derivs()
+        end subroutine tell_extrapolated
+
+        subroutine check_extrapolated()
+            !! check that an extrapolated G-Stop is not missed
+            if ((ig == 0) .or. (me%igtype(2) == 0)) then
+                call to_kexit()
+            else
+                ! set to check for interpolated G's
+                me%tg(1) = tspecs(1)
+                me%igtype(1) = 0
+                tspecs(1) = me%tgstop(2)
+                me%ings = 0
+                me%igflg = 3
+                call interpolate()
+            end if
+        end subroutine check_extrapolated
+
+        ! ********* the ways out *********
+
+        subroutine interpolate()
+            !! interpolate new y, and have the user compute G again
+            call divain(me, tspecs(1:2), y, f, kord)
+            iflag = 4
+            me%kord2i = ig - 3
+        end subroutine interpolate
+
+        subroutine call_derivs()
+            !! set so derivs is called with kord(1) = kpred
+            me%kord1i = me%kpred
+            me%kord2i = -3
+        end subroutine call_derivs
+
+        subroutine call_output()
+            !! set so output is called with kord(1) = 7
+            me%kord1i = 7
+            me%kord2i = -2
+            call store_tg()
+        end subroutine call_output
+
+        subroutine to_kexit()
+            !! set so the integrator goes to the place directed by kexit
+            nstop = 0
+            me%igflg = 5
+            iflag = 3
+            call kexit_return()
+        end subroutine to_kexit
+
+        subroutine kexit_return()
+            !! set so the integrator goes to the place directed by kexit
+            me%kord2i = -7
+            call store_last_g()
+        end subroutine kexit_return
+
+        subroutine store_last_g()
+            !! store info. on the last G computed
+            me%igtype(2 - ig) = 0
+            call store_tg()
+        end subroutine store_last_g
+
+        subroutine store_tg()
+            !! save the value of t where the G's were last computed
+            me%tg(2 - ig) = tspecs(1)
+        end subroutine store_tg
+
+    end subroutine divag
+!*************************************************************************
+
+
+!*************************************************************************
+!>
+! Check the storage used by the options in an array (TSPECS, KORD, Y or
+! F), and find space for requests whose location is not given.  The
+! requests and the results are in INTCHK.
+!
+!### History
+!  * 1998-11-01 OPTCHK  Krogh  ERRSEV => MACT(2) for "mangle".
+!  * 1996-05-13 OPTCHK  Krogh  Changes to use .C. and C%%.
+!  * 1995-03-10 OPTCHK  Krogh  Added "abs(.) just below "do 140 ..."
+!  * 1994-11-11 OPTCHK  Krogh  Declared all vars.
+!  * 1993-05-17 OPTCHK  Krogh  Additions for Conversion to C.
+!  * 1991-11-25 OPTCHK  Krogh  More comments, little clean up of code.
+!  * 1991-10-09 OPTCHK  Krogh  More comments, little clean up of code.
+!  * 1991-06-27 OPTCHK  Krogh  Initial Code.
+
+    recursive subroutine OPTCHK(me, INTCHK, IOPT, ETEXT)
+
+      class(diva_class), intent(inout) :: me  !! for the messages
+      integer, intent(inout) :: INTCHK(0:*) !! the requests for space, and the results:
+                                            !!
+                                            !!```text
+                                            !! An array that provides information on how storage has been
+                                            !!   allocated.  Information is provided in groups of three words, after
+                                            !!   an initial group of 4 that contain:
+                                            !!    0. 1 to print the storage table (diagnostic output, option 10),
+                                            !!       else 0.  Errors are always reported.
+                                            !!    1. Contains LAST, 1 more than the index of the last location in
+                                            !!       INTCHK used to store the information as described below.
+                                            !!    2. The amount of storage available in the array being checked.  If
+                                            !!       this is 0, it is assumed that the user would like to know what
+                                            !!       size to declare for the array, and if it is -1, it is assumed
+                                            !!       that a library routine is doing the check without knowing what
+                                            !!       the declared size is.
+                                            !!    3. The amount of storage required in this array if no options were
+                                            !!       used.  (This + 1 is first loc. available for option storage.)
+                                            !!   The rest should be set as follows, for k = 5, LAST, 3:
+                                            !!    k-1 Option index, 0 indicates storage required by default.  (This
+                                            !!        may depend on input parameters, but doesn't depend explicitly
+                                            !!        on an option.)
+                                            !!    k   If >0, gives the start of space used by the option.
+                                            !!        If <0, gives -(amount of space required by an option), for
+                                            !!               which a starting location is to be determined.
+                                            !!    k+1 If preceding entry is >0, gives space required by the option.
+                                            !!        Else it is assumed that the space requested is to be found,
+                                            !!        and an error is reported if space can not be found.  If
+                                            !!        INTCHK(k+1) > 0 and IOPT(INTCHK(k+1)) = -1, IOPT(INTCHK(k+1))
+                                            !!        is set to the starting location of the space found.
+                                            !!        When this program finds the space for an option, values of
+                                            !!        INTCHK(j) for j >= LAST will be used.  INTCHK(k+1) is set
+                                            !!        temporarily to -(space required) and INTCHK(k-1) is reduced by
+                                            !!        2000000 to flag the fact that the location index must be saved
+                                            !!        after INTCHK(LAST).  INTCHK(LAST) is assumed to contain 1 if
+                                            !!        the largest space requested is required, and to contain
+                                            !!        -(minimal space needed) if the large amount requested is not
+                                            !!        essential.
+                                            !!   On exit, INTCHK(1) is set = -LAST if there was some kind of error.
+                                            !!   INTCHK(2) is set to suggest a value for the storage to be declared.
+                                            !!   The remaining locations are changed as follows:
+                                            !!    k-1 Negated if there was a problem with this option, or if the
+                                            !!        following location was initially <0.
+                                            !!    k   Starting location used or suggested for the option.
+                                            !!    k+1 Last location used or suggested for the option.
+                                            !!
+                                            !!        In addition if values of INTCHK(j) for j >= LAST are used,
+                                            !!        INTCHK(j), for j = LAST+1, LAST+2, ..., will be set so that
+                                            !!        INTCHK(j) is equal to (one of the k's above) - 1 for an option
+                                            !!        that has had a starting location assigned, and INTCHK(LAST) is
+                                            !!        set to the last index value for j in the above list.
+                                            !!
+                                            !!```
+      integer, intent(inout) :: IOPT(*)     !! the user's options; space found for
+                                            !! a request is stored here when asked for
+      character(len=*), intent(in) :: ETEXT !! name of the argument being checked
+      integer :: I      !! the index in INTCHK
+      integer :: ISTRT  !! where to start placing the options with unknown locations
+      integer :: KEX    !! the last place in INTCHK with the indices of the entries
+                        !! whose locations were found here
+      integer :: LAST   !! the first free location in INTCHK (`INTCHK(1)`)
+      integer :: LNEG   !! the first INTCHK entry to be positioned
+      integer :: LOPT   !! the location in IOPT for the location of the entry positioned
+      integer :: LWANT  !! -(the number of locations wanted by the entry being positioned)
+      integer :: MI     !! an acceptable location
+      integer :: MV     !! the value of `INTCHK(MI)`
+      integer :: L, N
+      logical :: GOTLOC !! the location of the entry was found
+
+      logical :: ERRFND  !! an error was found
+      logical :: DIAG    !! print the storage table (diagnostic output)
+      character(len=:), allocatable :: ARG, TEXT
+      DIAG = INTCHK(0) /= 0
+      ERRFND = .false.
+      LAST = INTCHK(1)
+      KEX = LAST
+      outer: do
+         LNEG = 0
+         do I = 5, LAST, 3
+            ! Loop to sort on the low indices -- Inefficient algorithm to keep
+            ! code short -- LAST should never be very big.
+            MI = I
+            MV = INTCHK(I)
+            do L = I+3, LAST, 3
+               ! Find mimimum from here down.
+               if (INTCHK(L) < MV) then
+                  MI = L
+                  MV = INTCHK(L)
+               end if
+            end do
+            if (MI /= I) then
+               ! Interchange to get low at top.
+               do L = -1, 1
+                  N = INTCHK(I+L)
+                  INTCHK(I+L) = INTCHK(MI+L)
+                  INTCHK(MI+L) = N
+               end do
+            end if
+            if (MV < 0) then
+               ! Save loc. of last entry that needs space to be found.
+               LNEG = I
+            else if (LNEG == 0) then
+               ! Entry I and previous entries are in their correct sorted order.
+               if (INTCHK(I+1) < 0) then
+                  if (INTCHK(I-1) < -1000000) then
+                     INTCHK(I-1) = INTCHK(I-1) + 2000000
+                     INTCHK(I+1) = -INTCHK(I+1)
+                     ! Save INTCHK index defining allocated space.
+                     KEX = KEX + 1
+                     INTCHK(KEX) = I - 1
+                  else
+                     ! Error -- Got request for a negative amount of space.
+                     ERRFND = .true.
+                     INTCHK(I-1) = -abs(INTCHK(I-1))
+                  end if
+               end if
+               ! Save final location used by the option.
+               INTCHK(I+1) = INTCHK(I) + INTCHK(I+1) - 1
+               if (INTCHK(I) <= INTCHK(I-2)) then
+                  ! Error -- options overlap.
+                  INTCHK(I-1) = -abs(INTCHK(I-1))
+                  ERRFND = .true.
+               end if
+            end if
+         end do
+         if (LNEG == 0) exit outer
+         ! Find spaces that need to be allocated, starting with the smallest.
+         ISTRT = LNEG
+         I = LNEG
+         do
+            LWANT = INTCHK(LNEG)
+            LOPT = INTCHK(LNEG+1)
+            if (I == LNEG) then
+               ! Make fake entry to get started.
+               INTCHK(LNEG) = 1
+               INTCHK(LNEG+1) = INTCHK(3)
+            end if
+            do ISTRT = ISTRT, LAST-3, 3
+               if (INTCHK(I)+abs(INTCHK(I+1))-LWANT < INTCHK(ISTRT+3)) exit
+               I = ISTRT + 3
+            end do
+            INTCHK(LNEG) = INTCHK(I) + abs(INTCHK(I+1))
+            if (LOPT /= 0) then
+               GOTLOC = .false.
+               if (LOPT > 0) then
+                  if (IOPT(LOPT) == -1) then
+                     IOPT(LOPT) = INTCHK(LNEG)
+                     GOTLOC = .true.
+                  end if
+               end if
+               if (.not. GOTLOC) then
+                  ! Error -- IOPT not expecting starting loc.
+                  INTCHK(LNEG-1) = -abs(INTCHK(LNEG-1))
+                  ERRFND = .true.
+               end if
+            end if
+            INTCHK(LNEG+1) = LWANT
+            INTCHK(LNEG-1) = INTCHK(LNEG-1) - 2000000
+            if (LNEG < 8) cycle outer   ! sort again
+            I = LNEG
+            LNEG = LNEG - 3
+         end do
+      end do outer
+      if (INTCHK(LAST-1) > INTCHK(2)) then
+         ! Not enough space available.
+         GOTLOC = INTCHK(2) < 0
+         if (.not. GOTLOC .and. LAST /= KEX) then
+            if (INTCHK(KEX) == LAST - 3) then
+               if (INTCHK(LAST) <= 0) then
+                  if (INTCHK(LAST-2)-INTCHK(LAST)-1 <= INTCHK(2)) then
+                     INTCHK(LAST-1) = INTCHK(2)
+                     GOTLOC = .true.
+                  end if
+               end if
+            end if
+         end if
+         if (.not. GOTLOC) then
+            INTCHK(LAST-3) = -abs(INTCHK(LAST-3))
+            ERRFND = .true.
+         end if
+      end if
+      if (LAST /= KEX) INTCHK(LAST) = KEX
+      if (ERRFND .or. DIAG) then
+         ! Report the table, with the "first loc." of allocated space negated,
+         ! then restore the signs.
+         ARG = ETEXT
+         if (index(ARG, '$') > 0) ARG = ARG(1:index(ARG, '$')-1)
+         do
+            if (LAST /= KEX) then
+               do I = LAST+1, abs(KEX)
+                  INTCHK(INTCHK(I)+1) = -INTCHK(INTCHK(I)+1)
+               end do
+               if (KEX < 0) exit
+               KEX = -KEX
+            end if
+            TEXT = 'storage for ' // ARG // ': space available = ' // str(INTCHK(2)) // &
+                   '; all options must have first loc. > ' // str(INTCHK(3)) // '.'
+            if (LAST > 4) TEXT = TEXT // &
+                   ' Option #: ' // str(INTCHK(4:LAST-1:3)) // &
+                   '; first loc.: ' // str(INTCHK(5:LAST-1:3)) // &
+                   '; last loc.: ' // str(INTCHK(6:LAST-1:3)) // &
+                   '. (The option # is negated if the option needs attention, option 0' // &
+                   ' is space not for a specific option, and the first loc. is negated' // &
+                   ' if it was not set by the user.)'
+            if (ERRFND) then
+               call me%report('OPTCHK', TEXT)
+               INTCHK(1) = -LAST
+            else
+               write (me%message_unit, '(A)') 'OPTCHK: ' // TEXT
+            end if
+            if (LAST == KEX) exit
+         end do
+      end if
+      INTCHK(2) = INTCHK(LAST-1)
+    end subroutine optchk
+!*************************************************************************
+
+!*************************************************************************
+!*************************************************************************
+!>
+!  Options for the messages: whether error messages and warnings are
+!  printed, whether the program is stopped after a fatal error (as MATH77
+!  did; the default is to return an error code), and the unit for the
+!  messages and the diagnostic output.  The text of the last message is
+!  available from [[last_message]] either way.
+
+    subroutine set_message_options(me, print, stop_on_fatal, unit)
+        class(diva_class), intent(inout) :: me
+        logical, intent(in), optional :: print          !! print error messages and warnings?
+        logical, intent(in), optional :: stop_on_fatal  !! stop the program after a fatal error?
+        integer, intent(in), optional :: unit           !! unit for messages and diagnostic output
+        if (present(print)) me%print_messages = print
+        if (present(stop_on_fatal)) me%stop_on_fatal = stop_on_fatal
+        if (present(unit)) me%message_unit = unit
+        call me%zs%set_message_options(print, stop_on_fatal, unit)
+    end subroutine set_message_options
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  The text of the last error message (or warning).
+
+    function last_message(me) result(text)
+        class(diva_class), intent(in) :: me
+        character(len=:), allocatable :: text
+        text = ''
+        if (allocated(me%last_msg)) text = me%last_msg
+    end function last_message
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  True if a fatal error has occurred.
+
+    logical function fatal_error(me)
+        class(diva_class), intent(in) :: me
+        fatal_error = me%fatal .or. me%zs%fatal_error()
+    end function fatal_error
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  Report an error or warning: keep the text, print it if wanted, and
+!  stop if it is fatal and that was asked for.
+
+    subroutine report(me, who, text, fatal)
+        class(diva_class), intent(inout) :: me
+        character(len=*), intent(in) :: who   !! the routine
+        character(len=*), intent(in) :: text  !! the message
+        logical, intent(in), optional :: fatal !! a fatal error (the integration can not go on)
+        logical :: is_fatal
+        is_fatal = .false.
+        if (present(fatal)) is_fatal = fatal
+        if (is_fatal) then
+            me%last_msg = who // ' (fatal error): ' // text
+            me%fatal = .true.
+        else
+            me%last_msg = who // ': ' // text
+        end if
+        if (me%print_messages) write (me%message_unit, '(A)') me%last_msg
+        if (is_fatal .and. me%stop_on_fatal) stop
+    end subroutine report
+!*************************************************************************
+
+    end module diva_core
+!*************************************************************************

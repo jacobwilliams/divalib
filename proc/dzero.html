@@ -1,0 +1,1246 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>DZERO &ndash; diva</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>DZERO
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 8.7% of total for procedures.">390 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/dzero_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/dzero_module.f90.html'>dzero_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/dzero_module.html'>dzero_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">DZERO</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/dzero.html#src">DZERO</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public recursive subroutine DZERO(me, X1, F1, X2, F2, MODE, TOL)  
+</h2>
+    
+
+    <p>Subroutine to find a bounded zero</p>
+<h3>Usage</h3>
+<p>Usage is as follows (of course, variations are possible.)
+  Somehow one has available X1, F1, X2, and F2 such
+  that F1 = F(X1), F2 = F(X2) and F1*F2 &lt;= 0.
+  In addition, one should assign a value to TOL.</p>
+<div class="codehilite"><pre><span></span><code><span class="w">     </span><span class="n">MODE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w"> </span><span class="n">XXX</span><span class="w"> </span><span class="k">call </span><span class="n">DZERO</span><span class="p">(</span><span class="n">X1</span><span class="p">,</span><span class="n">F1</span><span class="p">,</span><span class="n">X2</span><span class="p">,</span><span class="n">F2</span><span class="p">,</span><span class="n">MODE</span><span class="p">,</span><span class="n">TOL</span><span class="p">)</span><span class="w"></span>
+<span class="w">     </span><span class="k">go</span><span class="w"> </span><span class="k">to</span><span class="w">  </span><span class="p">(</span><span class="n">N1</span><span class="p">,</span><span class="n">N2</span><span class="p">,</span><span class="n">N3</span><span class="p">,</span><span class="n">N4</span><span class="p">,</span><span class="n">N5</span><span class="p">,</span><span class="n">N6</span><span class="p">),</span><span class="w"> </span><span class="n">MODE</span><span class="w"></span>
+<span class="w">  </span><span class="n">N1</span><span class="w"> </span><span class="n">COMPUTE</span><span class="w">  </span><span class="n">F1</span><span class="o">=</span><span class="n">F</span><span class="p">(</span><span class="n">X1</span><span class="p">)</span><span class="w"></span>
+<span class="w">     </span><span class="k">go</span><span class="w"> </span><span class="k">to</span><span class="w"> </span><span class="n">XXX</span><span class="w"></span>
+
+<span class="w">  </span><span class="n">N4</span><span class="w"> </span><span class="k">continue</span>
+<span class="k">  </span><span class="n">N5</span><span class="w"> </span><span class="k">continue</span>
+<span class="k">  </span><span class="n">N6</span><span class="w"> </span><span class="k">stop</span>
+<span class="k">  </span><span class="n">N3</span><span class="w"> </span><span class="k">If </span><span class="n">you</span><span class="w"> </span><span class="n">want</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="o">--</span><span class="w"> </span><span class="k">print </span><span class="n">results</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">note</span><span class="w"> </span><span class="n">that</span><span class="w"> </span><span class="n">error</span><span class="w"></span>
+<span class="w">                       </span><span class="k">is </span><span class="n">too</span><span class="w"> </span><span class="n">big</span><span class="p">.</span><span class="w"></span>
+<span class="w">  </span><span class="n">N2</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="k">is </span><span class="n">found</span><span class="p">,</span><span class="w"> </span><span class="k">do </span><span class="n">whatever</span><span class="w"> </span><span class="n">you</span><span class="w"> </span><span class="n">want</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="w"></span>
+</code></pre></div>
+
+<h3>History</h3>
+<ul>
+<li>2010-04-14 DZERO  Krogh  No discontinuity message if |F1-F2| small.</li>
+<li>2010-04-12 DZERO  Krogh  Fixed KNKP to get discontinuity diagnostic.</li>
+<li>2010-02-20 DZERO  Krogh  $G =&gt; $F for print out of iterations</li>
+<li>2008-03-01 DZERO  Krogh  Minor change in diagnostic print.</li>
+<li>2000-12-01 DZERO  Krogh  Removed unused variable C1P01.</li>
+<li>1998-11-01 DZERO  Krogh  Set so errors stop less easily.</li>
+<li>1998-11-01 DZERO  Krogh  For "mangle", INDIC replaced with MACT(3).</li>
+<li>1996-03-30 DZERO  Krogh  Added external statement.</li>
+<li>1995-11-09 DZERO  Krogh  Fixed so char. data at col. 72 is not ' '.</li>
+<li>1994-11-11 DZERO  Krogh  Declared all vars.</li>
+<li>1994-10-20 DZERO  Krogh  Changes to use M77CON</li>
+<li>1994-09-08 DZERO  Krogh  Added CHGTYP code.</li>
+<li>1993-04-27 DZERO  Krogh  Additions for Conversion to C.</li>
+<li>1993-04-13 DZERO  Krogh  Minor change for new MESS.</li>
+<li>1992-04-08 DZERO  Krogh  Unused label 400 removed.</li>
+<li>1992-01-09 DZERO  Krogh  Moved calc. of XXMXO up (for error msg.)</li>
+<li>1991-11-26 DZERO  Krogh  Converted to new error processor.</li>
+<li>1988-08-14 DZERO  Krogh  Labels runumbered.</li>
+<li>1988-03-07 DZERO  Krogh  Initial code.</li>
+<li>Algorithmic changes, vars. added to save stmt., Sept. 1987 by Krogh</li>
+<li>Modified for portability, April 1984 by Krogh.</li>
+<li>analysis and coding by Fred T.Krogh at the Jet Propulsion
+    Laboratory, Pasadena, Calif.  April 25, 1972.</li>
+</ul>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~50"></span>
+              type(<a href='../type/dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x1"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>X1</strong></td>
+            <td>
+                <p>independent variable: where F is to be computed, and
+the zero after convergence</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f1"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>F1</strong></td>
+            <td>
+                <p>dependent variable --  initially   F1=F(X1).
+When MODE=1 (or 5) the user is to compute F(X1) given X1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>X2</strong></td>
+            <td>
+                <p>second value of independent variable.  After convergence,
+the closest x found where F has the opposite sign of F(X1).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>F2</strong></td>
+            <td>
+                <p>F(X2) on the initial entry.  When MODE = 2-4, F2=F(X2) and
+F1*F2 &lt;= 0.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mode"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>MODE</strong></td>
+            <td>
+                <p>is a parameter used for communication between this
+subroutine and the user. (The user should set MODE
+only to initialize it to 0 before the first call)</p>
+<ul>
+<li><code>=1</code> compute F(X1) and call $ZERO</li>
+<li><code>=2</code> F(X1) is approximately 0, the iteration is finished
+  and the error criterion is satisfied.</li>
+<li><code>=3</code> same as MODE=2, except the error criterion can
+  not be satisfied.</li>
+<li><code>=4</code> apparently the function has a discontinuity
+  between X1 and X2 -- No zero can be found</li>
+<li><code>=5</code> F1*F2 was greater than zero on the first call, and an attempt
+  to bound the zero on both sides have failed.</li>
+<li><code>=6</code> fatal error -- $ZERO was called after mode was set &gt;=2.
+  If $ZERO is called again, the program will be stopped.
+  (Unless MODE is set to 0)</li>
+<li><code>&lt;0</code> If MODE is set &lt;0 and $ZERO is called, no action is taken
+  except that print is turned on for -MODE calls to $ZERO.
+  This print gives all values of X and F used in the iteration.</li>
+</ul>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tol"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>TOL</strong></td>
+            <td>
+                <p>is the error tolerance:</p>
+<ul>
+<li><code>TOL&gt;0</code> Iterate until values of X1 and X2 are known
+  for which abs(X1-X2) &lt;= tol and F1*F2 &lt;= 0.</li>
+<li><code>TOL&lt;0</code> Iterate until a value of X1 is found for which
+  abs(F1) &lt;= abs(TOL).</li>
+<li><code>TOL=0</code> Iterate until the zero is determined as
+  precisely as possible.  MODE = 3 is impossible
+  in this case.</li>
+</ul>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~dzero~~CallsGraph Pages: 1 -->
+<svg id="procdzeroCallsGraph" width="332pt" height="94pt"
+ viewBox="0.00 0.00 332.00 94.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~dzero~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 90.27)">
+<title>proc~~dzero~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-90.27 328,-90.27 328,4 -4,4"/>
+<!-- proc~dzero -->
+<g id="proc~~dzero~~CallsGraph_node1" class="node">
+<title>proc~dzero</title>
+<polygon fill="none" stroke="black" points="54,-66.27 0,-66.27 0,-42 54,-42 54,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50">DZERO</text>
+</g>
+<!-- interface~str -->
+<g id="proc~~dzero~~CallsGraph_node2" class="node">
+<title>interface~str</title>
+<g id="a_proc~~dzero~~CallsGraph_node2"><a xlink:href="../interface/str.html" xlink:title="str">
+<polygon fill="#a7506f" stroke="#a7506f" points="144,-66.27 90,-66.27 90,-42 144,-42 144,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="117" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str</text>
+</a>
+</g>
+</g>
+<!-- proc~dzero&#45;&gt;interface~str -->
+<g id="proc~~dzero~~CallsGraph_edge1" class="edge">
+<title>proc~dzero&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M54.4,-54.13C61.89,-54.13 70.18,-54.13 78.2,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="78.1,-57.64 88.1,-54.14 78.1,-50.64 78.1,-57.64"/>
+</g>
+<!-- proc~str_int -->
+<g id="proc~~dzero~~CallsGraph_node3" class="node">
+<title>proc~str_int</title>
+<g id="a_proc~~dzero~~CallsGraph_node3"><a xlink:href="../proc/str_int.html" xlink:title="str_int">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="324,-86.27 270,-86.27 270,-62 324,-62 324,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="297" y="-70.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_int</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_int -->
+<g id="proc~~dzero~~CallsGraph_edge2" class="edge">
+<title>interface~str&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M144.37,-65.19C155.2,-69.17 168,-73.16 180,-75.14 205.89,-79.4 235.47,-79.07 258.29,-77.71"/>
+<polygon fill="#000000" stroke="#000000" points="258.3,-81.22 268.03,-77.03 257.81,-74.23 258.3,-81.22"/>
+</g>
+<!-- proc~str_ints -->
+<g id="proc~~dzero~~CallsGraph_node4" class="node">
+<title>proc~str_ints</title>
+<g id="a_proc~~dzero~~CallsGraph_node4"><a xlink:href="../proc/str_ints.html" xlink:title="str_ints">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="234,-66.27 180,-66.27 180,-42 234,-42 234,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="207" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_ints</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_ints -->
+<g id="proc~~dzero~~CallsGraph_edge3" class="edge">
+<title>interface~str&#45;&gt;proc~str_ints</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M144.4,-54.13C151.89,-54.13 160.18,-54.13 168.2,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="168.1,-57.64 178.1,-54.14 168.1,-50.64 168.1,-57.64"/>
+</g>
+<!-- proc~str_real -->
+<g id="proc~~dzero~~CallsGraph_node5" class="node">
+<title>proc~str_real</title>
+<g id="a_proc~~dzero~~CallsGraph_node5"><a xlink:href="../proc/str_real.html" xlink:title="str_real">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="234,-24.27 180,-24.27 180,0 234,0 234,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="207" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_real</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_real -->
+<g id="proc~~dzero~~CallsGraph_edge4" class="edge">
+<title>interface~str&#45;&gt;proc~str_real</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M144.4,-41.53C152.23,-37.8 160.96,-33.63 169.32,-29.64"/>
+<polygon fill="#000000" stroke="#000000" points="170.73,-32.85 178.25,-25.38 167.72,-26.53 170.73,-32.85"/>
+</g>
+<!-- proc~str_ints&#45;&gt;proc~str_int -->
+<g id="proc~~dzero~~CallsGraph_edge5" class="edge">
+<title>proc~str_ints&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" d="M234.4,-60.14C241.97,-61.86 250.38,-63.77 258.48,-65.61"/>
+<polygon fill="#000000" stroke="#000000" points="257.61,-69 268.14,-67.8 259.16,-62.17 257.61,-69"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~dzero~~CalledByGraph Pages: 1 -->
+<svg id="procdzeroCalledByGraph" width="532pt" height="32pt"
+ viewBox="0.00 0.00 532.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~dzero~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>proc~~dzero~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 527.56,-28.27 527.56,4 -4,4"/>
+<!-- proc~dzero -->
+<g id="proc~~dzero~~CalledByGraph_node1" class="node">
+<title>proc~dzero</title>
+<polygon fill="none" stroke="black" points="523.56,-24.27 469.56,-24.27 469.56,0 523.56,0 523.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="496.56" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">DZERO</text>
+</g>
+<!-- proc~divag -->
+<g id="proc~~dzero~~CalledByGraph_node2" class="node">
+<title>proc~divag</title>
+<g id="a_proc~~dzero~~CalledByGraph_node2"><a xlink:href="../proc/divag.html" xlink:title="diva_class%divag">
+<polygon fill="#d9534f" stroke="#d9534f" points="433.56,-24.27 329.04,-24.27 329.04,0 433.56,0 433.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="381.3" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%divag</text>
+</a>
+</g>
+</g>
+<!-- proc~divag&#45;&gt;proc~dzero -->
+<g id="proc~~dzero~~CalledByGraph_edge1" class="edge">
+<title>proc~divag&#45;&gt;proc~dzero</title>
+<path fill="none" stroke="#000000" d="M433.96,-12.13C442,-12.13 450.17,-12.13 457.83,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="457.82,-15.64 467.82,-12.14 457.82,-8.64 457.82,-15.64"/>
+</g>
+<!-- proc~advance -->
+<g id="proc~~dzero~~CalledByGraph_node3" class="node">
+<title>proc~advance</title>
+<g id="a_proc~~dzero~~CalledByGraph_node3"><a xlink:href="../proc/advance.html" xlink:title="diva_solver%advance">
+<polygon fill="#d9534f" stroke="#d9534f" points="293.04,-24.27 166.02,-24.27 166.02,0 293.04,0 293.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="229.53" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%advance</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~divag -->
+<g id="proc~~dzero~~CalledByGraph_edge2" class="edge">
+<title>proc~advance&#45;&gt;proc~divag</title>
+<path fill="none" stroke="#000000" d="M293.18,-12.13C301.15,-12.13 309.31,-12.13 317.29,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="317.28,-15.64 327.28,-12.14 317.28,-8.64 317.28,-15.64"/>
+</g>
+<!-- proc~integrate -->
+<g id="proc~~dzero~~CalledByGraph_node4" class="node">
+<title>proc~integrate</title>
+<g id="a_proc~~dzero~~CalledByGraph_node4"><a xlink:href="../proc/integrate.html" xlink:title="diva_solver%integrate">
+<polygon fill="#d9534f" stroke="#d9534f" points="130.02,-24.27 0,-24.27 0,0 130.02,0 130.02,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="65.01" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%integrate</text>
+</a>
+</g>
+</g>
+<!-- proc~integrate&#45;&gt;proc~advance -->
+<g id="proc~~dzero~~CalledByGraph_edge3" class="edge">
+<title>proc~integrate&#45;&gt;proc~advance</title>
+<path fill="none" stroke="#000000" d="M130.24,-12.13C138.14,-12.13 146.27,-12.13 154.3,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="154.05,-15.64 164.05,-12.14 154.05,-8.64 154.05,-15.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">recursive subroutine </span><span class="n">DZERO</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="w"> </span><span class="n">X1</span><span class="p">,</span><span class="w"> </span><span class="n">F1</span><span class="p">,</span><span class="w"> </span><span class="n">X2</span><span class="p">,</span><span class="w"> </span><span class="n">F2</span><span class="p">,</span><span class="w"> </span><span class="n">MODE</span><span class="p">,</span><span class="w"> </span><span class="n">TOL</span><span class="p">)</span><span class="w"></span>
+<span class="w">      </span><span class="k">type</span><span class="p">(</span><span class="n">dzero_state</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">me</span><span class="w"></span>
+
+<span class="w">      </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">MODE</span><span class="w"> </span><span class="c">!! is a parameter used for communication between this</span>
+<span class="w">                      </span><span class="c">!! subroutine and the user. (The user should set MODE</span>
+<span class="w">                      </span><span class="c">!! only to initialize it to 0 before the first call)</span>
+<span class="w">                      </span><span class="c">!!</span>
+<span class="w">                      </span><span class="c">!! * `=1` compute F(X1) and call $ZERO</span>
+<span class="w">                      </span><span class="c">!! * `=2` F(X1) is approximately 0, the iteration is finished</span>
+<span class="w">                      </span><span class="c">!!   and the error criterion is satisfied.</span>
+<span class="w">                      </span><span class="c">!! * `=3` same as MODE=2, except the error criterion can</span>
+<span class="w">                      </span><span class="c">!!   not be satisfied.</span>
+<span class="w">                      </span><span class="c">!! * `=4` apparently the function has a discontinuity</span>
+<span class="w">                      </span><span class="c">!!   between X1 and X2 -- No zero can be found</span>
+<span class="w">                      </span><span class="c">!! * `=5` F1*F2 was greater than zero on the first call, and an attempt</span>
+<span class="w">                      </span><span class="c">!!   to bound the zero on both sides have failed.</span>
+<span class="w">                      </span><span class="c">!! * `=6` fatal error -- $ZERO was called after mode was set &gt;=2.</span>
+<span class="w">                      </span><span class="c">!!   If $ZERO is called again, the program will be stopped.</span>
+<span class="w">                      </span><span class="c">!!   (Unless MODE is set to 0)</span>
+<span class="w">                      </span><span class="c">!! * `&lt;0` If MODE is set &lt;0 and $ZERO is called, no action is taken</span>
+<span class="w">                      </span><span class="c">!!   except that print is turned on for -MODE calls to $ZERO.</span>
+<span class="w">                      </span><span class="c">!!   This print gives all values of X and F used in the iteration.</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">X1</span><span class="w"> </span><span class="c">!! independent variable: where F is to be computed, and</span>
+<span class="w">                                    </span><span class="c">!! the zero after convergence</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">X2</span><span class="w"> </span><span class="c">!! second value of independent variable.  After convergence,</span>
+<span class="w">                                    </span><span class="c">!! the closest x found where F has the opposite sign of F(X1).</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">F1</span><span class="w"> </span><span class="c">!! dependent variable --  initially   F1=F(X1).</span>
+<span class="w">                             </span><span class="c">!! When MODE=1 (or 5) the user is to compute F(X1) given X1</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">F2</span><span class="w"> </span><span class="c">!! F(X2) on the initial entry.  When MODE = 2-4, F2=F(X2) and</span>
+<span class="w">                             </span><span class="c">!! F1*F2 &lt;= 0.</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">TOL</span><span class="w"> </span><span class="c">!! is the error tolerance:</span>
+<span class="w">                              </span><span class="c">!!</span>
+<span class="w">                              </span><span class="c">!! * `TOL&gt;0` Iterate until values of X1 and X2 are known</span>
+<span class="w">                              </span><span class="c">!!   for which abs(X1-X2) &lt;= tol and F1*F2 &lt;= 0.</span>
+<span class="w">                              </span><span class="c">!! * `TOL&lt;0` Iterate until a value of X1 is found for which</span>
+<span class="w">                              </span><span class="c">!!   abs(F1) &lt;= abs(TOL).</span>
+<span class="w">                              </span><span class="c">!! * `TOL=0` Iterate until the zero is determined as</span>
+<span class="w">                              </span><span class="c">!!   precisely as possible.  MODE = 3 is impossible</span>
+<span class="w">                              </span><span class="c">!!   in this case.</span>
+
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">J</span><span class="w">  </span><span class="c">!! 1 if `FF &lt;= 0`, 2 if `FF &gt; 0`</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">I</span><span class="w">  </span><span class="c">!! the case of `TP` for the state changes in `LCHG`</span>
+
+<span class="w">      </span><span class="c">!&gt; the largest number of iterations without a sign change in F</span>
+<span class="w">      </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">LINIT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">40</span><span class="w"></span>
+
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">LCHG</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span><span class="w">  </span><span class="c">!! the new state of the convergence classification</span>
+<span class="w">                           </span><span class="c">!! (`me%lnlp`): entry `5*state + I` for the current</span>
+<span class="w">                           </span><span class="c">!! state and the case `I` of `TP`, the ratio of the</span>
+<span class="w">                           </span><span class="c">!! new F to the last F of the same sign:</span>
+<span class="w">                           </span><span class="c">!!</span>
+<span class="w">                           </span><span class="c">!! * `I = 1`: `TP &lt; 0.01`</span>
+<span class="w">                           </span><span class="c">!! * `I = 2`: `0.01 &lt;= TP &lt; 1`</span>
+<span class="w">                           </span><span class="c">!! * `I = 3`: `TP = 1`</span>
+<span class="w">                           </span><span class="c">!! * `I = 4`: `1 &lt; TP &lt;= 4`</span>
+<span class="w">                           </span><span class="c">!! * `I = 5`: `TP &gt; 4`</span>
+<span class="w">                           </span><span class="c">!!</span>
+<span class="w">                           </span><span class="c">!! The states:</span>
+<span class="w">                           </span><span class="c">!!</span>
+<span class="w">                           </span><span class="c">!! * 0: the initial state, or a big increase, or a small</span>
+<span class="w">                           </span><span class="c">!!   increase in state 0</span>
+<span class="w">                           </span><span class="c">!! * 1: after a big decrease, perhaps followed by small decreases</span>
+<span class="w">                           </span><span class="c">!! * 2: after one or more small decreases from state 0</span>
+<span class="w">                           </span><span class="c">!! * 3: one or more small increases from state 2</span>
+<span class="w">                           </span><span class="c">!! * 4: one or more small decreases from state 3</span>
+<span class="w">                           </span><span class="c">!! * 5: noise is a problem on this side of the zero</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">FF</span><span class="w">     </span><span class="c">!! the value of F1 after F is computed</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">FFDFO</span><span class="w">  </span><span class="c">!! `FF / FO`</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">QFM</span><span class="w">    </span><span class="c">!! `1 - (last secant slope of f(x)) / (the one before)`: the curvature</span>
+<span class="w">                         </span><span class="c">!! term of the quadratic through the last three points, for x(f)</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">QXM</span><span class="w">    </span><span class="c">!! as `QFM`, for f(x)</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">TP</span><span class="w">     </span><span class="c">!! usually the ratio of FF to the previous FF of the same sign</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">TP1</span><span class="w">    </span><span class="c">!! temporary</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">XXMXO</span><span class="w">  </span><span class="c">!! `XX - XO`: the length of the interval with the zero</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">XRND</span><span class="w">   </span><span class="c">!! the best accuracy possible with the floating point precision</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">TOLX</span><span class="w">   </span><span class="c">!! the tolerance used for x: usually `max(TOL, XRND)`; it can be</span>
+<span class="w">                         </span><span class="c">!! halved to set the bounds of an acceptable interval</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">XXMXL</span><span class="w">  </span><span class="c">!! `XX - XL`</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">FFMFL</span><span class="w">  </span><span class="c">!! `FF - FL`</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">FFMFB</span><span class="w">  </span><span class="c">!! `FFMFL + FLMFB`: FF minus the FF of 2 iterations back</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">DXDFFF</span><span class="w"> </span><span class="c">!! `(FFMFL/XXMXL) * dx/df at f = FF`, from the quadratic through</span>
+<span class="w">                         </span><span class="c">!! the last three points</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">DXDFFO</span><span class="w"> </span><span class="c">!! `(FFMFL/XXMXL) * dx/df at f = FO`</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">DFDXXX</span><span class="w"> </span><span class="c">!! `(XXMXL/FFMFL) * df/dx at x = XX`</span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">DFDXXO</span><span class="w"> </span><span class="c">!! `(XXMXL/FFMFL) * df/dx at x = XO`</span>
+
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">C0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">C1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">C2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.0_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">C4</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">4.0_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">C8</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">8.0_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">CP125</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.125_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">CP25</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.25_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">CP75</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.75_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">CP5</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">C1P25</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.25_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">CP01</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.01_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">CP001</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.001_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">CP99</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.99_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">C1P031</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.03125_wp</span><span class="w"></span>
+<span class="w">      </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">FDAT</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="c">!! values for the messages</span>
+<span class="w">      </span><span class="c">!</span>
+<span class="w">      </span><span class="k">data </span><span class="n">LCHG</span><span class="w"> </span><span class="o">/</span><span class="w">                                                       </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">     </span><span class="p">&amp;</span><span class="w">   </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">                                                 </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">     </span><span class="p">&amp;</span><span class="w">   </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">                                                 </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">     </span><span class="p">&amp;</span><span class="w">   </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">                                                 </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">     </span><span class="p">&amp;</span><span class="w">   </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">                                                 </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">     </span><span class="p">&amp;</span><span class="w">   </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">                                                 </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">     </span><span class="p">&amp;</span><span class="w">   </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"></span>
+
+<span class="w">    </span><span class="c">!</span>
+<span class="w">    </span><span class="c">! INITIALIZE</span>
+<span class="w">    </span><span class="c">!</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mode</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">        </span><span class="c">! turn on the diagnostic print for -mode calls</span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">np</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">mode</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">np</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">np</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">np</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">        </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;DZERO: x1 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">x1</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, f1 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">f1</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">            </span><span class="s1">&#39;, ktyp = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ktyp</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, div = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, ks = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;DZERO: x2 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">x2</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, f2 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">f2</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">mode</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            call </span><span class="n">same_side</span><span class="p">()</span><span class="w">      </span><span class="c">! still looking for a sign change</span>
+<span class="w">        </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            call </span><span class="n">next_iterate</span><span class="p">()</span><span class="w">   </span><span class="c">! f has been computed for the last iterate</span>
+<span class="w">        </span><span class="k">else</span>
+<span class="k">            call </span><span class="n">bad_mode</span><span class="p">()</span><span class="w">       </span><span class="c">! called with mode /= 1</span>
+<span class="w">        </span><span class="k">end if</span>
+<span class="k">        return</span>
+<span class="k">    end if</span>
+
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">rnd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">c0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">rnd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">epsilon</span><span class="p">(</span><span class="mf">1.0_wp</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cp5</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">rnd</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">huge</span><span class="p">(</span><span class="mf">1.0_wp</span><span class="p">))</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x2</span><span class="w"></span>
+<span class="w">    </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f2</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">start</span><span class="p">()</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">contains</span>
+
+<span class="k">        recursive subroutine </span><span class="n">start</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! start the search, with `(x1,f1)` and `(xl,fl)`</span>
+<span class="w">            </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="w"></span>
+<span class="w">            </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xxmxol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c0</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">lnlp</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">lnlp</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x1</span><span class="w"></span>
+<span class="w">            </span><span class="n">ff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f1</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">x1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"></span>
+<span class="w">                </span><span class="n">f1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">final_exit</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="n">ff</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    call </span><span class="n">opposite_signs</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">ff</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    call </span><span class="n">zero_found</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">same_side</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            else</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="n">ff</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">same_side</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">ff</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    call </span><span class="n">zero_found</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    call </span><span class="n">opposite_signs</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            end if</span>
+<span class="k">        end subroutine </span><span class="n">start</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">recursive subroutine </span><span class="n">same_side</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! take care of points on the same side of the zero</span>
+<span class="w">            </span><span class="n">ff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f1</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x1</span><span class="w"></span>
+<span class="w">            </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">c0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! found a sign change, or a zero</span>
+<span class="w">                </span><span class="k">call </span><span class="n">start</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span>
+<span class="k">            </span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">linit</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! can not find a sign change</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"></span>
+<span class="w">                </span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">                </span><span class="n">fdat</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"></span>
+<span class="w">                </span><span class="n">fdat</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"></span>
+<span class="w">                </span><span class="n">fdat</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">final_exit</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">ff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f1</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x1</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">ff</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">c8</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ff</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c8</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="o">-</span><span class="n">cp25</span><span class="o">*</span><span class="kt">real</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="p">,</span><span class="w"> </span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="n">ff</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ff</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1p031</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">sign</span><span class="p">(</span><span class="n">cp001</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tp</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">x1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">            </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">same_side</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">next_iterate</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! entry after computing f for the last iterate</span>
+<span class="w">            </span><span class="n">ff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f1</span><span class="w"></span>
+<span class="w">            </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">zero_found</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">classify</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">opposite_signs</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">next_iterate</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">opposite_signs</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! `ff` and `fl` have opposite signs</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">classify</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">opposite_signs</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">classify</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! update the convergence state (see `lchg`), and test for convergence</span>
+<span class="w">            </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ff</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">c0</span><span class="p">)</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">cp01</span><span class="p">)</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">cp99</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            else</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"></span>
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">c4</span><span class="p">)</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            </span><span class="n">xxmxo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">lnlp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lchg</span><span class="p">(</span><span class="mi">5</span><span class="o">*</span><span class="n">me</span><span class="p">%</span><span class="n">lnlp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lnlp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lnlp</span><span class="p">(</span><span class="mi">3</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                    </span><span class="c">! noise on both sides of the zero</span>
+<span class="w">                    </span><span class="k">call </span><span class="n">converged</span><span class="p">()</span><span class="w"></span>
+<span class="w">                    </span><span class="k">return</span>
+<span class="k">                end if</span>
+<span class="k">            end if</span><span class="w"></span>
+<span class="w">            </span><span class="c">! xxmxo gives the length of the interval inside which</span>
+<span class="w">            </span><span class="c">! the zero is known to lie.</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">xxmxo</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xxmxol</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            </span><span class="n">me</span><span class="p">%</span><span class="n">xxmxol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xxmxo</span><span class="w"></span>
+<span class="w">            </span><span class="n">xrnd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">rnd</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">small</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">! test for convergence</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">tol</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">ff</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">tol</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    call </span><span class="n">set_final</span><span class="p">()</span><span class="w"></span>
+<span class="w">                    </span><span class="k">return</span>
+<span class="k">                end if</span>
+<span class="k">            end if</span>
+<span class="k">            </span><span class="n">tolx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="n">tol</span><span class="p">,</span><span class="w"> </span><span class="n">xrnd</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">xxmxo</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">tolx</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">new_iterate</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                call </span><span class="n">converged</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">classify</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">converged</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! convergence -- prepare for final exit</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="nb">abs</span><span class="p">(</span><span class="n">xxmxo</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">tol</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">tol</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">c0</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">                </span><span class="n">fdat</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tol</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">xxmxo</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">fdat</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">                    </span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    </span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">                    </span><span class="n">fdat</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            end if</span>
+<span class="k">            call </span><span class="n">set_final</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">converged</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">set_final</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set final values for x1, f1, x2, and f2</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">ff</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">finish</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">f1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="w"></span>
+<span class="w">                </span><span class="n">x1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">zero_found</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">set_final</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">zero_found</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! f is zero (or the final values have been chosen): the other end is the iterate</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">finish</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">zero_found</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">finish</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set `x2`, `f2` and test for a discontinuity</span>
+<span class="w">            </span><span class="n">x2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"></span>
+<span class="w">            </span><span class="n">f2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="w"></span>
+<span class="w">            </span><span class="c">! test for discontinuity</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">knkp</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">f1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">f2</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">rnd</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"></span>
+<span class="w">                    </span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            end if</span>
+<span class="k">            call </span><span class="n">final_exit</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">finish</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">final_exit</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set `mode` for the return; report a result other than convergence</span>
+<span class="w">            </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mode</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                call </span><span class="n">message</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">final_exit</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">new_iterate</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! compute the next iterate</span>
+<span class="w">            </span><span class="n">xxmxl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"></span>
+<span class="w">            </span><span class="n">ffmfl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"></span>
+<span class="w">            </span><span class="n">ffdfo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">ff</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">tolx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cp5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">tolx</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! f not decreasing (or the first iterate): prepare to divide the interval</span>
+<span class="w">                </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    call </span><span class="n">secant</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ktyp</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    call </span><span class="n">divide_by_div</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c2</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">divide_by_div</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">                return</span>
+<span class="k">            end if</span><span class="w"></span>
+<span class="w">            </span><span class="c">! divide the interval if f has had the same sign for</span>
+<span class="w">            </span><span class="c">! four or more times in succession</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">slow</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">divide_by_div</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">flmfb</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">c0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">slow</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span><span class="w"></span>
+<span class="w">            </span><span class="c">! determine if inverse quadratic interpolation is to be used</span>
+<span class="w">            </span><span class="n">ffmfb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ffmfl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">flmfb</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ffmfb</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">c0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">qfm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">ffmfl</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">flmfb</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xlmxb</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">xxmxl</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">qxm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">xxmxl</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xlmxb</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">flmfb</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">ffmfl</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">dxdfff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">ffmfl</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">ffmfb</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">qfm</span><span class="w"></span>
+<span class="w">                </span><span class="n">dxdffo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dxdfff</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">((</span><span class="n">me</span><span class="p">%</span><span class="n">fo</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ff</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">ffmfb</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">qfm</span><span class="w"></span>
+<span class="w">                </span><span class="n">tp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xxmxl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xlmxb</span><span class="w"></span>
+<span class="w">                </span><span class="n">dfdxxx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">xxmxl</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tp1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">qxm</span><span class="w"></span>
+<span class="w">                </span><span class="n">dfdxxo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dfdxxx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">((</span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tp1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">qxm</span><span class="w"></span>
+<span class="w">                </span><span class="n">tp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dxdfff</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dfdxxx</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="p">((</span><span class="n">tp1</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">cp25</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">tp1</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">c4</span><span class="p">)))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">tp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dxdffo</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dfdxxo</span><span class="w"></span>
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">tp1</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">cp25</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">tp1</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c4</span><span class="p">))</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                        </span><span class="c">! derivatives match up pretty well: inverse quadratic</span>
+<span class="w">                        </span><span class="n">tp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xxmxl</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">qfm</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">ffmfb</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                        </span><span class="k">call </span><span class="n">interpolation_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">                        </span><span class="k">return</span>
+<span class="k">                    end if</span>
+<span class="k">                end if</span>
+<span class="k">            end if</span><span class="w"></span>
+<span class="w">            </span><span class="c">! derivatives do not match well enough</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ks</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="n">ffdfo</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cp5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">cp25</span><span class="p">,</span><span class="w"> </span><span class="n">ffdfo</span><span class="p">),</span><span class="w"> </span><span class="n">tp</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">c1p25</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="n">tp</span><span class="p">,</span><span class="w"> </span><span class="n">c1</span><span class="p">)))</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">divide</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">ffdfo</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    call </span><span class="n">secant</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="n">c4</span><span class="p">,</span><span class="w"> </span><span class="n">cp5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ffdfo</span><span class="p">)</span><span class="w"></span>
+<span class="w">                    </span><span class="k">call </span><span class="n">divide</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            else</span>
+<span class="k">                call </span><span class="n">slow</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">new_iterate</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">slow</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! slow convergence: divide the interval</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">me</span><span class="p">%</span><span class="n">ktyp</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">cp75</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">divide_by_div</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span>
+<span class="k">            </span><span class="n">tp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tp</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">ffdfo</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c2</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">ffdfo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ffdfo</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tp</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cp125</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            call </span><span class="n">divide_by_div</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">slow</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">divide_by_div</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! divide the interval using `div`, adjusted by the last change</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="p">,</span><span class="w"> </span><span class="n">ffdfo</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">! ktyp=0 if and only if the interval was divided (using div)</span>
+<span class="w">            </span><span class="c">! on the last iteration</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ktyp</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">c1p25</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">c1p25</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tp</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">divide</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">divide_by_div</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">divide</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! divide the interval as specified by div</span>
+<span class="w">            </span><span class="n">tp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">xxmxo</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="o">/</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">div</span><span class="o">+</span><span class="n">c1</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ktyp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">step</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">divide</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">secant</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! interpolate with the secant method</span>
+<span class="w">            </span><span class="n">tp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">xxmxl</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">interpolation_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">secant</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">interpolation_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! finish an interpolation step (secant or inverse quadratic)</span>
+<span class="w">            </span><span class="n">tp1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">ff</span><span class="o">/</span><span class="n">ffmfl</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">tp1</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ktyp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">step</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">interpolation_step</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">step</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! exit to get f(x1)</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">fl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ff</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">flmfb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ffmfl</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xlmxb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xxmxl</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">            </span><span class="c">! compute x1, insuring that it is not too close to the ends of the interval</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tp1</span><span class="p">,</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tolx</span><span class="p">),</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">xl</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xo</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tolx</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">x1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xx</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mode</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">step</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">bad_mode</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! a call to the subroutine has been made with mode /= 1</span>
+<span class="w">            </span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mode</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="w"></span>
+<span class="w">            </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">message</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">bad_mode</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">message</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! report a result other than convergence (`rmode` 3 to 6)</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">text</span><span class="w"></span>
+<span class="w">            </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">fatal</span><span class="w"></span>
+<span class="w">            </span><span class="n">fatal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">            </span><span class="k">select case</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">rmode</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;the best bound for the zero is [&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                       </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;], but the tolerance is &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;.&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;apparent discontinuity in the function near x = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;.&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;can not find a sign change: x1 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, x2 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                       </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, f1 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, f2 = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;.&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">case </span><span class="n">default</span><span class="w"></span>
+<span class="w">                </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;called with MODE = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="nb">nint</span><span class="p">(</span><span class="n">fdat</span><span class="p">(</span><span class="mi">1</span><span class="p">)))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;.&#39;</span><span class="w"></span>
+<span class="w">                </span><span class="n">fatal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">            </span><span class="k">end select</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">fatal</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">last_msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;DZERO (fatal error): &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">text</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">fatal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">last_msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;DZERO: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">text</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="k">print</span><span class="p">)</span><span class="w"> </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">last_msg</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">lmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mode</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fatal</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">stop_on_fatal</span><span class="p">)</span><span class="w"> </span><span class="k">stop</span>
+<span class="k">        end subroutine </span><span class="n">message</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">dzero</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
