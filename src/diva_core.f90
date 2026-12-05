@@ -212,6 +212,7 @@
                                !!  * = 22  (KORD(2)=-1)  Error, bad tolerance.
                                !!  * = 23  (KORD(2)=-1)  Set after message for a fatal error.
                                !!  * = 24  Set on error message in DIVA, along with KORD2I = -4.
+                               !!  * = 25  (KORD(2)=-1)  Internal error in DIVAA (a bug: please report it).
                                !!
                                !! On entry to the error processing in DIVAA (`report_step_error`) it is 1 to
                                !! 8, which selects the message and the error code returned.
@@ -1188,7 +1189,14 @@
          case (waiting_for_user)
             return
          case default
-            error stop 'DIVAA: internal error (a step stopped without a reason)'
+            ! (a bug in DIVAA: a step stopped without saying why) a fatal
+            ! error, returned to the user with KORD(1) = 25
+            call me%report('DIVAA', 'internal error: the integration stopped without ' // &
+                           'a reason (a bug in DIVA; please report it).', fatal=.true.)
+            me%kord1i = 25
+            me%kord2i = -1
+            KORD(1) = me%kord1i
+            call wait_for_user()
          end select
       end do
 

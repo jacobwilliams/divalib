@@ -574,6 +574,10 @@ replaced by internal procedures that call each other.
   dispatcher, state numbers or `next` variable. The `select case`
   statements left are real decisions (e.g. on KEXIT after an
   extrapolated output). DIVAA's header describes the structure.
+- **No `error stop`:** if a run of the procedures ever stopped without
+  saying why (a bug), DIVAA reports a fatal internal error and returns
+  with `KORD(1) = 25` (`DIVA_ERROR` in `divalib`); it never stops the
+  program.
 - **Checked:** compat results are bit-for-bit unchanged at every step,
   and all tests pass, also with `-fcheck=all` and floating point traps,
   and in parallel threads.
