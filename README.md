@@ -244,5 +244,7 @@ The original MATH77 license, a BSD-style license; see [License.md](https://githu
 
 ## See also
 
-* [MATH77](https://github.com/jacobwilliams/math77)
-* [DDEABM](https://github.com/jacobwilliams/ddeabm), another Adams method solver
+* [MATH77](https://github.com/jacobwilliams/math77), a library of Fortran 77 subroutines implementing various numerical algorithms. It was developed over decades at JPL.
+* [DDEABM](https://github.com/jacobwilliams/ddeabm), another Adams method solver.
+* [FVODE](https://github.com/jacobwilliams/fvode), a native Modern Fortran translation of the CVODE ODE integrator from [SUNDIALS](https://github.com/LLNL/sundials).
+* [DVODE](https://github.com/jacobwilliams/dvode), a Modern Fortran translation of the DVODE ODE integrator from [ODEPACK](https://computing.llnl.gov/projects/odepack).
