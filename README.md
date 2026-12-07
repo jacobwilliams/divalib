@@ -247,16 +247,21 @@ pixi run test-threads    # many solvers in parallel threads (OpenMP)
 ## Performance
 
 `test/test_benchmarks.f90` compares DIVA with
-[DDEABM](https://github.com/jacobwilliams/ddeabm) and the Adams method of
-[FVODE](https://github.com/jacobwilliams/fvode) on standard non-stiff test
-problems. The derivative evaluations needed for an error of 1e-8:
+[DDEABM](https://github.com/jacobwilliams/ddeabm) and the Adams methods of
+[FVODE](https://github.com/jacobwilliams/fvode) and of DLSODE from
+[ODEPACK](https://github.com/jacobwilliams/odepack) on standard non-stiff
+test problems. The derivative evaluations needed for an error of 1e-8:
 
-| problem | DIVA | DIVA, 2nd order form | DDEABM | FVODE |
-|---|---|---|---|---|
-| Kepler orbit, e = 0.7 | 2143 | 1960 | 2264 | 4571 |
-| Arenstorf orbit | 2100 | 2037 | 2464 | not reached |
-| harmonic oscillator, t = 0 to 100 | 1420 | 610 | 1453 | 5196 |
-| y' = y cos t | 430 | -- | 477 | 815 |
+| problem | DIVA | DIVA, 2nd order form | DDEABM | FVODE | DLSODE |
+|---|---|---|---|---|---|
+| Kepler orbit, e = 0.7 | 2143 | 1960 | 2264 | 4571 | 2982 |
+| Arenstorf orbit | 2100 | 2037 | 2464 | not reached | not reached |
+| harmonic oscillator, t = 0 to 100 | 1420 | 610 | 1453 | 5196 | 2417 |
+| y' = y cos t | 430 | -- | 477 | 815 | 544 |
+
+("Not reached": the error at the final time stays above 1e-8 down to the
+smallest tolerance tried, 1e-13. The plots in `benchmarks/` show the whole
+curves.)
 
 ## Documentation
 
@@ -276,4 +281,5 @@ The original MATH77 license, a BSD-style license; see [License.md](https://githu
 * [MATH77](https://github.com/jacobwilliams/math77), a library of Fortran 77 subroutines implementing various numerical algorithms. It was developed over decades at JPL.
 * [DDEABM](https://github.com/jacobwilliams/ddeabm), another Adams method solver.
 * [FVODE](https://github.com/jacobwilliams/fvode), a native Modern Fortran translation of the CVODE ODE integrator from [SUNDIALS](https://github.com/LLNL/sundials).
-* [DVODE](https://github.com/jacobwilliams/dvode), a Modern Fortran translation of the DVODE ODE integrator from [ODEPACK](https://computing.llnl.gov/projects/odepack).
+* [DVODE](https://github.com/jacobwilliams/dvode), a Modern Fortran translation of the DVODE ODE integrator from LLNL.
+* [ODEPACK](https://github.com/jacobwilliams/odepack), Hindmarsh's LSODE family of solvers in modern Fortran.

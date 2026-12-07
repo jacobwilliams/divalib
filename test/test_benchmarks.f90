@@ -1,7 +1,8 @@
 !*************************************************************************
 !>
-!  Efficiency comparison of DIVA with DDEABM and FVODE (Adams, fixed point
-!  iteration) on standard non-stiff test problems with known solutions:
+!  Efficiency comparison of DIVA with DDEABM, FVODE (Adams, fixed point
+!  iteration) and DLSODE from ODEPACK (Adams, functional iteration, MF = 10)
+!  on standard non-stiff test problems with known solutions:
 !  the number of derivative evaluations needed against the error at the
 !  final time, over a range of tolerances.
 !
@@ -10,7 +11,7 @@
 !  in that form (`DIVA (2nd order)`), which the other solvers can't do.
 !
 !  The tolerance is `tol` for all solvers: an absolute tolerance for DIVA,
-!  and `rtol = atol = tol` for DDEABM and FVODE.  (The solutions are of
+!  and `rtol = atol = tol` for DDEABM, FVODE and DLSODE.  (The solutions are of
 !  order 1, so these are comparable.)
 !
 !  Checks: every integration succeeds, every solver converges (the error
@@ -188,6 +189,7 @@
     use fvode, only: CV_ADAMS, CV_NORMAL, li
     use fvode_core, only: cvode_solver
     use fvode_nonlinsol_fixedpoint, only: sun_nonlinsol_fixedpoint
+    use odepack, only: lsode_solver, ode_solver, ODE_ADAMS, ODE_FUNCTIONAL_ITERATION, ODE_SUCCESS
 
     implicit none
 
@@ -197,7 +199,8 @@
     integer, parameter, public :: SOLVER_DIVA2 = 2  !! DIVA, second order form
     integer, parameter, public :: SOLVER_DDEABM = 3
     integer, parameter, public :: SOLVER_FVODE = 4
-    integer, parameter, public :: NUM_SOLVERS = 4
+    integer, parameter, public :: SOLVER_DLSODE = 5
+    integer, parameter, public :: NUM_SOLVERS = 5
 
     public :: solver_name, run_solver
 
@@ -211,6 +214,7 @@
         case (SOLVER_DIVA2);  name = 'DIVA (2nd order)'
         case (SOLVER_DDEABM); name = 'DDEABM'
         case (SOLVER_FVODE);  name = 'FVODE (Adams)'
+        case (SOLVER_DLSODE); name = 'DLSODE (Adams)'
         end select
     end function solver_name
 
@@ -229,6 +233,7 @@
         case (SOLVER_DIVA2);  call run_diva(ip, tol, 2, y, ok)
         case (SOLVER_DDEABM); call run_ddeabm(ip, tol, y, ok)
         case (SOLVER_FVODE);  call run_fvode(ip, tol, y, ok)
+        case (SOLVER_DLSODE); call run_dlsode(ip, tol, y, ok)
         end select
         nevals = nfe
     end subroutine run_solver
@@ -335,6 +340,31 @@
         retval = 0
     end function fv_rhs
 
+    subroutine run_dlsode(ip, tol, y, ok)
+        !! DLSODE from ODEPACK: Adams with functional iteration (MF = 10)
+        integer, intent(in) :: ip
+        real(wp), intent(in) :: tol
+        real(wp), intent(out) :: y(:)
+        logical, intent(out) :: ok
+        type(lsode_solver) :: s
+        integer :: status
+        y = problem_y0(ip)
+        call s%initialize(problem_neq(ip), ls_rhs, method=ODE_ADAMS, jacobian=ODE_FUNCTIONAL_ITERATION)
+        call s%set_tolerances(tol, tol)
+        call s%set_limits(max_steps=100000000)
+        call s%start(0.0_wp, y)
+        call s%integrate(problem_tf(ip), y, status)
+        ok = status == ODE_SUCCESS
+    end subroutine run_dlsode
+
+    subroutine ls_rhs(me, t, y, ydot)
+        class(ode_solver), intent(inout) :: me
+        real(wp), intent(in) :: t
+        real(wp), intent(in) :: y(:)
+        real(wp), intent(out) :: ydot(:)
+        call rhs(t, y, ydot)
+    end subroutine ls_rhs
+
     end module benchmark_runners
 !*************************************************************************
 
@@ -357,7 +387,7 @@
     integer :: ip, is, it, n_failed
     logical :: ok
     character(len=*), parameter :: outdir = 'benchmarks'
-    character(len=*), parameter :: fmts(NUM_SOLVERS) = ['bo-', 'cs-', 'r^-', 'gv-']
+    character(len=*), parameter :: fmts(NUM_SOLVERS) = ['bo-', 'cs-', 'r^-', 'gv-', 'mD-']
 
     tols = [(10.0_wp**(-it), it = 3, 3 + ntol - 1)]
     n_failed = 0
@@ -370,7 +400,7 @@
         used = .true.
         used(SOLVER_DIVA2) = problem_order(ip) == 2
         write (*, '(/A)') problem_title(ip)
-        write (*, '(A10,4A24)') 'tol', (solver_name(is), is = 1, NUM_SOLVERS)
+        write (*, '(A10,5A24)') 'tol', (solver_name(is), is = 1, NUM_SOLVERS)
         do it = 1, ntol
             do is = 1, NUM_SOLVERS
                 if (.not. used(is)) cycle
@@ -430,7 +460,7 @@ contains
             w(is) = work_for(is, 1.0e-8_wp)
         end do
         best = minval(w(SOLVER_DDEABM:))
-        write (*, '(A,4F12.0)') ' evaluations for error 1e-8:', merge(w, -1.0_wp, w < huge(1.0_wp))
+        write (*, '(A,5F12.0)') ' evaluations for error 1e-8:', merge(w, -1.0_wp, w < huge(1.0_wp))
         if (.not. (w(SOLVER_DIVA) <= 3.0_wp * best)) then
             write (error_unit, '(A,A)') 'FAILED: DIVA is much less efficient on ', problem_name(ip)
             n_failed = n_failed + 1

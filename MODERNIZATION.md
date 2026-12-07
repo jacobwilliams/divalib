@@ -584,11 +584,13 @@ replaced by internal procedures that call each other.
 
 ## Benchmarks
 
-`test/test_benchmarks.f90` (run by `fpm test`) compares DIVA with DDEABM
-and FVODE.
+`test/test_benchmarks.f90` (run by `fpm test`) compares DIVA with DDEABM,
+FVODE and DLSODE.
 
 - **Solvers:** DIVA; DDEABM; FVODE, the CVODE port, using Adams with
-  fixed-point iteration. DDEABM and FVODE are dev-dependencies.
+  fixed-point iteration; DLSODE from the modern ODEPACK (0.5.0), using
+  Adams with functional iteration (MF = 10). DDEABM, FVODE and ODEPACK
+  are dev-dependencies.
 - **Problems:** four standard non-stiff test problems with exact
   solutions:
   - a Kepler orbit with e = 0.7, over 5.3 orbits;
@@ -611,15 +613,21 @@ and FVODE.
 Evaluations needed for an error of 1e-8 (log-log interpolation; first
 run, gfortran 16):
 
-| problem | DIVA | DIVA (2nd order) | DDEABM | FVODE (Adams) |
-|---|---|---|---|---|
-| Kepler, e = 0.7 | 2143 | 1960 | 2264 | 4571 |
-| Arenstorf | 2100 | 2037 | 2464 | not reached |
-| oscillator | 1420 | 610 | 1453 | 5196 |
-| y' = y cos t | 430 | -- | 477 | 815 |
+| problem | DIVA | DIVA (2nd order) | DDEABM | FVODE (Adams) | DLSODE (Adams) |
+|---|---|---|---|---|---|
+| Kepler, e = 0.7 | 2143 | 1960 | 2264 | 4571 | 2982 |
+| Arenstorf | 2100 | 2037 | 2464 | not reached | not reached |
+| oscillator | 1420 | 610 | 1453 | 5196 | 2417 |
+| y' = y cos t | 430 | -- | 477 | 815 | 544 |
 
 DIVA does as well as DDEABM, or slightly better, and needs far fewer
-evaluations than FVODE's Adams method. Integrating the second order form
+evaluations than FVODE's Adams method. DLSODE, from the same LLNL
+family as CVODE (Nordsieck history arrays), lies between them: 1.3 to 1.7
+times DIVA's evaluations, about half of FVODE's on the Kepler orbit and
+the oscillator. On the Arenstorf orbit it is as efficient as DIVA along
+its whole curve, but its error at the final time stays above 1e-8 (1.7e-8
+at tol = 1e-13), so "not reached" means out of the tolerance range there,
+not inefficient; FVODE's error stops falling much earlier. Integrating the second order form
 directly reduces the cost further; on the oscillator it needs half the
 evaluations. At tol = 1e-13 DIVA reports that the tolerance is too small
 for the precision. It raises the tolerance and, when called again,

@@ -20,3 +20,4 @@ auto-tests = true
 ddeabm = { git = "https://github.com/jacobwilliams/ddeabm" }
 fvode = { git = "https://github.com/jacobwilliams/fvode" }
 fplotlib = { git = "https://github.com/fortran-lang/fplotlib" }
+odepack = { git = "https://github.com/jacobwilliams/odepack", tag = "0.5.0" }
