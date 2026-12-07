@@ -1,0 +1,851 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>divadb &ndash; diva</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>divadb
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 2.9% of total for procedures.">136 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/diva_core.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/diva_core.f90.html'>diva_core.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/diva_core.html'>diva_core</a></li>
+            <li class="breadcrumb-item active" aria-current="page">divadb</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/divadb.html#src">divadb</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>private recursive subroutine divadb(me, lprint, tspecs, y, f, kord, text)  
+</h2>
+    
+
+    <p>Debug print of the state of the integrator.</p>
+<h3>History</h3>
+<ul>
+<li>2009-11-04 DIVADB Krogh Included TOLG, initilized the unitialized.</li>
+<li>2000-12-01 DIVADB Krogh Removed unused parameter METXTF.</li>
+<li>1996-07-02 DIVADB Krogh Transpose flag for matrix output in C.</li>
+<li>1996-03-25 DIVADB Krogh Introduced TEXT1-TEXT4 to comply with F77.</li>
+<li>1996-01-19 DIVADB Krogh Changed NTEXT to TEXT to agree with doc.</li>
+<li>1995-04-26 DIVADB Krogh Fixed print of V &amp; G's for high order eqs.</li>
+<li>1994-11-11 DIVADB Krogh Declared all vars.</li>
+<li>1994-10-20 DIVADB Krogh Changes to use M77CON</li>
+<li>1994-09-12 DIVADB Krogh Added CHGTYP code.</li>
+<li>1994-03-07 DIVADB Krogh Allow larger order in single precision.</li>
+<li>1993-05-03 DIVADB Krogh Additions for Conversion to C.</li>
+<li>1993-04-14 DIVADB Krogh Changes for new MESS usage.</li>
+<li>1992-04-08 DIVADB Krogh Unused labels 10 and 60 removed.</li>
+<li>1992-03-10 DIVADB Krogh Fixed value for KDIM in single p. version.</li>
+<li>1992-02-17 DIVADB Krogh Made tabs depend on # digits output.</li>
+<li>1991-11-04 DIVADB Krogh Switched to use MESS, DMESS</li>
+<li>1990-03-08 DIVADB Krogh Unused stiff vars. set to 0.</li>
+<li>1989-07-21 DIVADB Krogh Code for integrating discontinuities</li>
+<li>1988-06-07 DIVADB Krogh Dim. of IVC2 and DVC2 upped by 1 (old bug)</li>
+<li>1987-12-07 DIVADB Krogh Initial code.</li>
+</ul>
+
+    <h3>Type Bound</h3>
+    <p><a href='../type/diva_class.html'>diva_class</a></p>
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~15"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lprint"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lprint</strong></td>
+            <td>
+                <p>what to print: <code>10*n1 + n2</code>, with the digits</p>
+<ul>
+<li><code>n1 = 1</code>: no variables outside the integrator</li>
+<li><code>n1 = 2</code>: TSPECS, the current and past Y, the
+  current F, the contents of KORD, and the tolerances</li>
+<li><code>n1 = 3</code>: as 2, and the difference tables up to
+  the highest difference used</li>
+<li><code>n1 = 4</code>: as 3, but all the storage for the
+  differences, not only the part in use</li>
+<li><code>n2 = 1</code>: no variables inside the integrator</li>
+<li><code>n2 = 2</code>: the scalar variables of the interpolation</li>
+<li><code>n2 = 3</code>: as 2, and the other scalar variables</li>
+<li><code>n2 = 4</code>: as 3, and the arrays XI, BETA, ALPHA, the
+  first column of G, GS, RBQ and SIGMA</li>
+<li><code>n2 = 5</code>: as 4, and the arrays G and V</li>
+</ul>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tspecs~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tspecs</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>tspecs</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>y</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>f</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~6"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>kord</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~4"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+                <p>heading for the output</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~divadb~~CallsGraph Pages: 1 -->
+<svg id="procdivadbCallsGraph" width="389pt" height="94pt"
+ viewBox="0.00 0.00 389.00 94.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~divadb~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 90.27)">
+<title>proc~~divadb~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-90.27 385.27,-90.27 385.27,4 -4,4"/>
+<!-- proc~divadb -->
+<g id="proc~~divadb~~CallsGraph_node1" class="node">
+<title>proc~divadb</title>
+<polygon fill="none" stroke="black" points="111.27,-66.27 0,-66.27 0,-42 111.27,-42 111.27,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="55.63" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50">diva_class%divadb</text>
+</g>
+<!-- interface~str -->
+<g id="proc~~divadb~~CallsGraph_node2" class="node">
+<title>interface~str</title>
+<g id="a_proc~~divadb~~CallsGraph_node2"><a xlink:href="../interface/str.html" xlink:title="str">
+<polygon fill="#a7506f" stroke="#a7506f" points="201.27,-66.27 147.27,-66.27 147.27,-42 201.27,-42 201.27,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="174.27" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str</text>
+</a>
+</g>
+</g>
+<!-- proc~divadb&#45;&gt;interface~str -->
+<g id="proc~~divadb~~CallsGraph_edge1" class="edge">
+<title>proc~divadb&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M111.54,-54.13C119.6,-54.13 127.75,-54.13 135.37,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="135.31,-57.64 145.31,-54.14 135.31,-50.64 135.31,-57.64"/>
+</g>
+<!-- proc~str_int -->
+<g id="proc~~divadb~~CallsGraph_node3" class="node">
+<title>proc~str_int</title>
+<g id="a_proc~~divadb~~CallsGraph_node3"><a xlink:href="../proc/str_int.html" xlink:title="str_int">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="381.27,-86.27 327.27,-86.27 327.27,-62 381.27,-62 381.27,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="354.27" y="-70.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_int</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_int -->
+<g id="proc~~divadb~~CallsGraph_edge2" class="edge">
+<title>interface~str&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M201.64,-65.19C212.47,-69.17 225.27,-73.16 237.27,-75.14 263.16,-79.4 292.74,-79.07 315.56,-77.71"/>
+<polygon fill="#000000" stroke="#000000" points="315.57,-81.22 325.3,-77.03 315.08,-74.23 315.57,-81.22"/>
+</g>
+<!-- proc~str_ints -->
+<g id="proc~~divadb~~CallsGraph_node4" class="node">
+<title>proc~str_ints</title>
+<g id="a_proc~~divadb~~CallsGraph_node4"><a xlink:href="../proc/str_ints.html" xlink:title="str_ints">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="291.27,-66.27 237.27,-66.27 237.27,-42 291.27,-42 291.27,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="264.27" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_ints</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_ints -->
+<g id="proc~~divadb~~CallsGraph_edge3" class="edge">
+<title>interface~str&#45;&gt;proc~str_ints</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M201.67,-54.13C209.16,-54.13 217.45,-54.13 225.47,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="225.37,-57.64 235.37,-54.14 225.37,-50.64 225.37,-57.64"/>
+</g>
+<!-- proc~str_real -->
+<g id="proc~~divadb~~CallsGraph_node5" class="node">
+<title>proc~str_real</title>
+<g id="a_proc~~divadb~~CallsGraph_node5"><a xlink:href="../proc/str_real.html" xlink:title="str_real">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="291.27,-24.27 237.27,-24.27 237.27,0 291.27,0 291.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="264.27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_real</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_real -->
+<g id="proc~~divadb~~CallsGraph_edge4" class="edge">
+<title>interface~str&#45;&gt;proc~str_real</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M201.67,-41.53C209.5,-37.8 218.23,-33.63 226.59,-29.64"/>
+<polygon fill="#000000" stroke="#000000" points="228,-32.85 235.52,-25.38 224.99,-26.53 228,-32.85"/>
+</g>
+<!-- proc~str_ints&#45;&gt;proc~str_int -->
+<g id="proc~~divadb~~CallsGraph_edge5" class="edge">
+<title>proc~str_ints&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" d="M291.67,-60.14C299.24,-61.86 307.65,-63.77 315.75,-65.61"/>
+<polygon fill="#000000" stroke="#000000" points="314.88,-69 325.41,-67.8 316.43,-62.17 314.88,-69"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~divadb~~CalledByGraph Pages: 1 -->
+<svg id="procdivadbCalledByGraph" width="267pt" height="32pt"
+ viewBox="0.00 0.00 267.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~divadb~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>proc~~divadb~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 263.29,-28.27 263.29,4 -4,4"/>
+<!-- proc~divadb -->
+<g id="proc~~divadb~~CalledByGraph_node1" class="node">
+<title>proc~divadb</title>
+<polygon fill="none" stroke="black" points="259.29,-24.27 148.02,-24.27 148.02,0 259.29,0 259.29,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="203.66" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">diva_class%divadb</text>
+</g>
+<!-- proc~dump -->
+<g id="proc~~divadb~~CalledByGraph_node2" class="node">
+<title>proc~dump</title>
+<g id="a_proc~~divadb~~CalledByGraph_node2"><a xlink:href="../proc/dump.html" xlink:title="diva_solver%dump">
+<polygon fill="#d9534f" stroke="#d9534f" points="112.02,-24.27 0,-24.27 0,0 112.02,0 112.02,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="56.01" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%dump</text>
+</a>
+</g>
+</g>
+<!-- proc~dump&#45;&gt;proc~divadb -->
+<g id="proc~~divadb~~CalledByGraph_edge1" class="edge">
+<title>proc~dump&#45;&gt;proc~divadb</title>
+<path fill="none" stroke="#000000" d="M112.49,-12.13C120.36,-12.13 128.51,-12.13 136.56,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="136.3,-15.64 146.3,-12.14 136.3,-8.64 136.3,-15.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">recursive subroutine </span><span class="n">divadb</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="w"> </span><span class="n">lprint</span><span class="p">,</span><span class="w"> </span><span class="n">tspecs</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">kord</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">diva_class</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">me</span><span class="w"></span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">lprint</span><span class="w">          </span><span class="c">!! what to print: `10*n1 + n2`, with the digits</span>
+<span class="w">                                           </span><span class="c">!!</span>
+<span class="w">                                           </span><span class="c">!! * `n1 = 1`: no variables outside the integrator</span>
+<span class="w">                                           </span><span class="c">!! * `n1 = 2`: TSPECS, the current and past Y, the</span>
+<span class="w">                                           </span><span class="c">!!   current F, the contents of KORD, and the tolerances</span>
+<span class="w">                                           </span><span class="c">!! * `n1 = 3`: as 2, and the difference tables up to</span>
+<span class="w">                                           </span><span class="c">!!   the highest difference used</span>
+<span class="w">                                           </span><span class="c">!! * `n1 = 4`: as 3, but all the storage for the</span>
+<span class="w">                                           </span><span class="c">!!   differences, not only the part in use</span>
+<span class="w">                                           </span><span class="c">!! * `n2 = 1`: no variables inside the integrator</span>
+<span class="w">                                           </span><span class="c">!! * `n2 = 2`: the scalar variables of the interpolation</span>
+<span class="w">                                           </span><span class="c">!! * `n2 = 3`: as 2, and the other scalar variables</span>
+<span class="w">                                           </span><span class="c">!! * `n2 = 4`: as 3, and the arrays XI, BETA, ALPHA, the</span>
+<span class="w">                                           </span><span class="c">!!   first column of G, GS, RBQ and SIGMA</span>
+<span class="w">                                           </span><span class="c">!! * `n2 = 5`: as 4, and the arrays G and V</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">      </span><span class="c">!! the DIVA `tspecs` array</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">y</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">           </span><span class="c">!! the DIVA `y` array</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">           </span><span class="c">!! the DIVA `f` array</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">kord</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">         </span><span class="c">!! the DIVA `kord` array</span>
+<span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">text</span><span class="w">   </span><span class="c">!! heading for the output</span>
+
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">n1</span><span class="p">,</span><span class="w"> </span><span class="n">n2</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">kmax</span><span class="p">,</span><span class="w"> </span><span class="n">ntol</span><span class="p">,</span><span class="w"> </span><span class="n">nord</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">message_unit</span><span class="w"></span>
+<span class="w">    </span><span class="c">! initialize some variables that may not have been set</span>
+<span class="w">    </span><span class="n">me</span><span class="p">%</span><span class="n">kqdcon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="n">me</span><span class="p">%</span><span class="n">kqmxds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="n">me</span><span class="p">%</span><span class="n">maxkqd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="n">me</span><span class="p">%</span><span class="n">gs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">igstop</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">tg</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">tgstop</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">igstop</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">tg</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">tgstop</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">ng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">noutko</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">text</span><span class="w"></span>
+<span class="w">    </span><span class="n">n1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lprint</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="w"></span>
+<span class="w">    </span><span class="n">n2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lprint</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n1</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n1</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">        </span><span class="c">! ---- the arguments, except the differences</span>
+<span class="w">        </span><span class="k">call </span><span class="n">vector</span><span class="p">(</span><span class="s1">&#39;TSPECS&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="nb">max</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="mi">4</span><span class="p">)))</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">vector</span><span class="p">(</span><span class="s1">&#39;Y&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="n">me</span><span class="p">%</span><span class="n">ny</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">vector</span><span class="p">(</span><span class="s1">&#39;Y at the base point&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">nyny</span><span class="p">:</span><span class="n">me</span><span class="p">%</span><span class="n">nyny</span><span class="o">+</span><span class="n">me</span><span class="p">%</span><span class="n">ny</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">vector</span><span class="p">(</span><span class="s1">&#39;F&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="n">me</span><span class="p">%</span><span class="n">nte</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;KORD(1:3): &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;integration orders: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="n">me</span><span class="p">%</span><span class="n">nte</span><span class="o">+</span><span class="mi">3</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">nkdko</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;equation orders: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">nkdko</span><span class="p">:</span><span class="n">me</span><span class="p">%</span><span class="n">nkdko</span><span class="o">+</span><span class="n">me</span><span class="p">%</span><span class="n">nte</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">do</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="n">k</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">nte</span><span class="p">))</span><span class="w"> </span><span class="k">exit</span>
+<span class="k">        end do</span>
+<span class="k">        </span><span class="n">ntol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;tolerance groups: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="o">+</span><span class="n">ntol</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">vector</span><span class="p">(</span><span class="s1">&#39;tolerances&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ntolf</span><span class="p">:</span><span class="n">me</span><span class="p">%</span><span class="n">ntolf</span><span class="o">+</span><span class="n">ntol</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n1</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">            </span><span class="c">! ---- the difference tables</span>
+<span class="w">            </span><span class="n">kmax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">numdt</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="n">kmax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmaxs</span><span class="w"></span>
+<span class="w">            </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;differences (row k: difference k-1; column: equation):&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">kmax</span><span class="w"></span>
+<span class="w">                </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(I4, 1P, *(ES24.15))&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                    </span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ndtf</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">me</span><span class="p">%</span><span class="n">numdt</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">nte</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">        end if</span>
+<span class="k">    end if</span>
+
+<span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">n2</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"></span>
+<span class="w">    </span><span class="c">! ---- variables for interpolation</span>
+<span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;TN = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">tn</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">values</span><span class="p">(</span><span class="s1">&#39;IOPST KORDI KQMAXD KQMAXI LDT MAXDIF MAXINT NKDKO NTE NYNY NDTF NUMDT&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="p">[</span><span class="n">me</span><span class="p">%</span><span class="n">iopst</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kordi</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmaxd</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmaxi</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ldt</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">maxdif</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="n">me</span><span class="p">%</span><span class="n">maxint</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">nkdko</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">nte</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">nyny</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ndtf</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">numdt</span><span class="p">])</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"></span>
+<span class="w">    </span><span class="c">! ---- the other scalars</span>
+<span class="w">    </span><span class="k">call </span><span class="n">values</span><span class="p">(</span><span class="s1">&#39;ICF ICS IGFLG IGTYPE(1) IGTYPE(2) IGSTOP(1) IGSTOP(2) ILGREP INGS&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="p">[</span><span class="n">me</span><span class="p">%</span><span class="n">icf</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ics</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igstop</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ilgrep</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">])</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">values</span><span class="p">(</span><span class="s1">&#39;IOP3 IOP4 IOP5 IOP6 IOP7 IOP8 IOP9 IOP10 IOP11 IOP12 IOP13 IOP14 &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="s1">&#39;IOP15 IOP16 IOP17 IOP18 IOP19 IOP20 IOP21 IOP22 IOP21S&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">3</span><span class="p">:</span><span class="mi">23</span><span class="p">))</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">values</span><span class="p">(</span><span class="s1">&#39;ITOLEP IY KEMAX KIS KMARK KORD1I KORD2I KPRED KQDCON KQICON KQMAXS &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="s1">&#39;KQMXDS KQMXIL KQMXIP KQMXIS KSC KSOUT KSSTRT KSTEP LEX LINC LINCD &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="s1">&#39;LINCQ LSC MAXKQD MAXKQI METHOD NE NEPTOL NG NGTOT NOISEQ NOUTKO NTOLF NY&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                </span><span class="p">[</span><span class="n">me</span><span class="p">%</span><span class="n">itolep</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kemax</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kis</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kmark</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kord1i</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kord2i</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="n">me</span><span class="p">%</span><span class="n">kpred</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqdcon</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqicon</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmaxs</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmxds</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmxil</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="n">me</span><span class="p">%</span><span class="n">kqmxip</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmxis</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ksc</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ksout</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ksstrt</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kstep</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">lex</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="n">me</span><span class="p">%</span><span class="n">linc</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">lincd</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">lincq</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">lsc</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">maxkqd</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">maxkqi</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="n">me</span><span class="p">%</span><span class="n">ne</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">neptol</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ng</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ngtot</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">noiseq</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">noutko</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ntolf</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ny</span><span class="p">])</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">rvalues</span><span class="p">(</span><span class="s1">&#39;DNOISE EAVE EIMAX EIMIN EMAX EREP ROBND SNOISE&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="p">[</span><span class="n">me</span><span class="p">%</span><span class="n">dnoise</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">eave</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">eimax</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">eimin</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">emax</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">erep</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">robnd</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">snoise</span><span class="p">])</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">rvalues</span><span class="p">(</span><span class="s1">&#39;TG(1) TG(2) TGSTOP(1) TGSTOP(2) TMARK TMARKX TOUT TOLG&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="p">[</span><span class="n">me</span><span class="p">%</span><span class="n">tg</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tgstop</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tmarka</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tout</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tolg</span><span class="p">])</span><span class="w"></span>
+<span class="w">    </span><span class="k">call </span><span class="n">rvalues</span><span class="p">(</span><span class="s1">&#39;HC HDEC HINC HINCC HMAX HMAXP9 HMIN&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="p">[</span><span class="n">me</span><span class="p">%</span><span class="n">hc</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">hdec</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">hinc</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">hincc</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">hmax</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">hmaxp9</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">hmin</span><span class="p">])</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"></span>
+<span class="w">    </span><span class="c">! ---- the arrays</span>
+<span class="w">    </span><span class="n">nord</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n2</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="n">nord</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">maxint</span><span class="p">,</span><span class="w"> </span><span class="n">maxord</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">advance</span><span class="o">=</span><span class="s1">&#39;no&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;   K                   XI(K)                 BETA(K)&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">        </span><span class="s1">&#39;                ALPHA(K)                  G(K,1)                  RBQ(K)&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">        </span><span class="s1">&#39;                SIGMA(K)                   GS(K)&#39;</span><span class="w"></span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n2</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">advance</span><span class="o">=</span><span class="s1">&#39;no&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;                    V(K)&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">nord</span><span class="w"></span>
+<span class="w">            </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">advance</span><span class="o">=</span><span class="s1">&#39;no&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;                  G(K,&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;)&#39;</span><span class="w"></span>
+<span class="w">        </span><span class="k">end do</span>
+<span class="k">    end if</span>
+<span class="k">    write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">do </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kqmaxs</span><span class="w"></span>
+<span class="w">        </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(I4, 1P, *(ES24.15))&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xi</span><span class="p">(</span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">beta</span><span class="p">(</span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">alpha</span><span class="p">(</span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">g</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">rbq</span><span class="p">(</span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">sigma</span><span class="p">(</span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">gs</span><span class="p">(</span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">v</span><span class="p">(</span><span class="n">k</span><span class="p">),</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">merge</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">n2</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)),</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">            </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">g</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">),</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">nord</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">end do</span>
+<span class="k">    call </span><span class="n">rvalues</span><span class="p">(</span><span class="s1">&#39;EEPS2 EEPT75 EOVEP2 OVTM75 OVD10 EEPS10 EEPS16 EROV10&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                 </span><span class="p">[</span><span class="n">eeps2</span><span class="p">,</span><span class="w"> </span><span class="n">eept75</span><span class="p">,</span><span class="w"> </span><span class="n">eovep2</span><span class="p">,</span><span class="w"> </span><span class="n">ovtm75</span><span class="p">,</span><span class="w"> </span><span class="n">ovd10</span><span class="p">,</span><span class="w"> </span><span class="n">eeps10</span><span class="p">,</span><span class="w"> </span><span class="n">eeps16</span><span class="p">,</span><span class="w"> </span><span class="n">erov10</span><span class="p">])</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">contains</span>
+
+<span class="k">        subroutine </span><span class="n">vector</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! print a vector, with its name</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">name</span><span class="w">  </span><span class="c">!! the name</span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">v</span><span class="p">(:)</span><span class="w">          </span><span class="c">!! the values</span>
+<span class="w">            </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;:&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(1P, 4ES24.15)&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">v</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">vector</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">values</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! integer values, as `name=value`</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">names</span><span class="w">  </span><span class="c">!! the names, separated by single spaces</span>
+<span class="w">            </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">v</span><span class="p">(:)</span><span class="w">            </span><span class="c">!! the values</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">nm</span><span class="w"></span>
+<span class="w">            </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"></span>
+<span class="w">            </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">index</span><span class="p">(</span><span class="n">names</span><span class="p">(</span><span class="n">p</span><span class="p">:)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39; &#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; &#39;</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="n">nm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="n">q</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">add</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">nm</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;=&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">v</span><span class="p">(</span><span class="n">j</span><span class="p">)))</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">line</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">values</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">rvalues</span><span class="p">(</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! real values, as `name=value`</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">names</span><span class="w">  </span><span class="c">!! the names, separated by single spaces</span>
+<span class="w">            </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">v</span><span class="p">(:)</span><span class="w">           </span><span class="c">!! the values</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">nm</span><span class="w"></span>
+<span class="w">            </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="w"></span>
+<span class="w">            </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">index</span><span class="p">(</span><span class="n">names</span><span class="p">(</span><span class="n">p</span><span class="p">:)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39; &#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39; &#39;</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="n">nm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="n">q</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">add</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">nm</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;=&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">v</span><span class="p">(</span><span class="n">j</span><span class="p">)))</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">line</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">rvalues</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">add</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! add an item to a line, writing the line when it gets long</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">line</span><span class="w">  </span><span class="c">!! the line so far</span>
+<span class="w">            </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">item</span><span class="w">                  </span><span class="c">!! the item to add</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                write</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="n">line</span><span class="w"></span>
+<span class="w">                </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;  &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">item</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">item</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">add</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">divadb</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

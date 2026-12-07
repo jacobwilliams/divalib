@@ -1,0 +1,347 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>All Modules &ndash; diva
+</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12" id='text'>
+			 <h1>Modules</h1>
+			 <table class="table">
+			 <thead><tr><th>Module</th><th>Source File</th><th>Description</th></tr></thead>
+			 <tbody>
+			   <tr class="active">
+                 <td><a href='../module/diva_constants.html'>diva_constants</a></td>
+                 <td><a href='../sourcefile/diva_constants.f90.html'>diva_constants.f90</a></td>
+                 <td><p>DIVA constants.</p></td>
+               </tr>
+<!--active-->			   <tr class="">
+                 <td><a href='../module/diva_core.html'>diva_core</a></td>
+                 <td><a href='../sourcefile/diva_core.f90.html'>diva_core.f90</a></td>
+                 <td><p>Modernized version of the DIVA Variable Order Adams Method
+  Ordinary Differential Equation Solver From the MATH77 library.</p><a href="../module/diva_core.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+<!---->			   <tr class="active">
+                 <td><a href='../module/diva_text.html'>diva_text</a></td>
+                 <td><a href='../sourcefile/diva_text.f90.html'>diva_text.f90</a></td>
+                 <td><p>Conversion of numbers to text, for messages.</p></td>
+               </tr>
+<!--active-->			   <tr class="">
+                 <td><a href='../module/divalib.html'>divalib</a></td>
+                 <td><a href='../sourcefile/divalib.f90.html'>divalib.f90</a></td>
+                 <td><p>Object oriented interface to DIVA, the variable order Adams method
+  ODE solver from MATH77.</p><a href="../module/divalib.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+<!---->			   <tr class="active">
+                 <td><a href='../module/dzero_module.html'>dzero_module</a></td>
+                 <td><a href='../sourcefile/dzero_module.f90.html'>dzero_module.f90</a></td>
+                 <td><p>DZERO: find a zero of a function by reverse communication
+  (from MATH77, by Fred T. Krogh, JPL).</p><a href="../module/dzero_module.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+<!--active-->			 </tbody></table>
+             <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~graph~~ModuleGraph Pages: 1 -->
+<svg id="modulegraphModuleGraph" width="633pt" height="122pt"
+ viewBox="0.00 0.00 633.00 122.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~graph~~ModuleGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 118.4)">
+<title>module~~graph~~ModuleGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-118.4 629.35,-118.4 629.35,4 -4,4"/>
+<!-- module~diva_constants -->
+<g id="module~~graph~~ModuleGraph_node1" class="node">
+<title>module~diva_constants</title>
+<g id="a_module~~graph~~ModuleGraph_node1"><a xlink:href="../module/diva_constants.html" xlink:title="diva_constants">
+<polygon fill="#337ab7" stroke="#337ab7" points="219.54,-84.58 129.27,-84.58 129.27,-60.31 219.54,-60.31 219.54,-84.58"/>
+<text xml:space="preserve" text-anchor="middle" x="174.41" y="-68.85" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_constants</text>
+</a>
+</g>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~graph~~ModuleGraph_node6" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~graph~~ModuleGraph_node6"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-64.58 0,-64.58 0,-40.31 93.27,-40.31 93.27,-64.58"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-48.85" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~diva_constants&#45;&gt;iso_fortran_env -->
+<g id="module~~graph~~ModuleGraph_edge1" class="edge">
+<title>module~diva_constants&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.06,-65.4C121.28,-64.16 113.07,-62.85 104.99,-61.57"/>
+<polygon fill="#000000" stroke="#000000" points="105.62,-58.13 95.2,-60.01 104.53,-65.04 105.62,-58.13"/>
+</g>
+<!-- module~diva_core -->
+<g id="module~~graph~~ModuleGraph_node2" class="node">
+<title>module~diva_core</title>
+<g id="a_module~~graph~~ModuleGraph_node2"><a xlink:href="../module/diva_core.html" xlink:title="diva_core">
+<polygon fill="#337ab7" stroke="#337ab7" points="535.35,-65.58 472.83,-65.58 472.83,-41.31 535.35,-41.31 535.35,-65.58"/>
+<text xml:space="preserve" text-anchor="middle" x="504.09" y="-49.85" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_core</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;module~diva_constants -->
+<g id="module~~graph~~ModuleGraph_edge3" class="edge">
+<title>module~diva_core&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M392.57,-74.45C343.03,-83.26 336.05,-116.82 285.93,-112.45"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-112.45C257.52,-110.14 229.5,-99.58 208.54,-89.89"/>
+<polygon fill="#000000" stroke="#000000" points="210.17,-86.79 199.64,-85.61 207.13,-93.1 210.17,-86.79"/>
+</g>
+<!-- module~diva_text -->
+<g id="module~~graph~~ModuleGraph_node3" class="node">
+<title>module~diva_text</title>
+<g id="a_module~~graph~~ModuleGraph_node3"><a xlink:href="../module/diva_text.html" xlink:title="diva_text">
+<polygon fill="#337ab7" stroke="#337ab7" points="314.31,-84.58 255.54,-84.58 255.54,-60.31 314.31,-60.31 314.31,-84.58"/>
+<text xml:space="preserve" text-anchor="middle" x="284.93" y="-68.85" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_text</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;module~diva_text -->
+<g id="module~~graph~~ModuleGraph_edge4" class="edge">
+<title>module~diva_core&#45;&gt;module~diva_text</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M472.73,-59.58C451,-63.9 421.02,-69.74 394.57,-74.45"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M392.57,-74.45C370.78,-78.32 346.08,-78.14 325.95,-76.85"/>
+<polygon fill="#000000" stroke="#000000" points="326.43,-73.38 316.19,-76.1 325.89,-80.36 326.43,-73.38"/>
+</g>
+<!-- module~dzero_module -->
+<g id="module~~graph~~ModuleGraph_node5" class="node">
+<title>module~dzero_module</title>
+<g id="a_module~~graph~~ModuleGraph_node5"><a xlink:href="../module/dzero_module.html" xlink:title="dzero_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="436.83,-46.58 350.31,-46.58 350.31,-22.31 436.83,-22.31 436.83,-46.58"/>
+<text xml:space="preserve" text-anchor="middle" x="393.57" y="-30.85" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dzero_module</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;module~dzero_module -->
+<g id="module~~graph~~ModuleGraph_edge5" class="edge">
+<title>module~diva_core&#45;&gt;module~dzero_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M472.57,-48.1C464.99,-46.78 456.63,-45.31 448.29,-43.85"/>
+<polygon fill="#000000" stroke="#000000" points="448.95,-40.42 438.49,-42.14 447.74,-47.31 448.95,-40.42"/>
+</g>
+<!-- module~diva_core&#45;&gt;iso_fortran_env -->
+<g id="module~~graph~~ModuleGraph_edge2" class="edge">
+<title>module~diva_core&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M487.89,-40.95C475.14,-31.32 455.99,-18.78 436.83,-13.45 324.6,17.8 290.36,-13.57 175.41,-32.45"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M173.41,-32.45C150.92,-35.4 126.26,-39.19 104.79,-42.68"/>
+<polygon fill="#000000" stroke="#000000" points="104.34,-39.21 95.04,-44.28 105.47,-46.12 104.34,-39.21"/>
+</g>
+<!-- module~diva_text&#45;&gt;module~diva_constants -->
+<g id="module~~graph~~ModuleGraph_edge6" class="edge">
+<title>module~diva_text&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M255.13,-72.45C247.7,-72.45 239.46,-72.45 231.16,-72.45"/>
+<polygon fill="#000000" stroke="#000000" points="231.41,-68.95 221.41,-72.45 231.41,-75.95 231.41,-68.95"/>
+</g>
+<!-- module~divalib -->
+<g id="module~~graph~~ModuleGraph_node4" class="node">
+<title>module~divalib</title>
+<g id="a_module~~graph~~ModuleGraph_node4"><a xlink:href="../module/divalib.html" xlink:title="divalib">
+<polygon fill="#337ab7" stroke="#337ab7" points="625.35,-85.58 571.35,-85.58 571.35,-61.31 625.35,-61.31 625.35,-85.58"/>
+<text xml:space="preserve" text-anchor="middle" x="598.35" y="-69.85" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">divalib</text>
+</a>
+</g>
+</g>
+<!-- module~divalib&#45;&gt;module~diva_constants -->
+<g id="module~~graph~~ModuleGraph_edge7" class="edge">
+<title>module~divalib&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M571.17,-80.5C517.71,-94.08 392.05,-121.71 285.93,-112.45"/>
+</g>
+<!-- module~divalib&#45;&gt;module~diva_core -->
+<g id="module~~graph~~ModuleGraph_edge8" class="edge">
+<title>module~divalib&#45;&gt;module~diva_core</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M571.16,-67.77C563.54,-66.12 555.02,-64.27 546.71,-62.47"/>
+<polygon fill="#000000" stroke="#000000" points="547.58,-59.08 537.07,-60.38 546.1,-65.92 547.58,-59.08"/>
+</g>
+<!-- module~dzero_module&#45;&gt;module~diva_constants -->
+<g id="module~~graph~~ModuleGraph_edge10" class="edge">
+<title>module~dzero_module&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-32.45C257.51,-34.57 229.48,-45.14 208.53,-54.88"/>
+<polygon fill="#000000" stroke="#000000" points="207.1,-51.68 199.63,-59.19 210.15,-57.98 207.1,-51.68"/>
+</g>
+<!-- module~dzero_module&#45;&gt;module~diva_text -->
+<g id="module~~graph~~ModuleGraph_edge11" class="edge">
+<title>module~dzero_module&#45;&gt;module~diva_text</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M357.35,-47C347.09,-50.65 335.81,-54.67 325.3,-58.42"/>
+<polygon fill="#000000" stroke="#000000" points="324.38,-55.03 316.13,-61.68 326.73,-61.62 324.38,-55.03"/>
+</g>
+<!-- module~dzero_module&#45;&gt;iso_fortran_env -->
+<g id="module~~graph~~ModuleGraph_edge9" class="edge">
+<title>module~dzero_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M349.96,-31.72C330.42,-30.97 306.97,-30.75 285.93,-32.45"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-32.45C235.85,-36.32 223,-24.63 175.41,-32.45"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#ModuleGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="ModuleGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

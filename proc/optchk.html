@@ -1,0 +1,883 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>OPTCHK &ndash; diva</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>OPTCHK
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 2.9% of total for procedures.">139 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/diva_core.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/diva_core.f90.html'>diva_core.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/diva_core.html'>diva_core</a></li>
+            <li class="breadcrumb-item active" aria-current="page">OPTCHK</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/optchk.html#src">OPTCHK</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>private recursive subroutine OPTCHK(me, INTCHK, IOPT, ETEXT)  
+</h2>
+    
+
+    <p>Check the storage used by the options in an array (TSPECS, KORD, Y or
+ F), and find space for requests whose location is not given.  The
+ requests and the results are in INTCHK.</p>
+<h3>History</h3>
+<ul>
+<li>1998-11-01 OPTCHK  Krogh  ERRSEV =&gt; MACT(2) for "mangle".</li>
+<li>1996-05-13 OPTCHK  Krogh  Changes to use .C. and C%%.</li>
+<li>1995-03-10 OPTCHK  Krogh  Added "abs(.) just below "do 140 ..."</li>
+<li>1994-11-11 OPTCHK  Krogh  Declared all vars.</li>
+<li>1993-05-17 OPTCHK  Krogh  Additions for Conversion to C.</li>
+<li>1991-11-25 OPTCHK  Krogh  More comments, little clean up of code.</li>
+<li>1991-10-09 OPTCHK  Krogh  More comments, little clean up of code.</li>
+<li>1991-06-27 OPTCHK  Krogh  Initial Code.</li>
+</ul>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~17"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                <p>for the messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-intchk~2"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>INTCHK</strong>(0:*)</td>
+            <td>
+                <p>the requests for space, and the results:</p>
+<div class="codehilite"><pre><span></span><code> An array that provides information on how storage has been
+   allocated.  Information is provided in groups of three words, after
+   an initial group of 4 that contain:
+    0. 1 to print the storage table (diagnostic output, option 10),
+       else 0.  Errors are always reported.
+    1. Contains LAST, 1 more than the index of the last location in
+       INTCHK used to store the information as described below.
+    2. The amount of storage available in the array being checked.  If
+       this is 0, it is assumed that the user would like to know what
+       size to declare for the array, and if it is -1, it is assumed
+       that a library routine is doing the check without knowing what
+       the declared size is.
+    3. The amount of storage required in this array if no options were
+       used.  (This + 1 is first loc. available for option storage.)
+   The rest should be set as follows, for k = 5, LAST, 3:
+    k-1 Option index, 0 indicates storage required by default.  (This
+        may depend on input parameters, but doesn&#39;t depend explicitly
+        on an option.)
+    k   If &gt;0, gives the start of space used by the option.
+        If &lt;0, gives -(amount of space required by an option), for
+               which a starting location is to be determined.
+    k+1 If preceding entry is &gt;0, gives space required by the option.
+        Else it is assumed that the space requested is to be found,
+        and an error is reported if space can not be found.  If
+        INTCHK(k+1) &gt; 0 and IOPT(INTCHK(k+1)) = -1, IOPT(INTCHK(k+1))
+        is set to the starting location of the space found.
+        When this program finds the space for an option, values of
+        INTCHK(j) for j &gt;= LAST will be used.  INTCHK(k+1) is set
+        temporarily to -(space required) and INTCHK(k-1) is reduced by
+        2000000 to flag the fact that the location index must be saved
+        after INTCHK(LAST).  INTCHK(LAST) is assumed to contain 1 if
+        the largest space requested is required, and to contain
+        -(minimal space needed) if the large amount requested is not
+        essential.
+   On exit, INTCHK(1) is set = -LAST if there was some kind of error.
+   INTCHK(2) is set to suggest a value for the storage to be declared.
+   The remaining locations are changed as follows:
+    k-1 Negated if there was a problem with this option, or if the
+        following location was initially &lt;0.
+    k   Starting location used or suggested for the option.
+    k+1 Last location used or suggested for the option.
+
+        In addition if values of INTCHK(j) for j &gt;= LAST are used,
+        INTCHK(j), for j = LAST+1, LAST+2, ..., will be set so that
+        INTCHK(j) is equal to (one of the k&#39;s above) - 1 for an option
+        that has had a starting location assigned, and INTCHK(LAST) is
+        set to the last index value for j in the above list.
+</code></pre></div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iopt~2"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>IOPT</strong>(*)</td>
+            <td>
+                <p>the user's options; space found for
+a request is stored here when asked for</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-etext"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ETEXT</strong></td>
+            <td>
+                <p>name of the argument being checked</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~optchk~~CallsGraph Pages: 1 -->
+<svg id="procoptchkCallsGraph" width="386pt" height="94pt"
+ viewBox="0.00 0.00 386.00 94.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~optchk~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 90.27)">
+<title>proc~~optchk~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-90.27 381.79,-90.27 381.79,4 -4,4"/>
+<!-- proc~optchk -->
+<g id="proc~~optchk~~CallsGraph_node1" class="node">
+<title>proc~optchk</title>
+<polygon fill="none" stroke="black" points="54.27,-45.27 0,-45.27 0,-21 54.27,-21 54.27,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27.13" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">OPTCHK</text>
+</g>
+<!-- interface~str -->
+<g id="proc~~optchk~~CallsGraph_node2" class="node">
+<title>interface~str</title>
+<g id="a_proc~~optchk~~CallsGraph_node2"><a xlink:href="../interface/str.html" xlink:title="str">
+<polygon fill="#a7506f" stroke="#a7506f" points="171.03,-66.27 117.03,-66.27 117.03,-42 171.03,-42 171.03,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="144.03" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str</text>
+</a>
+</g>
+</g>
+<!-- proc~optchk&#45;&gt;interface~str -->
+<g id="proc~~optchk~~CallsGraph_edge1" class="edge">
+<title>proc~optchk&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M54.49,-37.95C69.67,-40.73 89,-44.26 105.72,-47.32"/>
+<polygon fill="#000000" stroke="#000000" points="104.84,-50.71 115.3,-49.07 106.1,-43.83 104.84,-50.71"/>
+</g>
+<!-- proc~report -->
+<g id="proc~~optchk~~CallsGraph_node3" class="node">
+<title>proc~report</title>
+<g id="a_proc~~optchk~~CallsGraph_node3"><a xlink:href="../proc/report.html" xlink:title="diva_class%report">
+<polygon fill="#d9534f" stroke="#d9534f" points="197.79,-24.27 90.27,-24.27 90.27,0 197.79,0 197.79,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="144.03" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%report</text>
+</a>
+</g>
+</g>
+<!-- proc~optchk&#45;&gt;proc~report -->
+<g id="proc~~optchk~~CallsGraph_edge2" class="edge">
+<title>proc~optchk&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M54.49,-28.32C61.86,-26.97 70.21,-25.44 78.76,-23.88"/>
+<polygon fill="#000000" stroke="#000000" points="79.36,-27.33 88.57,-22.09 78.1,-20.44 79.36,-27.33"/>
+</g>
+<!-- proc~str_int -->
+<g id="proc~~optchk~~CallsGraph_node4" class="node">
+<title>proc~str_int</title>
+<g id="a_proc~~optchk~~CallsGraph_node4"><a xlink:href="../proc/str_int.html" xlink:title="str_int">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="377.79,-86.27 323.79,-86.27 323.79,-62 377.79,-62 377.79,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="350.79" y="-70.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_int</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_int -->
+<g id="proc~~optchk~~CallsGraph_edge3" class="edge">
+<title>interface~str&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M171.15,-62.01C188.69,-66.87 212.4,-72.64 233.79,-75.14 257.63,-77.92 263.79,-75.33 287.79,-75.14 295.67,-75.07 304.12,-74.96 312.16,-74.84"/>
+<polygon fill="#000000" stroke="#000000" points="312.09,-78.34 322.03,-74.68 311.98,-71.34 312.09,-78.34"/>
+</g>
+<!-- proc~str_ints -->
+<g id="proc~~optchk~~CallsGraph_node5" class="node">
+<title>proc~str_ints</title>
+<g id="a_proc~~optchk~~CallsGraph_node5"><a xlink:href="../proc/str_ints.html" xlink:title="str_ints">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="287.79,-66.27 233.79,-66.27 233.79,-42 287.79,-42 287.79,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="260.79" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_ints</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_ints -->
+<g id="proc~~optchk~~CallsGraph_edge4" class="edge">
+<title>interface~str&#45;&gt;proc~str_ints</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M171.36,-54.13C186.52,-54.13 205.82,-54.13 222.52,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="222.07,-57.64 232.07,-54.14 222.07,-50.64 222.07,-57.64"/>
+</g>
+<!-- proc~str_real -->
+<g id="proc~~optchk~~CallsGraph_node6" class="node">
+<title>proc~str_real</title>
+<g id="a_proc~~optchk~~CallsGraph_node6"><a xlink:href="../proc/str_real.html" xlink:title="str_real">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="287.79,-24.27 233.79,-24.27 233.79,0 287.79,0 287.79,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="260.79" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_real</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_real -->
+<g id="proc~~optchk~~CallsGraph_edge5" class="edge">
+<title>interface~str&#45;&gt;proc~str_real</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M171.36,-44.5C186.67,-38.9 206.19,-31.75 223,-25.6"/>
+<polygon fill="#000000" stroke="#000000" points="223.97,-28.97 232.16,-22.25 221.57,-22.4 223.97,-28.97"/>
+</g>
+<!-- proc~str_ints&#45;&gt;proc~str_int -->
+<g id="proc~~optchk~~CallsGraph_edge6" class="edge">
+<title>proc~str_ints&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" d="M288.19,-60.14C295.76,-61.86 304.17,-63.77 312.27,-65.61"/>
+<polygon fill="#000000" stroke="#000000" points="311.4,-69 321.93,-67.8 312.95,-62.17 311.4,-69"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~optchk~~CalledByGraph Pages: 1 -->
+<svg id="procoptchkCalledByGraph" width="340pt" height="32pt"
+ viewBox="0.00 0.00 340.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~optchk~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>proc~~optchk~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 336.31,-28.27 336.31,4 -4,4"/>
+<!-- proc~optchk -->
+<g id="proc~~optchk~~CalledByGraph_node1" class="node">
+<title>proc~optchk</title>
+<polygon fill="none" stroke="black" points="332.31,-24.27 278.04,-24.27 278.04,0 332.31,0 332.31,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="305.17" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">OPTCHK</text>
+</g>
+<!-- proc~diva -->
+<g id="proc~~optchk~~CalledByGraph_node2" class="node">
+<title>proc~diva</title>
+<g id="a_proc~~optchk~~CalledByGraph_node2"><a xlink:href="../proc/diva.html" xlink:title="diva_class%DIVA">
+<polygon fill="#d9534f" stroke="#d9534f" points="242.04,-24.27 141.27,-24.27 141.27,0 242.04,0 242.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%DIVA</text>
+</a>
+</g>
+</g>
+<!-- proc~diva&#45;&gt;proc~optchk -->
+<g id="proc~~optchk~~CalledByGraph_edge1" class="edge">
+<title>proc~diva&#45;&gt;proc~optchk</title>
+<path fill="none" stroke="#000000" d="M242.22,-12.13C250.33,-12.13 258.62,-12.13 266.39,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="266.17,-15.64 276.17,-12.14 266.17,-8.64 266.17,-15.64"/>
+</g>
+<!-- proc~start -->
+<g id="proc~~optchk~~CalledByGraph_node3" class="node">
+<title>proc~start</title>
+<g id="a_proc~~optchk~~CalledByGraph_node3"><a xlink:href="../proc/start.html" xlink:title="diva_solver%start">
+<polygon fill="#d9534f" stroke="#d9534f" points="105.27,-24.27 0,-24.27 0,0 105.27,0 105.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="52.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%start</text>
+</a>
+</g>
+</g>
+<!-- proc~start&#45;&gt;proc~diva -->
+<g id="proc~~optchk~~CalledByGraph_edge2" class="edge">
+<title>proc~start&#45;&gt;proc~diva</title>
+<path fill="none" stroke="#000000" d="M105.44,-12.13C113.37,-12.13 121.62,-12.13 129.73,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="129.53,-15.64 139.53,-12.14 129.53,-8.64 129.53,-15.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">recursive subroutine </span><span class="n">OPTCHK</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">,</span><span class="w"> </span><span class="n">IOPT</span><span class="p">,</span><span class="w"> </span><span class="n">ETEXT</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">      </span><span class="k">class</span><span class="p">(</span><span class="n">diva_class</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">me</span><span class="w">  </span><span class="c">!! for the messages</span>
+<span class="w">      </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">0</span><span class="p">:</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="c">!! the requests for space, and the results:</span>
+<span class="w">                                            </span><span class="c">!!</span>
+<span class="w">                                            </span><span class="c">!!```text</span>
+<span class="w">                                            </span><span class="c">!! An array that provides information on how storage has been</span>
+<span class="w">                                            </span><span class="c">!!   allocated.  Information is provided in groups of three words, after</span>
+<span class="w">                                            </span><span class="c">!!   an initial group of 4 that contain:</span>
+<span class="w">                                            </span><span class="c">!!    0. 1 to print the storage table (diagnostic output, option 10),</span>
+<span class="w">                                            </span><span class="c">!!       else 0.  Errors are always reported.</span>
+<span class="w">                                            </span><span class="c">!!    1. Contains LAST, 1 more than the index of the last location in</span>
+<span class="w">                                            </span><span class="c">!!       INTCHK used to store the information as described below.</span>
+<span class="w">                                            </span><span class="c">!!    2. The amount of storage available in the array being checked.  If</span>
+<span class="w">                                            </span><span class="c">!!       this is 0, it is assumed that the user would like to know what</span>
+<span class="w">                                            </span><span class="c">!!       size to declare for the array, and if it is -1, it is assumed</span>
+<span class="w">                                            </span><span class="c">!!       that a library routine is doing the check without knowing what</span>
+<span class="w">                                            </span><span class="c">!!       the declared size is.</span>
+<span class="w">                                            </span><span class="c">!!    3. The amount of storage required in this array if no options were</span>
+<span class="w">                                            </span><span class="c">!!       used.  (This + 1 is first loc. available for option storage.)</span>
+<span class="w">                                            </span><span class="c">!!   The rest should be set as follows, for k = 5, LAST, 3:</span>
+<span class="w">                                            </span><span class="c">!!    k-1 Option index, 0 indicates storage required by default.  (This</span>
+<span class="w">                                            </span><span class="c">!!        may depend on input parameters, but doesn&#39;t depend explicitly</span>
+<span class="w">                                            </span><span class="c">!!        on an option.)</span>
+<span class="w">                                            </span><span class="c">!!    k   If &gt;0, gives the start of space used by the option.</span>
+<span class="w">                                            </span><span class="c">!!        If &lt;0, gives -(amount of space required by an option), for</span>
+<span class="w">                                            </span><span class="c">!!               which a starting location is to be determined.</span>
+<span class="w">                                            </span><span class="c">!!    k+1 If preceding entry is &gt;0, gives space required by the option.</span>
+<span class="w">                                            </span><span class="c">!!        Else it is assumed that the space requested is to be found,</span>
+<span class="w">                                            </span><span class="c">!!        and an error is reported if space can not be found.  If</span>
+<span class="w">                                            </span><span class="c">!!        INTCHK(k+1) &gt; 0 and IOPT(INTCHK(k+1)) = -1, IOPT(INTCHK(k+1))</span>
+<span class="w">                                            </span><span class="c">!!        is set to the starting location of the space found.</span>
+<span class="w">                                            </span><span class="c">!!        When this program finds the space for an option, values of</span>
+<span class="w">                                            </span><span class="c">!!        INTCHK(j) for j &gt;= LAST will be used.  INTCHK(k+1) is set</span>
+<span class="w">                                            </span><span class="c">!!        temporarily to -(space required) and INTCHK(k-1) is reduced by</span>
+<span class="w">                                            </span><span class="c">!!        2000000 to flag the fact that the location index must be saved</span>
+<span class="w">                                            </span><span class="c">!!        after INTCHK(LAST).  INTCHK(LAST) is assumed to contain 1 if</span>
+<span class="w">                                            </span><span class="c">!!        the largest space requested is required, and to contain</span>
+<span class="w">                                            </span><span class="c">!!        -(minimal space needed) if the large amount requested is not</span>
+<span class="w">                                            </span><span class="c">!!        essential.</span>
+<span class="w">                                            </span><span class="c">!!   On exit, INTCHK(1) is set = -LAST if there was some kind of error.</span>
+<span class="w">                                            </span><span class="c">!!   INTCHK(2) is set to suggest a value for the storage to be declared.</span>
+<span class="w">                                            </span><span class="c">!!   The remaining locations are changed as follows:</span>
+<span class="w">                                            </span><span class="c">!!    k-1 Negated if there was a problem with this option, or if the</span>
+<span class="w">                                            </span><span class="c">!!        following location was initially &lt;0.</span>
+<span class="w">                                            </span><span class="c">!!    k   Starting location used or suggested for the option.</span>
+<span class="w">                                            </span><span class="c">!!    k+1 Last location used or suggested for the option.</span>
+<span class="w">                                            </span><span class="c">!!</span>
+<span class="w">                                            </span><span class="c">!!        In addition if values of INTCHK(j) for j &gt;= LAST are used,</span>
+<span class="w">                                            </span><span class="c">!!        INTCHK(j), for j = LAST+1, LAST+2, ..., will be set so that</span>
+<span class="w">                                            </span><span class="c">!!        INTCHK(j) is equal to (one of the k&#39;s above) - 1 for an option</span>
+<span class="w">                                            </span><span class="c">!!        that has had a starting location assigned, and INTCHK(LAST) is</span>
+<span class="w">                                            </span><span class="c">!!        set to the last index value for j in the above list.</span>
+<span class="w">                                            </span><span class="c">!!</span>
+<span class="w">                                            </span><span class="c">!!```</span>
+<span class="w">      </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">IOPT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">     </span><span class="c">!! the user&#39;s options; space found for</span>
+<span class="w">                                            </span><span class="c">!! a request is stored here when asked for</span>
+<span class="w">      </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ETEXT</span><span class="w"> </span><span class="c">!! name of the argument being checked</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">I</span><span class="w">      </span><span class="c">!! the index in INTCHK</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ISTRT</span><span class="w">  </span><span class="c">!! where to start placing the options with unknown locations</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">KEX</span><span class="w">    </span><span class="c">!! the last place in INTCHK with the indices of the entries</span>
+<span class="w">                        </span><span class="c">!! whose locations were found here</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">LAST</span><span class="w">   </span><span class="c">!! the first free location in INTCHK (`INTCHK(1)`)</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">LNEG</span><span class="w">   </span><span class="c">!! the first INTCHK entry to be positioned</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">LOPT</span><span class="w">   </span><span class="c">!! the location in IOPT for the location of the entry positioned</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">LWANT</span><span class="w">  </span><span class="c">!! -(the number of locations wanted by the entry being positioned)</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">MI</span><span class="w">     </span><span class="c">!! an acceptable location</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">MV</span><span class="w">     </span><span class="c">!! the value of `INTCHK(MI)`</span>
+<span class="w">      </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">L</span><span class="p">,</span><span class="w"> </span><span class="n">N</span><span class="w"></span>
+<span class="w">      </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">GOTLOC</span><span class="w"> </span><span class="c">!! the location of the entry was found</span>
+
+<span class="w">      </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ERRFND</span><span class="w">  </span><span class="c">!! an error was found</span>
+<span class="w">      </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">DIAG</span><span class="w">    </span><span class="c">!! print the storage table (diagnostic output)</span>
+<span class="w">      </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ARG</span><span class="p">,</span><span class="w"> </span><span class="n">TEXT</span><span class="w"></span>
+<span class="w">      </span><span class="n">DIAG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">      </span><span class="n">ERRFND</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">      </span><span class="n">LAST</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">      </span><span class="n">KEX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LAST</span><span class="w"></span>
+<span class="w">      </span><span class="n">outer</span><span class="p">:</span><span class="w"> </span><span class="k">do</span>
+<span class="k">         </span><span class="n">LNEG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">         </span><span class="k">do </span><span class="n">I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">LAST</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">            </span><span class="c">! Loop to sort on the low indices -- Inefficient algorithm to keep</span>
+<span class="w">            </span><span class="c">! code short -- LAST should never be very big.</span>
+<span class="w">            </span><span class="n">MI</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">I</span><span class="w"></span>
+<span class="w">            </span><span class="n">MV</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">do </span><span class="n">L</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">I</span><span class="o">+</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">LAST</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">               </span><span class="c">! Find mimimum from here down.</span>
+<span class="w">               </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">L</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">MV</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                  </span><span class="n">MI</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">L</span><span class="w"></span>
+<span class="w">                  </span><span class="n">MV</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">L</span><span class="p">)</span><span class="w"></span>
+<span class="w">               </span><span class="k">end if</span>
+<span class="k">            end do</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">MI</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">I</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">               </span><span class="c">! Interchange to get low at top.</span>
+<span class="w">               </span><span class="k">do </span><span class="n">L</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                  </span><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="n">L</span><span class="p">)</span><span class="w"></span>
+<span class="w">                  </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="n">L</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">MI</span><span class="o">+</span><span class="n">L</span><span class="p">)</span><span class="w"></span>
+<span class="w">                  </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">MI</span><span class="o">+</span><span class="n">L</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="w"></span>
+<span class="w">               </span><span class="k">end do</span>
+<span class="k">            end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">MV</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">               </span><span class="c">! Save loc. of last entry that needs space to be found.</span>
+<span class="w">               </span><span class="n">LNEG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">I</span><span class="w"></span>
+<span class="w">            </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">LNEG</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">               </span><span class="c">! Entry I and previous entries are in their correct sorted order.</span>
+<span class="w">               </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                  if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="o">-</span><span class="mi">1000000</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                     </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2000000</span><span class="w"></span>
+<span class="w">                     </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                     </span><span class="c">! Save INTCHK index defining allocated space.</span>
+<span class="w">                     </span><span class="n">KEX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KEX</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                     </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">KEX</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                  </span><span class="k">else</span><span class="w"></span>
+<span class="w">                     </span><span class="c">! Error -- Got request for a negative amount of space.</span>
+<span class="w">                     </span><span class="n">ERRFND</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">                     </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="nb">abs</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">                  </span><span class="k">end if</span>
+<span class="k">               end if</span><span class="w"></span>
+<span class="w">               </span><span class="c">! Save final location used by the option.</span>
+<span class="w">               </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">               </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                  </span><span class="c">! Error -- options overlap.</span>
+<span class="w">                  </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="nb">abs</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">                  </span><span class="n">ERRFND</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">               </span><span class="k">end if</span>
+<span class="k">            end if</span>
+<span class="k">         end do</span>
+<span class="k">         if</span><span class="w"> </span><span class="p">(</span><span class="n">LNEG</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">exit </span><span class="n">outer</span><span class="w"></span>
+<span class="w">         </span><span class="c">! Find spaces that need to be allocated, starting with the smallest.</span>
+<span class="w">         </span><span class="n">ISTRT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LNEG</span><span class="w"></span>
+<span class="w">         </span><span class="n">I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LNEG</span><span class="w"></span>
+<span class="w">         </span><span class="k">do</span>
+<span class="k">            </span><span class="n">LWANT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">LOPT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">I</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">LNEG</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">               </span><span class="c">! Make fake entry to get started.</span>
+<span class="w">               </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">               </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            do </span><span class="n">ISTRT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ISTRT</span><span class="p">,</span><span class="w"> </span><span class="n">LAST</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">               </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="o">+</span><span class="nb">abs</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span><span class="o">-</span><span class="n">LWANT</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">ISTRT</span><span class="o">+</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="k">exit</span>
+<span class="k">               </span><span class="n">I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ISTRT</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">            </span><span class="k">end do</span>
+<span class="k">            </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">LOPT</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">               </span><span class="n">GOTLOC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">               </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">LOPT</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                  if</span><span class="w"> </span><span class="p">(</span><span class="n">IOPT</span><span class="p">(</span><span class="n">LOPT</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                     </span><span class="n">IOPT</span><span class="p">(</span><span class="n">LOPT</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="p">)</span><span class="w"></span>
+<span class="w">                     </span><span class="n">GOTLOC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">                  </span><span class="k">end if</span>
+<span class="k">               end if</span>
+<span class="k">               if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">GOTLOC</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                  </span><span class="c">! Error -- IOPT not expecting starting loc.</span>
+<span class="w">                  </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="nb">abs</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"></span>
+<span class="w">                  </span><span class="n">ERRFND</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">               </span><span class="k">end if</span>
+<span class="k">            end if</span>
+<span class="k">            </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LWANT</span><span class="w"></span>
+<span class="w">            </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LNEG</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2000000</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">LNEG</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="k">cycle </span><span class="n">outer</span><span class="w">   </span><span class="c">! sort again</span>
+<span class="w">            </span><span class="n">I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LNEG</span><span class="w"></span>
+<span class="w">            </span><span class="n">LNEG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LNEG</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">         </span><span class="k">end do</span>
+<span class="k">      end do </span><span class="n">outer</span><span class="w"></span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">         </span><span class="c">! Not enough space available.</span>
+<span class="w">         </span><span class="n">GOTLOC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">         </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">GOTLOC</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">LAST</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">KEX</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">KEX</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">LAST</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">               if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                  if</span><span class="w"> </span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span><span class="o">-</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                     </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                     </span><span class="n">GOTLOC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">                  </span><span class="k">end if</span>
+<span class="k">               end if</span>
+<span class="k">            end if</span>
+<span class="k">         end if</span>
+<span class="k">         if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">GOTLOC</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="o">-</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="nb">abs</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="o">-</span><span class="mi">3</span><span class="p">))</span><span class="w"></span>
+<span class="w">            </span><span class="n">ERRFND</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">         </span><span class="k">end if</span>
+<span class="k">      end if</span>
+<span class="k">      if</span><span class="w"> </span><span class="p">(</span><span class="n">LAST</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">KEX</span><span class="p">)</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KEX</span><span class="w"></span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ERRFND</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">DIAG</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">         </span><span class="c">! Report the table, with the &quot;first loc.&quot; of allocated space negated,</span>
+<span class="w">         </span><span class="c">! then restore the signs.</span>
+<span class="w">         </span><span class="n">ARG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ETEXT</span><span class="w"></span>
+<span class="w">         </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">index</span><span class="p">(</span><span class="n">ARG</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;$&#39;</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">ARG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ARG</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="nb">index</span><span class="p">(</span><span class="n">ARG</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;$&#39;</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="k">do</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">LAST</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">KEX</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">               do </span><span class="n">I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LAST</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">KEX</span><span class="p">)</span><span class="w"></span>
+<span class="w">                  </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">               </span><span class="k">end do</span>
+<span class="k">               if</span><span class="w"> </span><span class="p">(</span><span class="n">KEX</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">exit</span>
+<span class="k">               </span><span class="n">KEX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">KEX</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            </span><span class="n">TEXT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;storage for &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">ARG</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;: space available = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                   </span><span class="s1">&#39;; all options must have first loc. &gt; &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;.&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">LAST</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="n">TEXT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TEXT</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                   </span><span class="s1">&#39; Option #: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">4</span><span class="p">:</span><span class="n">LAST</span><span class="o">-</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                   </span><span class="s1">&#39;; first loc.: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">5</span><span class="p">:</span><span class="n">LAST</span><span class="o">-</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                   </span><span class="s1">&#39;; last loc.: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">6</span><span class="p">:</span><span class="n">LAST</span><span class="o">-</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                   </span><span class="s1">&#39;. (The option # is negated if the option needs attention, option 0&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                   </span><span class="s1">&#39; is space not for a specific option, and the first loc. is negated&#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                   </span><span class="s1">&#39; if it was not set by the user.)&#39;</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ERRFND</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">               call </span><span class="n">me</span><span class="p">%</span><span class="n">report</span><span class="p">(</span><span class="s1">&#39;OPTCHK&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">TEXT</span><span class="p">)</span><span class="w"></span>
+<span class="w">               </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">LAST</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">               write</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">message_unit</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;(A)&#39;</span><span class="p">)</span><span class="w"> </span><span class="s1">&#39;OPTCHK: &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">TEXT</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">LAST</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">KEX</span><span class="p">)</span><span class="w"> </span><span class="k">exit</span>
+<span class="k">         end do</span>
+<span class="k">      end if</span>
+<span class="k">      </span><span class="n">INTCHK</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INTCHK</span><span class="p">(</span><span class="n">LAST</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">optchk</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

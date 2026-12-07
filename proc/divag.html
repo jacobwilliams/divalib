@@ -1,0 +1,1148 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>divag &ndash; diva</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>divag
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 6.0% of total for procedures.">285 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/diva_core.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/diva_core.f90.html'>diva_core.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/diva_core.html'>diva_core</a></li>
+            <li class="breadcrumb-item active" aria-current="page">divag</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/divag.html#src">divag</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>private recursive subroutine divag(me, tspecs, y, f, kord, iflag, nstop, gnew, gt)  
+</h2>
+    
+
+    <p>SUBROUTINE TO LOCATE OUTPUT POINTS AT ZEROS OF ARBITRARY
+  FUNCTIONS  <strong><em>* GSTOPS </em></strong>* FOR DIFFERENTIAL EQUATION
+  INTEGRATOR DODE (OR DIVA).</p>
+<h3>History</h3>
+<ul>
+<li>2001-09-07 DIVAG  Krogh  Changes to allow user tol on G-Stops.</li>
+<li>1995-06-20 DIVAG  Krogh  Fixed problem introduced with last change.</li>
+<li>1995-05-09 DIVAG  Krogh  Fixed G-Stop/discontinuity code interaction</li>
+<li>1994-11-11 DIVAG  Krogh  Declared all vars.</li>
+<li>1994-10-20 DIVAG  Krogh  Changes to use M77CON</li>
+<li>1994-09-12 DIVAG  Krogh  Added CHGTYP code.</li>
+<li>1994-08-17 DIVAG  Krogh  Modified internal comment.</li>
+<li>1994-03-07 DIVAG  Krogh  Allow larger order in single precision.</li>
+<li>1993-04-27 DIVAG  Krogh  Additions for Conversion to C.</li>
+<li>1992-10-12 DIVAG  Krogh  Fixed G-Stop/discontinuity code interaction</li>
+<li>1992-09-17 DIVAG  Krogh  Slight change in check for sign change.</li>
+<li>1992-04-08 DIVAG  Krogh  Unused labels 140,150,230, and 250 removed.</li>
+<li>1992-03-10 DIVAG  Krogh  Fixed value for KDIM in single p. version.</li>
+<li>1990-01-29 DIVAG  Krogh  Added arg to call to DERMN.</li>
+<li>1988-03-04 DIVAG  Krogh  Initial code.</li>
+</ul>
+
+    <h3>Type Bound</h3>
+    <p><a href='../type/diva_class.html'>diva_class</a></p>
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~16"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tspecs~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tspecs</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>tspecs</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>y</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>f</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~7"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+                <p>the DIVA <code>kord</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iflag"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>iflag</strong></td>
+            <td>
+                <p>What to do next:</p>
+<ul>
+<li>1 Normal return, no G-Stop: continue as usual.</li>
+<li>2 Return from DIVAO only: an output point was passed
+   while looking for a G-Stop; give the usual output.</li>
+<li>3 Return immediately (DIVAF / DIVAO), no G-Stop processing.</li>
+<li>4 Compute <code>gnew</code> again with the new <code>tspecs(1)</code> and <code>y</code>,
+   and call DIVAG again.</li>
+<li>5 A G-Stop was found (index <code>nstop</code>), with good convergence.</li>
+<li>6 As 5, but the requested accuracy was not attained.</li>
+<li>7 As 5, but convergence was in trouble.</li>
+<li>8 Fatal error: DIVAG was called with bad values in <code>kord</code>.</li>
+</ul>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nstop"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nstop</strong></td>
+            <td>
+                <p>index of the G-Stop found (negative for an
+extrapolating G-Stop), or 0.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-gnew"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>gnew</strong>(*)</td>
+            <td>
+                <p>the current values of the G functions</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-gt"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>gt</strong>(*)</td>
+            <td>
+                <p>values of the G functions saved by DIVAG</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~divag~~CallsGraph Pages: 1 -->
+<svg id="procdivagCallsGraph" width="580pt" height="114pt"
+ viewBox="0.00 0.00 580.00 114.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~divag~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 110.27)">
+<title>proc~~divag~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-110.27 575.56,-110.27 575.56,4 -4,4"/>
+<!-- proc~divag -->
+<g id="proc~~divag~~CallsGraph_node1" class="node">
+<title>proc~divag</title>
+<polygon fill="none" stroke="black" points="104.52,-65.27 0,-65.27 0,-41 104.52,-41 104.52,-65.27"/>
+<text xml:space="preserve" text-anchor="middle" x="52.26" y="-49.53" font-family="Helvetica,sans-Serif" font-size="10.50">diva_class%divag</text>
+</g>
+<!-- interface~str -->
+<g id="proc~~divag~~CallsGraph_node2" class="node">
+<title>interface~str</title>
+<g id="a_proc~~divag~~CallsGraph_node2"><a xlink:href="../interface/str.html" xlink:title="str">
+<polygon fill="#a7506f" stroke="#a7506f" points="364.8,-86.27 310.8,-86.27 310.8,-62 364.8,-62 364.8,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="337.8" y="-70.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str</text>
+</a>
+</g>
+</g>
+<!-- proc~divag&#45;&gt;interface~str -->
+<g id="proc~~divag~~CallsGraph_edge1" class="edge">
+<title>proc~divag&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M72.77,-65.69C89.86,-75.89 115.77,-89.49 140.52,-95.13 194.95,-107.55 259.6,-95.66 299.41,-85.37"/>
+<polygon fill="#000000" stroke="#000000" points="300.24,-88.77 308.98,-82.79 298.41,-82.01 300.24,-88.77"/>
+</g>
+<!-- proc~divain -->
+<g id="proc~~divag~~CallsGraph_node3" class="node">
+<title>proc~divain</title>
+<g id="a_proc~~divag~~CallsGraph_node3"><a xlink:href="../proc/divain.html" xlink:title="diva_class%divain">
+<polygon fill="#d9534f" stroke="#d9534f" points="248.04,-44.27 140.52,-44.27 140.52,-20 248.04,-20 248.04,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="194.28" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%divain</text>
+</a>
+</g>
+</g>
+<!-- proc~divag&#45;&gt;proc~divain -->
+<g id="proc~~divag~~CallsGraph_edge2" class="edge">
+<title>proc~divag&#45;&gt;proc~divain</title>
+<path fill="none" stroke="#000000" d="M105,-45.38C112.84,-44.2 121,-42.98 129.06,-41.77"/>
+<polygon fill="#000000" stroke="#000000" points="129.48,-45.24 138.85,-40.3 128.44,-38.32 129.48,-45.24"/>
+</g>
+<!-- proc~dzero -->
+<g id="proc~~divag~~CallsGraph_node4" class="node">
+<title>proc~dzero</title>
+<g id="a_proc~~divag~~CallsGraph_node4"><a xlink:href="../proc/dzero.html" xlink:title="DZERO">
+<polygon fill="#d9534f" stroke="#d9534f" points="221.28,-86.27 167.28,-86.27 167.28,-62 221.28,-62 221.28,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="194.28" y="-70.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">DZERO</text>
+</a>
+</g>
+</g>
+<!-- proc~divag&#45;&gt;proc~dzero -->
+<g id="proc~~divag~~CallsGraph_edge3" class="edge">
+<title>proc~divag&#45;&gt;proc~dzero</title>
+<path fill="none" stroke="#000000" d="M105,-60.89C121.76,-63.41 140.03,-66.15 155.57,-68.48"/>
+<polygon fill="#000000" stroke="#000000" points="154.95,-71.93 165.36,-69.95 155.99,-65 154.95,-71.93"/>
+</g>
+<!-- proc~report -->
+<g id="proc~~divag~~CallsGraph_node5" class="node">
+<title>proc~report</title>
+<g id="a_proc~~divag~~CallsGraph_node5"><a xlink:href="../proc/report.html" xlink:title="diva_class%report">
+<polygon fill="#d9534f" stroke="#d9534f" points="391.56,-24.27 284.04,-24.27 284.04,0 391.56,0 391.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="337.8" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class%report</text>
+</a>
+</g>
+</g>
+<!-- proc~divag&#45;&gt;proc~report -->
+<g id="proc~~divag~~CallsGraph_edge4" class="edge">
+<title>proc~divag&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M72.77,-40.58C89.86,-30.38 115.77,-16.78 140.52,-11.13 183.76,-1.27 233.77,-1.69 272.48,-4.5"/>
+<polygon fill="#000000" stroke="#000000" points="271.85,-7.96 282.09,-5.27 272.41,-0.98 271.85,-7.96"/>
+</g>
+<!-- proc~str_int -->
+<g id="proc~~divag~~CallsGraph_node6" class="node">
+<title>proc~str_int</title>
+<g id="a_proc~~divag~~CallsGraph_node6"><a xlink:href="../proc/str_int.html" xlink:title="str_int">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="571.56,-106.27 517.56,-106.27 517.56,-82 571.56,-82 571.56,-106.27"/>
+<text xml:space="preserve" text-anchor="middle" x="544.56" y="-90.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_int</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_int -->
+<g id="proc~~divag~~CallsGraph_edge5" class="edge">
+<title>interface~str&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M364.92,-82.01C382.46,-86.87 406.17,-92.64 427.56,-95.13 451.4,-97.92 457.56,-95.33 481.56,-95.13 489.44,-95.07 497.89,-94.96 505.93,-94.84"/>
+<polygon fill="#000000" stroke="#000000" points="505.86,-98.34 515.8,-94.68 505.75,-91.34 505.86,-98.34"/>
+</g>
+<!-- proc~str_ints -->
+<g id="proc~~divag~~CallsGraph_node7" class="node">
+<title>proc~str_ints</title>
+<g id="a_proc~~divag~~CallsGraph_node7"><a xlink:href="../proc/str_ints.html" xlink:title="str_ints">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="481.56,-86.27 427.56,-86.27 427.56,-62 481.56,-62 481.56,-86.27"/>
+<text xml:space="preserve" text-anchor="middle" x="454.56" y="-70.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_ints</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_ints -->
+<g id="proc~~divag~~CallsGraph_edge6" class="edge">
+<title>interface~str&#45;&gt;proc~str_ints</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M365.13,-74.13C380.29,-74.13 399.59,-74.13 416.29,-74.13"/>
+<polygon fill="#000000" stroke="#000000" points="415.84,-77.64 425.84,-74.14 415.84,-70.64 415.84,-77.64"/>
+</g>
+<!-- proc~str_real -->
+<g id="proc~~divag~~CallsGraph_node8" class="node">
+<title>proc~str_real</title>
+<g id="a_proc~~divag~~CallsGraph_node8"><a xlink:href="../proc/str_real.html" xlink:title="str_real">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="481.56,-44.27 427.56,-44.27 427.56,-20 481.56,-20 481.56,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="454.56" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">str_real</text>
+</a>
+</g>
+</g>
+<!-- interface~str&#45;&gt;proc~str_real -->
+<g id="proc~~divag~~CallsGraph_edge7" class="edge">
+<title>interface~str&#45;&gt;proc~str_real</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M365.13,-64.5C380.44,-58.9 399.96,-51.75 416.77,-45.6"/>
+<polygon fill="#000000" stroke="#000000" points="417.74,-48.97 425.93,-42.25 415.34,-42.4 417.74,-48.97"/>
+</g>
+<!-- proc~divain&#45;&gt;interface~str -->
+<g id="proc~~divag~~CallsGraph_edge8" class="edge">
+<title>proc~divain&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M237.74,-44.74C257.39,-50.57 280.52,-57.43 299.48,-63.06"/>
+<polygon fill="#000000" stroke="#000000" points="298.36,-66.38 308.95,-65.87 300.35,-59.67 298.36,-66.38"/>
+</g>
+<!-- proc~divain&#45;&gt;proc~report -->
+<g id="proc~~divag~~CallsGraph_edge9" class="edge">
+<title>proc~divain&#45;&gt;proc~report</title>
+<path fill="none" stroke="#000000" d="M248.38,-24.63C256.27,-23.52 264.47,-22.36 272.56,-21.21"/>
+<polygon fill="#000000" stroke="#000000" points="272.96,-24.69 282.37,-19.83 271.98,-17.76 272.96,-24.69"/>
+</g>
+<!-- proc~dzero&#45;&gt;interface~str -->
+<g id="proc~~divag~~CallsGraph_edge10" class="edge">
+<title>proc~dzero&#45;&gt;interface~str</title>
+<path fill="none" stroke="#000000" d="M221.57,-74.13C243.41,-74.13 274.77,-74.13 299.26,-74.13"/>
+<polygon fill="#000000" stroke="#000000" points="299.14,-77.64 309.14,-74.14 299.14,-70.64 299.14,-77.64"/>
+</g>
+<!-- proc~str_ints&#45;&gt;proc~str_int -->
+<g id="proc~~divag~~CallsGraph_edge11" class="edge">
+<title>proc~str_ints&#45;&gt;proc~str_int</title>
+<path fill="none" stroke="#000000" d="M481.96,-80.14C489.53,-81.86 497.94,-83.77 506.04,-85.61"/>
+<polygon fill="#000000" stroke="#000000" points="505.17,-89 515.7,-87.8 506.72,-82.17 505.17,-89"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~divag~~CalledByGraph Pages: 1 -->
+<svg id="procdivagCalledByGraph" width="442pt" height="32pt"
+ viewBox="0.00 0.00 442.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~divag~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>proc~~divag~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 437.56,-28.27 437.56,4 -4,4"/>
+<!-- proc~divag -->
+<g id="proc~~divag~~CalledByGraph_node1" class="node">
+<title>proc~divag</title>
+<polygon fill="none" stroke="black" points="433.56,-24.27 329.04,-24.27 329.04,0 433.56,0 433.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="381.3" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">diva_class%divag</text>
+</g>
+<!-- proc~advance -->
+<g id="proc~~divag~~CalledByGraph_node2" class="node">
+<title>proc~advance</title>
+<g id="a_proc~~divag~~CalledByGraph_node2"><a xlink:href="../proc/advance.html" xlink:title="diva_solver%advance">
+<polygon fill="#d9534f" stroke="#d9534f" points="293.04,-24.27 166.02,-24.27 166.02,0 293.04,0 293.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="229.53" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%advance</text>
+</a>
+</g>
+</g>
+<!-- proc~advance&#45;&gt;proc~divag -->
+<g id="proc~~divag~~CalledByGraph_edge1" class="edge">
+<title>proc~advance&#45;&gt;proc~divag</title>
+<path fill="none" stroke="#000000" d="M293.18,-12.13C301.15,-12.13 309.31,-12.13 317.29,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="317.28,-15.64 327.28,-12.14 317.28,-8.64 317.28,-15.64"/>
+</g>
+<!-- proc~integrate -->
+<g id="proc~~divag~~CalledByGraph_node3" class="node">
+<title>proc~integrate</title>
+<g id="a_proc~~divag~~CalledByGraph_node3"><a xlink:href="../proc/integrate.html" xlink:title="diva_solver%integrate">
+<polygon fill="#d9534f" stroke="#d9534f" points="130.02,-24.27 0,-24.27 0,0 130.02,0 130.02,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="65.01" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver%integrate</text>
+</a>
+</g>
+</g>
+<!-- proc~integrate&#45;&gt;proc~advance -->
+<g id="proc~~divag~~CalledByGraph_edge2" class="edge">
+<title>proc~integrate&#45;&gt;proc~advance</title>
+<path fill="none" stroke="#000000" d="M130.24,-12.13C138.14,-12.13 146.27,-12.13 154.3,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="154.05,-15.64 164.05,-12.14 154.05,-8.64 154.05,-15.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">recursive subroutine </span><span class="n">divag</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="w"> </span><span class="n">tspecs</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">kord</span><span class="p">,</span><span class="w"> </span><span class="n">iflag</span><span class="p">,</span><span class="w"> </span><span class="n">nstop</span><span class="p">,</span><span class="w"> </span><span class="n">gnew</span><span class="p">,</span><span class="w"> </span><span class="n">gt</span><span class="p">)</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">diva_class</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">me</span><span class="w"></span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="c">!! the DIVA `tspecs` array</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">y</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">      </span><span class="c">!! the DIVA `y` array</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">      </span><span class="c">!! the DIVA `f` array</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">kord</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">    </span><span class="c">!! the DIVA `kord` array</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">iflag</span><span class="w">  </span><span class="c">!! What to do next:</span>
+<span class="w">                                   </span><span class="c">!!</span>
+<span class="w">                                   </span><span class="c">!!  * 1 Normal return, no G-Stop: continue as usual.</span>
+<span class="w">                                   </span><span class="c">!!  * 2 Return from DIVAO only: an output point was passed</span>
+<span class="w">                                   </span><span class="c">!!    while looking for a G-Stop; give the usual output.</span>
+<span class="w">                                   </span><span class="c">!!  * 3 Return immediately (DIVAF / DIVAO), no G-Stop processing.</span>
+<span class="w">                                   </span><span class="c">!!  * 4 Compute `gnew` again with the new `tspecs(1)` and `y`,</span>
+<span class="w">                                   </span><span class="c">!!    and call DIVAG again.</span>
+<span class="w">                                   </span><span class="c">!!  * 5 A G-Stop was found (index `nstop`), with good convergence.</span>
+<span class="w">                                   </span><span class="c">!!  * 6 As 5, but the requested accuracy was not attained.</span>
+<span class="w">                                   </span><span class="c">!!  * 7 As 5, but convergence was in trouble.</span>
+<span class="w">                                   </span><span class="c">!!  * 8 Fatal error: DIVAG was called with bad values in `kord`.</span>
+<span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nstop</span><span class="w"> </span><span class="c">!! index of the G-Stop found (negative for an</span>
+<span class="w">                                    </span><span class="c">!! extrapolating G-Stop), or 0.</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">gnew</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="c">!! the current values of the G functions</span>
+<span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">gt</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">   </span><span class="c">!! values of the G functions saved by DIVAG</span>
+
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ig</span><span class="w">  </span><span class="c">!! `kord(2)` on entry: 0 for extrapolating G-Stops, 1 for interpolating</span>
+<span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">i</span><span class="w"></span>
+
+
+<span class="w">    </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">    </span><span class="n">ig</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kord</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w">   </span><span class="c">! 0 for an extrapolating G (called from DIVAF), 1 for interpolating (from DIVAO)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">ig</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">        call </span><span class="n">me</span><span class="p">%</span><span class="n">report</span><span class="p">(</span><span class="s1">&#39;DIVAG&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;called with bad values of KORD: KORD(1) = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                       </span><span class="s1">&#39;, KORD(2) = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">kord</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;, at t = &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                       </span><span class="s1">&#39;, step &#39;</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">str</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">kstep</span><span class="p">)</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s1">&#39;.&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">fatal</span><span class="o">=</span><span class="p">.</span><span class="n">true</span><span class="p">.)</span><span class="w"></span>
+<span class="w">        </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="w"></span>
+<span class="w">        </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">kexit_return</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">return</span>
+<span class="k">    end if</span>
+
+<span class="k">    select case</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="c">! continue checking the G&#39;s at a point where a G-Stop was located</span>
+<span class="w">        </span><span class="k">call </span><span class="nb">scan</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="mi">4</span><span class="p">:)</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">scan_all</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="c">! user has been told that a G-Stop was found.  Test if called</span>
+<span class="w">        </span><span class="c">! from output when the call should be from derivs</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            call </span><span class="n">call_derivs</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">else</span><span class="w"></span>
+<span class="w">            </span><span class="c">! protect against a noisy G near the zero</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">scan_all</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end if</span>
+<span class="k">    case</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="c">! iterating to find a G-Stop</span>
+<span class="w">        </span><span class="k">call </span><span class="n">continue_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">case </span><span class="n">default</span><span class="w"></span>
+<span class="w">        </span><span class="c">! ********* initial point *********</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"></span>
+<span class="w">            </span><span class="k">return</span>
+<span class="k">        end if</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ig</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"></span>
+<span class="w">        </span><span class="k">else</span>
+<span class="k">            </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ig</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">        </span><span class="k">end if</span>
+<span class="k">        </span><span class="n">me</span><span class="p">%</span><span class="n">ng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ng</span><span class="w"></span>
+<span class="w">            </span><span class="n">gt</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gnew</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">end do</span>
+<span class="k">        call </span><span class="n">store_last_g</span><span class="p">()</span><span class="w"></span>
+<span class="w">    </span><span class="k">end select</span>
+
+<span class="k">    contains</span>
+
+<span class="k">        subroutine </span><span class="n">scan_all</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! test all the G&#39;s for a change in sign</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="nb">scan</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">scan_all</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="nb">scan</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! test for a change in the sign of a G, starting after `me%ings`</span>
+<span class="w">            </span><span class="k">do</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ng</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                    </span><span class="c">! no (more) sign changes</span>
+<span class="w">                    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                        call </span><span class="n">after_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">                    </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                        call </span><span class="n">no_change_at_output_point</span><span class="p">()</span><span class="w"></span>
+<span class="w">                    </span><span class="k">else</span>
+<span class="k">                        call </span><span class="n">store_last_g</span><span class="p">()</span><span class="w"></span>
+<span class="w">                    </span><span class="k">end if</span>
+<span class="k">                    return</span>
+<span class="k">                end if</span>
+<span class="k">                if</span><span class="w"> </span><span class="p">(</span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    if</span><span class="w"> </span><span class="p">(</span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">cycle</span>
+<span class="k">                else if</span><span class="w"> </span><span class="p">(</span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                        </span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"></span>
+<span class="w">                        </span><span class="k">cycle</span>
+<span class="k">                    end if</span>
+<span class="k">                else</span>
+<span class="k">                    if</span><span class="w"> </span><span class="p">(</span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                        </span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"></span>
+<span class="w">                        </span><span class="k">cycle</span>
+<span class="k">                    end if</span>
+<span class="k">                end if</span>
+<span class="k">                call </span><span class="n">sign_change</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end do</span>
+<span class="k">        end subroutine </span><span class="nb">scan</span>
+
+<span class="nb">        </span><span class="k">subroutine </span><span class="n">sign_change</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! a sign change has been found</span>
+<span class="w">            </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">start_zero_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! an interpolated G changed sign</span>
+<span class="w">                </span><span class="k">call </span><span class="n">check_output_point</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span><span class="w"></span>
+<span class="w">                </span><span class="c">! back up differences and other stuff to the beginning of the step</span>
+<span class="w">                </span><span class="k">call </span><span class="n">divabu</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">kord</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">kord1i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                    </span><span class="c">! correcting</span>
+<span class="w">                    </span><span class="k">call </span><span class="n">retry_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lsc</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                    </span><span class="c">! through the first step</span>
+<span class="w">                    </span><span class="k">call </span><span class="n">check_output_point</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lsc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                    </span><span class="c">! first derivative evaluation of the first step: find the</span>
+<span class="w">                    </span><span class="c">! G-Stop, and use it to get a new initial stepsize</span>
+<span class="w">                    </span><span class="k">call </span><span class="n">start_zero_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    call </span><span class="n">new_stepsize</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            end if</span>
+<span class="k">        end subroutine </span><span class="n">sign_change</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">new_stepsize</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set a new stepsize after a sign change when starting</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">g</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tn</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">retry_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">new_stepsize</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">retry_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set kexit to try the new stepsize</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tn</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">to_kexit</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">retry_step</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">check_output_point</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! usual case: test if the sign change in G precedes the next output point</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ig</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">g</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tmarka</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">start_zero_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span><span class="w"></span>
+<span class="w">                </span><span class="c">! set up to evaluate G at the output point</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"></span>
+<span class="w">                </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tmarka</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">interpolate</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">check_output_point</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">start_zero_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! initialize the zero finder</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tg</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">gold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">tsave</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">itolep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">zero_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">start_zero_search</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">continue_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! test if the zero has already been found</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">itolep</span><span class="w"></span>
+<span class="w">                </span><span class="c">! set kord2i to initial value to avoid a loop</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">kord2i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ig</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="nb">scan</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">zero_found</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                call </span><span class="n">zero_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">continue_search</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">zero_step</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! one step of the zero finder</span>
+<span class="w">            </span><span class="k">call </span><span class="n">dzero</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">zs</span><span class="p">,</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">),</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">gold</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="p">,</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tolg</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! convergence -- choose told to give a change in sign</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                else if</span><span class="w"> </span><span class="p">(</span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                    if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">g</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">g</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span><span class="w"></span>
+<span class="w">                </span><span class="c">! check if the sign change is due to noise</span>
+<span class="w">                </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">xi</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span><span class="w"></span>
+<span class="w">            </span><span class="c">! interpolate new y, and go compute G again</span>
+<span class="w">            </span><span class="k">call </span><span class="n">interpolate</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">zero_step</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">zero_found</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! the zero finder has converged</span>
+<span class="w">            </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">noise</span><span class="w"></span>
+<span class="w">            </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">told</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">noise</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w"></span>
+<span class="w">            </span><span class="k">else if</span><span class="w"> </span><span class="p">(</span><span class="n">gnew</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                </span><span class="n">noise</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">noise</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            if</span><span class="w"> </span><span class="p">(</span><span class="n">noise</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! zero was evidently due to noise</span>
+<span class="w">                </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tsave</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span><span class="w"></span>
+<span class="w">                </span><span class="c">! save information about the stop</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">tgstop</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iy</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">igstop</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nstop</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">            </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">interpolate</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">zero_found</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">no_change_at_output_point</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! no sign change at a T output point</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! set up for call to output</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">kord1i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">kord2i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">store_last_g</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span><span class="w"></span>
+<span class="w">                </span><span class="c">! adjust kexit and set up to give output</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">kord1i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">kmark</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">kord</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kmark</span><span class="w"></span>
+<span class="w">                </span><span class="n">kord</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kord1i</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"></span>
+<span class="w">                </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">kexit_return</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">no_change_at_output_point</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">after_search</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! after the search for a sign change: test if the user has been told of the G-Stop</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">check_extrapolated</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span><span class="w"></span>
+<span class="w">            </span><span class="c">! a G-Stop has been found</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">lsc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! starting</span>
+<span class="w">                </span><span class="k">call </span><span class="n">new_stepsize</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span>
+<span class="k">            </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igstop</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">nstop</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="c">! IGSTOP is not cleared when IGTYPE is reset, so it may still hold the</span>
+<span class="w">            </span><span class="c">! index of an earlier G-stop.  Ignore it if no G-stop of this type is</span>
+<span class="w">            </span><span class="c">! pending, else GT for that G is flipped and a spurious G-stop is</span>
+<span class="w">            </span><span class="c">! reported later.  (Bug in original MATH77 code.)</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! Only an extrapolating G-stop was found.  Set IGFLG as is done</span>
+<span class="w">                </span><span class="c">! below, otherwise the next call (from DIVAF) re-reports the same</span>
+<span class="w">                </span><span class="c">! G-stop forever.  (Bug in original MATH77 code.)</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">tell_extrapolated</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">return</span>
+<span class="k">            end if</span>
+<span class="k">            </span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">gt</span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ig</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                </span><span class="c">! an extrapolated G-Stop was found, set up to check</span>
+<span class="w">                </span><span class="c">! interpolated stops (if any)</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">ng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">iop</span><span class="p">(</span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">                </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igstop</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">call_output</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span>
+<span class="k">                </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"></span>
+<span class="w">                    </span><span class="c">! an interpolated G-Stop was found: check again in case of</span>
+<span class="w">                    </span><span class="c">! multiple stops at exactly the same point</span>
+<span class="w">                    </span><span class="k">call </span><span class="n">call_output</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">else</span>
+<span class="k">                    call </span><span class="n">tell_extrapolated</span><span class="p">()</span><span class="w"></span>
+<span class="w">                </span><span class="k">end if</span>
+<span class="k">            end if</span>
+<span class="k">        end subroutine </span><span class="n">after_search</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">tell_extrapolated</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! tell the user of an extrapolated G-Stop</span>
+<span class="w">            </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">igstop</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">nstop</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">call_derivs</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">tell_extrapolated</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">check_extrapolated</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! check that an extrapolated G-Stop is not missed</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">ig</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">                call </span><span class="n">to_kexit</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">else</span><span class="w"></span>
+<span class="w">                </span><span class="c">! set to check for interpolated G&#39;s</span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">tg</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">tgstop</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">ings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">                </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">interpolate</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="k">end if</span>
+<span class="k">        end subroutine </span><span class="n">check_extrapolated</span><span class="w"></span>
+
+<span class="w">        </span><span class="c">! ********* the ways out *********</span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">interpolate</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! interpolate new y, and have the user compute G again</span>
+<span class="w">            </span><span class="k">call </span><span class="n">divain</span><span class="p">(</span><span class="n">me</span><span class="p">,</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">kord</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">kord2i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ig</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">interpolate</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">call_derivs</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set so derivs is called with kord(1) = kpred</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">kord1i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">me</span><span class="p">%</span><span class="n">kpred</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">kord2i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">call_derivs</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">call_output</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set so output is called with kord(1) = 7</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">kord1i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">kord2i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">2</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">store_tg</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">call_output</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">to_kexit</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set so the integrator goes to the place directed by kexit</span>
+<span class="w">            </span><span class="n">nstop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">igflg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"></span>
+<span class="w">            </span><span class="n">iflag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">kexit_return</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">to_kexit</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">kexit_return</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! set so the integrator goes to the place directed by kexit</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">kord2i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">7</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">store_last_g</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">kexit_return</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">store_last_g</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! store info. on the last G computed</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">igtype</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"></span>
+<span class="w">            </span><span class="k">call </span><span class="n">store_tg</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">store_last_g</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">subroutine </span><span class="n">store_tg</span><span class="p">()</span><span class="w"></span>
+<span class="w">            </span><span class="c">!! save the value of t where the G&#39;s were last computed</span>
+<span class="w">            </span><span class="n">me</span><span class="p">%</span><span class="n">tg</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ig</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tspecs</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">end subroutine </span><span class="n">store_tg</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">divag</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

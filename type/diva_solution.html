@@ -1,0 +1,1503 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>diva_solution &ndash; diva </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>diva_solution
+      <small>Derived Type</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="<p>11.0% of total for derived types.</p>Including implementation: 185 statements,  5.1% of total for derived types.">31 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/divalib.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/divalib.f90.html'>divalib.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/divalib.html'>divalib</a></li>
+            <li class="breadcrumb-item active" aria-current="page">diva_solution</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/diva_solution.html#variable-n~4">n</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-neq">neq</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-ny~2">ny</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-nyny~3">nyny</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-ndtf~3">ndtf</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-ndt~2">ndt</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-last~3">last</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-t0">t0</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-dir">dir</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-ts">ts</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-tn~4">tn</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-xi~4">xi</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-kqmaxi~4">kqmaxi</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-orders~2">orders</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-yb">yb</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-dtab">dtab</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-engine">engine</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-yw">yw</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-fw">fw</a>
+            <a class="list-group-item" href="../type/diva_solution.html#variable-kw">kw</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#boundprocs-0"
+         aria-expanded="false" aria-controls="boundprocs-0">
+         <h4 class="card-header bg-primary text-white">Type-Bound Procedures</h4>
+      </a>
+      <div id="boundprocs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-y~7">y</a>
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-eval">eval</a>
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-t_first">t_first</a>
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-t_last">t_last</a>
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-points">points</a>
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-add_point">add_point</a>
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-clear">clear</a>
+            <a class="list-group-item" href="../type/diva_solution.html#boundprocedure-locate">locate</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../type/diva_solution.html#src">diva_solution</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+      <h2 id="type-def-statement">
+        type, public :: diva_solution</h2>
+    <p>The solution of an integration, saved for interpolation anywhere
+in its interval afterwards (DIVA's option 9).  Get it from
+<a href="../type/diva_solver.html#boundprocedure-solution">solution</a> after an integration started with
+<code>save_solution=.true.</code>; then <a href="../type/diva_solution.html#boundprocedure-y~7">y</a> gives the state at
+any <code>t</code>.  It is an independent copy: it can be kept, and used while
+(or after) the solver integrates something else.</p>
+<p>The solution is stored in pieces: DIVA saves the data needed for
+interpolation at points it chooses (<code>t_j</code>), and the data saved at
+<code>t_j</code> give the solution on <code>(t_(j-1), t_j]</code>.  The piece used last is
+remembered, so evaluating at nearby (e.g. increasing) times is fast.</p>
+<br>      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherits</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~diva_solution~~InheritsGraph Pages: 1 -->
+<svg id="typediva_solutionInheritsGraph" width="343pt" height="32pt"
+ viewBox="0.00 0.00 343.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~diva_solution~~InheritsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>type~~diva_solution~~InheritsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 338.56,-28.27 338.56,4 -4,4"/>
+<!-- type~diva_solution -->
+<g id="type~~diva_solution~~InheritsGraph_node1" class="node">
+<title>type~diva_solution</title>
+<polygon fill="none" stroke="black" points="334.56,-24.27 253.29,-24.27 253.29,0 334.56,0 334.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="293.92" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">diva_solution</text>
+</g>
+<!-- type~diva_class -->
+<g id="type~~diva_solution~~InheritsGraph_node2" class="node">
+<title>type~diva_class</title>
+<g id="a_type~~diva_solution~~InheritsGraph_node2"><a xlink:href="../type/diva_class.html" xlink:title="diva_class">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="184.29,-24.27 118.77,-24.27 118.77,0 184.29,0 184.29,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="151.53" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class</text>
+</a>
+</g>
+</g>
+<!-- type~diva_solution&#45;&gt;type~diva_class -->
+<g id="type~~diva_solution~~InheritsGraph_edge1" class="edge">
+<title>type~diva_solution&#45;&gt;type~diva_class</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M253.07,-12.13C235.25,-12.13 214.19,-12.13 195.97,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="195.98,-8.64 185.98,-12.14 195.98,-15.64 195.98,-8.64"/>
+<text xml:space="preserve" text-anchor="middle" x="218.79" y="-14.36" font-family="Helvetica,sans-Serif" font-size="9.50">engine</text>
+</g>
+<!-- type~dzero_state -->
+<g id="type~~diva_solution~~InheritsGraph_node3" class="node">
+<title>type~dzero_state</title>
+<g id="a_type~~diva_solution~~InheritsGraph_node3"><a xlink:href="../type/dzero_state.html" xlink:title="dzero_state">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="72.27,-24.27 0,-24.27 0,0 72.27,0 72.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="36.13" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dzero_state</text>
+</a>
+</g>
+</g>
+<!-- type~diva_class&#45;&gt;type~dzero_state -->
+<g id="type~~diva_solution~~InheritsGraph_edge2" class="edge">
+<title>type~diva_class&#45;&gt;type~dzero_state</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M118.34,-12.13C107.63,-12.13 95.48,-12.13 83.91,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="84.1,-8.64 74.1,-12.14 84.1,-15.64 84.1,-8.64"/>
+<text xml:space="preserve" text-anchor="middle" x="95.52" y="-14.36" font-family="Helvetica,sans-Serif" font-size="9.50">zs</text>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherited by</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~diva_solution~~InheritedByGraph Pages: 1 -->
+<svg id="typediva_solutionInheritedByGraph" width="211pt" height="32pt"
+ viewBox="0.00 0.00 211.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~diva_solution~~InheritedByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>type~~diva_solution~~InheritedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 207.04,-28.27 207.04,4 -4,4"/>
+<!-- type~diva_solution -->
+<g id="type~~diva_solution~~InheritedByGraph_node1" class="node">
+<title>type~diva_solution</title>
+<polygon fill="none" stroke="black" points="81.27,-24.27 0,-24.27 0,0 81.27,0 81.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="40.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">diva_solution</text>
+</g>
+<!-- type~diva_solver -->
+<g id="type~~diva_solution~~InheritedByGraph_node2" class="node">
+<title>type~diva_solver</title>
+<g id="a_type~~diva_solution~~InheritedByGraph_node2"><a xlink:href="../type/diva_solver.html" xlink:title="diva_solver">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="203.04,-24.27 131.52,-24.27 131.52,0 203.04,0 203.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="167.28" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver</text>
+</a>
+</g>
+</g>
+<!-- type~diva_solver&#45;&gt;type~diva_solution -->
+<g id="type~~diva_solution~~InheritedByGraph_edge1" class="edge">
+<title>type~diva_solver&#45;&gt;type~diva_solution</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M131.23,-12.13C119.31,-12.13 105.73,-12.13 92.82,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="93.21,-8.64 83.21,-12.14 93.21,-15.64 93.21,-8.64"/>
+<text xml:space="preserve" text-anchor="middle" x="106.39" y="-14.36" font-family="Helvetica,sans-Serif" font-size="9.50">sol</text>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    <br>
+
+    <section>
+    <h2>Components</h2>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~4"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>number of saved points</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-neq"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>neq</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>number of equations</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ny~2"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ny</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>size of the state vector</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nyny~3"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nyny</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>location of the base values in Y</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ndtf~3"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ndtf</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>location of the difference tables in F</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ndt~2"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ndt</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>size of the difference tables</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last~3"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>last</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>the piece used last (where the search starts)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-t0"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>t0</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p>the initial point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dir"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dir</strong></td>
+<td> =</td>
+                <td>1.0_wp</td>
+            <td>
+                <p>the direction of the integration (+1 or -1)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ts"></span>
+              real(kind=wp),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>ts</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p><code>ts(j)</code>: the j-th saved point, <code>t_j</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tn~4"></span>
+              real(kind=wp),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>tn</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the base value of t at each point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xi~4"></span>
+              real(kind=wp),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>xi</strong>(:,:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the step sizes back from tn at each point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmaxi~4"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>kqmaxi</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the largest integration order at each point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-orders~2"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>orders</strong>(:,:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the integration orders at each point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-yb"></span>
+              real(kind=wp),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>yb</strong>(:,:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the base values of the solution at each point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dtab"></span>
+              real(kind=wp),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>dtab</strong>(:,:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the difference tables at each point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-engine"></span>
+              type(<a href='diva_class.html'>diva_class</a>),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>engine</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>a copy of the engine, for the interpolation</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-yw"></span>
+              real(kind=wp),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>yw</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>work space: DIVA's Y and F</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fw"></span>
+              real(kind=wp),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>fw</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>work space: DIVA's Y and F</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kw"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>kw</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>work space: DIVA's KORD</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    </section>
+    <br>
+    
+
+
+      <section>
+        <h2>Type-Bound Procedures</h2>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-y~7"></span>
+      <h3>
+          procedure, public ::
+  <strong>y</strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/solution_y.html'>solution_y</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function <a href='../proc/solution_y.html'>solution_y</a>(me, t) result(y)  
+</h3>
+    
+
+  <p>The state at <code>t</code>, by interpolation in the saved solution (see
+<a href="../type/diva_solution.html#boundprocedure-eval">eval</a> for the derivatives, and for a status).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>t</strong></td>
+            <td>
+<p>where the solution is wanted</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp), allocatable, (:)</small>
+    </h4>
+    <p>the state at <code>t</code></p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-eval"></span>
+      <h3>
+          procedure, public ::
+  <strong>eval</strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/solution_eval.html'>solution_eval</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/solution_eval.html'>solution_eval</a>(me, t, y, f, status)  
+</h3>
+    
+
+  <p>The solution at <code>t</code>, and the highest derivatives, by interpolation
+in the saved solution.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>t</strong></td>
+            <td>
+<p>where the solution is wanted</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(:)</td>
+            <td>
+<p>the state at <code>t</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(:)</td>
+            <td>
+<p>the highest derivative of each equation at <code>t</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status</strong></td>
+            <td>
+<p>0; <code>DIVA_WARNING</code> if <code>t</code> is outside the interval
+(the values are extrapolated); <code>DIVA_ERROR</code> if
+nothing was saved</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-t_first"></span>
+      <h3>
+          procedure, public ::
+  <strong>t_first</strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/solution_t_first.html'>solution_t_first</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function <a href='../proc/solution_t_first.html'>solution_t_first</a>(me) result(t)  
+</h3>
+    
+
+  <p>The start of the interval of the saved solution (the initial point).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp)</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-t_last"></span>
+      <h3>
+          procedure, public ::
+  <strong>t_last</strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/solution_t_last.html'>solution_t_last</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function <a href='../proc/solution_t_last.html'>solution_t_last</a>(me) result(t)  
+</h3>
+    
+
+  <p>The end of the interval of the saved solution (the last saved point).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>real(kind=wp)</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-points"></span>
+      <h3>
+          procedure, public ::
+  <strong>points</strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/solution_points.html'>solution_points</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function <a href='../proc/solution_points.html'>solution_points</a>(me) result(n)  
+</h3>
+    
+
+  <p>The number of saved points (pieces of the solution).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-add_point"></span>
+      <h3>
+          procedure, public ::
+  <strong>add_point</strong>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/add_point.html'>add_point</a>(me, core, tspecs, y, f, kord, neq)  
+</h3>
+    
+
+  <p>Save the data for interpolating the solution at a point where
+DIVA asks for it (<code>KORD(1) = 9</code>, option 9).  This is done by
+<a href="../type/diva_solver.html#boundprocedure-advance">advance</a>; users of <code>diva_core</code> can call it from
+their output routine.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              type(<a href='diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>core</strong></td>
+            <td>
+<p>the engine</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tspecs</strong>(:)</td>
+            <td>
+<p>DIVA's TSPECS</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(:)</td>
+            <td>
+<p>DIVA's Y</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(:)</td>
+            <td>
+<p>DIVA's F</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(:)</td>
+            <td>
+<p>DIVA's KORD</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>neq</strong></td>
+            <td>
+<p>the number of equations</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-clear"></span>
+      <h3>
+          procedure, public ::
+  <strong>clear</strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/solution_clear.html'>solution_clear</a>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/solution_clear.html'>solution_clear</a>(me)  
+</h3>
+    
+
+  <p>Discard the saved solution.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-locate"></span>
+      <h3>
+          procedure, public ::
+  <strong>locate</strong>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function <a href='../proc/locate.html'>locate</a>(me, t) result(j)  
+</h3>
+    
+
+  <p>The piece of the solution for <code>t</code>: the <code>j</code> with <code>t</code> in
+<code>(t_(j-1), t_j]</code> (with <code>t_0</code> the initial point; <code>t_0</code> itself is in
+the first piece).  The search starts from the piece used last:
+that piece or a neighbour is found at once, and a piece farther
+away by a search whose cost grows with the log of the distance.
+Outside the interval: the first or the last piece.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='diva_solution.html'>diva_solution</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>t</strong></td>
+            <td>
+<p>where the solution is wanted</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+      </section>
+
+    <section>
+    <h3><span class="anchor" id="src"></span>Source Code</h3>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">diva_solution</span><span class="w"></span>
+<span class="w">        </span><span class="c">!! The solution of an integration, saved for interpolation anywhere</span>
+<span class="w">        </span><span class="c">!! in its interval afterwards (DIVA&#39;s option 9).  Get it from</span>
+<span class="w">        </span><span class="c">!! [[diva_solver:solution]] after an integration started with</span>
+<span class="w">        </span><span class="c">!! `save_solution=.true.`; then [[diva_solution:y]] gives the state at</span>
+<span class="w">        </span><span class="c">!! any `t`.  It is an independent copy: it can be kept, and used while</span>
+<span class="w">        </span><span class="c">!! (or after) the solver integrates something else.</span>
+<span class="w">        </span><span class="c">!!</span>
+<span class="w">        </span><span class="c">!! The solution is stored in pieces: DIVA saves the data needed for</span>
+<span class="w">        </span><span class="c">!! interpolation at points it chooses (`t_j`), and the data saved at</span>
+<span class="w">        </span><span class="c">!! `t_j` give the solution on `(t_(j-1), t_j]`.  The piece used last is</span>
+<span class="w">        </span><span class="c">!! remembered, so evaluating at nearby (e.g. increasing) times is fast.</span>
+<span class="w">        </span><span class="k">private</span>
+<span class="k">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">             </span><span class="c">!! number of saved points</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">neq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">           </span><span class="c">!! number of equations</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ny</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">            </span><span class="c">!! size of the state vector</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nyny</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">          </span><span class="c">!! location of the base values in Y</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ndtf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">          </span><span class="c">!! location of the difference tables in F</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ndt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">           </span><span class="c">!! size of the difference tables</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w">          </span><span class="c">!! the piece used last (where the search starts)</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">t0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">      </span><span class="c">!! the initial point</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0_wp</span><span class="w">     </span><span class="c">!! the direction of the integration (+1 or -1)</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ts</span><span class="p">(:)</span><span class="w">      </span><span class="c">!! `ts(j)`: the j-th saved point, `t_j`</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tn</span><span class="p">(:)</span><span class="w">      </span><span class="c">!! the base value of t at each point</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xi</span><span class="p">(:,:)</span><span class="w">    </span><span class="c">!! the step sizes back from tn at each point</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">kqmaxi</span><span class="p">(:)</span><span class="w">   </span><span class="c">!! the largest integration order at each point</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">orders</span><span class="p">(:,:)</span><span class="w"> </span><span class="c">!! the integration orders at each point</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">yb</span><span class="p">(:,:)</span><span class="w">    </span><span class="c">!! the base values of the solution at each point</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dtab</span><span class="p">(:,:)</span><span class="w">  </span><span class="c">!! the difference tables at each point</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">diva_class</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">engine</span><span class="w">          </span><span class="c">!! a copy of the engine, for the interpolation</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">yw</span><span class="p">(:),</span><span class="w"> </span><span class="n">fw</span><span class="p">(:)</span><span class="w"> </span><span class="c">!! work space: DIVA&#39;s Y and F</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">kw</span><span class="p">(:)</span><span class="w">         </span><span class="c">!! work space: DIVA&#39;s KORD</span>
+<span class="w">    </span><span class="k">contains</span>
+<span class="k">        procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">solution_y</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">eval</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">solution_eval</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">t_first</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">solution_t_first</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">t_last</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">solution_t_last</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">points</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">solution_points</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">add_point</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">clear</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">solution_clear</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">locate</span><span class="w"></span>
+<span class="w">    </span><span class="k">end type </span><span class="n">diva_solution</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

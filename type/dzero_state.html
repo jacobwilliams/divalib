@@ -1,0 +1,1040 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>dzero_state &ndash; diva </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>dzero_state
+      <small>Derived Type</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="<p>10.6% of total for derived types.</p>Including implementation: 49 statements,  1.3% of total for derived types.">30 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/dzero_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/dzero_module.f90.html'>dzero_module.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/dzero_module.html'>dzero_module</a></li>
+            <li class="breadcrumb-item active" aria-current="page">dzero_state</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/dzero_state.html#variable-div">div</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-fl">fl</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-flmfb">flmfb</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-fo">fo</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-knkp">knkp</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-ks">ks</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-ktyp">ktyp</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-lmode">lmode</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-lnlp">lnlp</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-rmode">rmode</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-np">np</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-rnd">rnd</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-small">small</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-xl">xl</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-xlmxb">xlmxb</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-xo">xo</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-xx">xx</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-xxmxol">xxmxol</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-print">print</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-stop_on_fatal">stop_on_fatal</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-unit">unit</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-fatal">fatal</a>
+            <a class="list-group-item" href="../type/dzero_state.html#variable-last_msg">last_msg</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#boundprocs-0"
+         aria-expanded="false" aria-controls="boundprocs-0">
+         <h4 class="card-header bg-primary text-white">Type-Bound Procedures</h4>
+      </a>
+      <div id="boundprocs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/dzero_state.html#boundprocedure-set_message_options">set_message_options</a>
+            <a class="list-group-item" href="../type/dzero_state.html#boundprocedure-fatal_error">fatal_error</a>
+            <a class="list-group-item" href="../type/dzero_state.html#boundprocedure-last_message">last_message</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../type/dzero_state.html#src">dzero_state</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+      <h2 id="type-def-statement">
+        type, public :: dzero_state</h2>
+    <p>Variables saved between the reverse communication calls of <a href="../proc/dzero.html">DZERO</a>.</p>
+<br>      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherited by</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~dzero_state~~InheritedByGraph Pages: 1 -->
+<svg id="typedzero_stateInheritedByGraph" width="464pt" height="64pt"
+ viewBox="0.00 0.00 464.00 64.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~dzero_state~~InheritedByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 60.01)">
+<title>type~~dzero_state~~InheritedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-60.01 460.33,-60.01 460.33,4 -4,4"/>
+<!-- type~dzero_state -->
+<g id="type~~dzero_state~~InheritedByGraph_node1" class="node">
+<title>type~dzero_state</title>
+<polygon fill="none" stroke="black" points="72.27,-48.27 0,-48.27 0,-24 72.27,-24 72.27,-48.27"/>
+<text xml:space="preserve" text-anchor="middle" x="36.13" y="-32.53" font-family="Helvetica,sans-Serif" font-size="10.50">dzero_state</text>
+</g>
+<!-- type~diva_class -->
+<g id="type~~dzero_state~~InheritedByGraph_node2" class="node">
+<title>type~diva_class</title>
+<g id="a_type~~dzero_state~~InheritedByGraph_node2"><a xlink:href="../type/diva_class.html" xlink:title="diva_class">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="184.29,-48.27 118.77,-48.27 118.77,-24 184.29,-24 184.29,-48.27"/>
+<text xml:space="preserve" text-anchor="middle" x="151.53" y="-32.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_class</text>
+</a>
+</g>
+</g>
+<!-- type~diva_class&#45;&gt;type~dzero_state -->
+<g id="type~~dzero_state~~InheritedByGraph_edge1" class="edge">
+<title>type~diva_class&#45;&gt;type~dzero_state</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M118.34,-36.13C107.63,-36.13 95.48,-36.13 83.91,-36.13"/>
+<polygon fill="#000000" stroke="#000000" points="84.1,-32.64 74.1,-36.14 84.1,-39.64 84.1,-32.64"/>
+<text xml:space="preserve" text-anchor="middle" x="95.52" y="-38.36" font-family="Helvetica,sans-Serif" font-size="9.50">zs</text>
+</g>
+<!-- type~diva_solution -->
+<g id="type~~dzero_state~~InheritedByGraph_node3" class="node">
+<title>type~diva_solution</title>
+<g id="a_type~~dzero_state~~InheritedByGraph_node3"><a xlink:href="../type/diva_solution.html" xlink:title="diva_solution">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="334.56,-24.27 253.29,-24.27 253.29,0 334.56,0 334.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="293.92" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solution</text>
+</a>
+</g>
+</g>
+<!-- type~diva_solution&#45;&gt;type~diva_class -->
+<g id="type~~dzero_state~~InheritedByGraph_edge2" class="edge">
+<title>type~diva_solution&#45;&gt;type~diva_class</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M253.07,-18.95C235.16,-22.01 213.99,-25.63 195.71,-28.75"/>
+<polygon fill="#000000" stroke="#000000" points="195.22,-25.29 185.96,-30.42 196.4,-32.19 195.22,-25.29"/>
+<text xml:space="preserve" text-anchor="middle" x="218.79" y="-29.22" font-family="Helvetica,sans-Serif" font-size="9.50">engine</text>
+</g>
+<!-- type~diva_solver -->
+<g id="type~~dzero_state~~InheritedByGraph_node4" class="node">
+<title>type~diva_solver</title>
+<g id="a_type~~dzero_state~~InheritedByGraph_node4"><a xlink:href="../type/diva_solver.html" xlink:title="diva_solver">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="456.33,-48.27 384.81,-48.27 384.81,-24 456.33,-24 456.33,-48.27"/>
+<text xml:space="preserve" text-anchor="middle" x="420.57" y="-32.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_solver</text>
+</a>
+</g>
+</g>
+<!-- type~diva_solver&#45;&gt;type~diva_class -->
+<g id="type~~dzero_state~~InheritedByGraph_edge3" class="edge">
+<title>type~diva_solver&#45;&gt;type~diva_class</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M384.41,-39.9C378.54,-40.4 372.51,-40.84 366.81,-41.13 293.78,-44.87 275.28,-46.52 202.29,-42.13 200.23,-42.01 198.12,-41.86 196,-41.68"/>
+<polygon fill="#000000" stroke="#000000" points="196.4,-38.21 186.11,-40.72 195.72,-45.17 196.4,-38.21"/>
+<text xml:space="preserve" text-anchor="middle" x="293.92" y="-46.98" font-family="Helvetica,sans-Serif" font-size="9.50">core</text>
+</g>
+<!-- type~diva_solver&#45;&gt;type~diva_solution -->
+<g id="type~~dzero_state~~InheritedByGraph_edge4" class="edge">
+<title>type~diva_solver&#45;&gt;type~diva_solution</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M384.52,-29.39C372.6,-27.09 359.02,-24.48 346.11,-21.99"/>
+<polygon fill="#000000" stroke="#000000" points="346.95,-18.59 336.47,-20.13 345.63,-25.46 346.95,-18.59"/>
+<text xml:space="preserve" text-anchor="middle" x="359.68" y="-27.8" font-family="Helvetica,sans-Serif" font-size="9.50">sol</text>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    <br>
+
+    <section>
+    <h2>Components</h2>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-div"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>div</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p>if the interval is subdivided artificially, sets how much (<code>-xxmxo*div/(1+div)</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fl"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fl</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p><code>f</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flmfb"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flmfb</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p><code>ff - fl</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fo"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fo</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p><code>f(xo)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-knkp"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>knkp</strong>(2)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>for each sign of <code>f</code> (1: <code>f &lt;= 0</code>, 2: <code>f &gt; 0</code>): decreased by 3 when the
+convergence is good, counted up when it is slow</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ks"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ks</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>-1 at first, 0 when <code>f</code> changes sign, else the number of times its sign has stayed the same</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ktyp"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ktyp</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>1 if the last iterate came from interpolation, 0 if from an artificial subdivision</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lmode"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lmode</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>the value of <code>mode</code> the last time in <a href="../proc/dzero.html">DZERO</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lnlp"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lnlp</strong>(2)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>for each sign of <code>f</code>: the state (0 to 5) of the classification of the
+convergence, see <code>lchg</code>; 5: noise limits the accuracy</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rmode"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rmode</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>the MODE to be returned (2: converged, 3 to 6: see dzero)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-np"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>np</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>if &gt; 0, the number of iterations until the diagnostic print stops</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rnd"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rnd</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p>the largest relative difference between successive floating point numbers</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-small"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>small</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p><code>0.5 / (rnd * huge(1.0_wp))</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xl"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xl</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p><code>xx</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xlmxb"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xlmxb</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p><code>xx - xl</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xo"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xo</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p>the <code>x</code> on the other side of the zero from <code>xx</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xx"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xx</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p>the current <code>x</code>: the last <code>x1</code> where <code>f</code> was computed</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xxmxol"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xxmxol</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+                <p><code>xx - xo</code> (the length of the interval with the zero) of a previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-print"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>print</strong></td>
+<td> =</td>
+                <td>.true.</td>
+            <td>
+                <p>print the messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stop_on_fatal"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stop_on_fatal</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+                <p>stop the program after a fatal error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unit"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>unit</strong></td>
+<td> =</td>
+                <td>output_unit</td>
+            <td>
+                <p>unit for the messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fatal"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fatal</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+                <p>a fatal error has occurred</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last_msg"></span>
+              character(len=:),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>last_msg</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>the last message</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    </section>
+    <br>
+    
+
+
+      <section>
+        <h2>Type-Bound Procedures</h2>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-set_message_options"></span>
+      <h3>
+          procedure, public ::
+  <strong>set_message_options</strong>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine <a href='../proc/set_message_options.html'>set_message_options</a>(me, print, stop_on_fatal, unit)  
+</h3>
+    
+
+  <p>Options for the messages: whether they are printed, whether the program
+is stopped after a fatal error, and the unit.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>print</strong></td>
+            <td>
+<p>print the messages?</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stop_on_fatal</strong></td>
+            <td>
+<p>stop the program after a fatal error?</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>unit</strong></td>
+            <td>
+<p>unit for the messages</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-fatal_error"></span>
+      <h3>
+          procedure, public ::
+  <strong>fatal_error</strong>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function <a href='../proc/fatal_error.html'>fatal_error</a>(me)  
+</h3>
+    
+
+  <p>true if a fatal error has occurred</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-last_message"></span>
+      <h3>
+          procedure, public ::
+  <strong>last_message</strong>
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function <a href='../proc/last_message.html'>last_message</a>(me) result(text)  
+</h3>
+    
+
+  <p>the last message</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+      </section>
+
+    <section>
+    <h3><span class="anchor" id="src"></span>Source Code</h3>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dzero_state</span><span class="w"></span>
+<span class="w">        </span><span class="c">!! Variables saved between the reverse communication calls of [[dzero]].</span>
+<span class="w">        </span><span class="k">private</span>
+<span class="k">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">div</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">     </span><span class="c">!! if the interval is subdivided artificially, sets how much (`-xxmxo*div/(1+div)`)</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">fl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">      </span><span class="c">!! `f` of the previous iteration</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">flmfb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">   </span><span class="c">!! `ff - fl` of the previous iteration</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">fo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">      </span><span class="c">!! `f(xo)`</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">knkp</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">      </span><span class="c">!! for each sign of `f` (1: `f &lt;= 0`, 2: `f &gt; 0`): decreased by 3 when the</span>
+<span class="w">                                     </span><span class="c">!! convergence is good, counted up when it is slow</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">ks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">           </span><span class="c">!! -1 at first, 0 when `f` changes sign, else the number of times its sign has stayed the same</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">ktyp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">         </span><span class="c">!! 1 if the last iterate came from interpolation, 0 if from an artificial subdivision</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">lmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w">        </span><span class="c">!! the value of `mode` the last time in [[dzero]]</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">lnlp</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">      </span><span class="c">!! for each sign of `f`: the state (0 to 5) of the classification of the</span>
+<span class="w">                                     </span><span class="c">!! convergence, see `lchg`; 5: noise limits the accuracy</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">rmode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">  </span><span class="c">!! the MODE to be returned (2: converged, 3 to 6: see dzero)</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w">  </span><span class="kd">::</span><span class="w"> </span><span class="n">np</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">           </span><span class="c">!! if &gt; 0, the number of iterations until the diagnostic print stops</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">rnd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">     </span><span class="c">!! the largest relative difference between successive floating point numbers</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">   </span><span class="c">!! `0.5 / (rnd * huge(1.0_wp))`</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">      </span><span class="c">!! `xx` of the previous iteration</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xlmxb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">   </span><span class="c">!! `xx - xl` of the previous iteration</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">      </span><span class="c">!! the `x` on the other side of the zero from `xx`</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">      </span><span class="c">!! the current `x`: the last `x1` where `f` was computed</span>
+<span class="w">        </span><span class="kt">real</span><span class="p">(</span><span class="n">wp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">xxmxol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0_wp</span><span class="w">  </span><span class="c">!! `xx - xo` (the length of the interval with the zero) of a previous iteration</span>
+<span class="w">        </span><span class="c">! messages</span>
+<span class="w">        </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="k">print</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span><span class="w">          </span><span class="c">!! print the messages</span>
+<span class="w">        </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">stop_on_fatal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"> </span><span class="c">!! stop the program after a fatal error</span>
+<span class="w">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">output_unit</span><span class="w">      </span><span class="c">!! unit for the messages</span>
+<span class="w">        </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">fatal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w">         </span><span class="c">!! a fatal error has occurred</span>
+<span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">last_msg</span><span class="w"> </span><span class="c">!! the last message</span>
+<span class="w">    </span><span class="k">contains</span>
+<span class="k">        procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">set_message_options</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">fatal_error</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">last_message</span><span class="w"></span>
+<span class="w">    </span><span class="k">end type </span><span class="n">dzero_state</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

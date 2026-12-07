@@ -1,0 +1,4831 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>diva_core &ndash; diva</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>diva_core
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="71.3% of total for modules and submodules.">3636 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/diva_core.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/diva_core.f90.html'>diva_core.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">diva_core</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#absints-0"
+         aria-expanded="false" aria-controls="absints-0">
+         <h4 class="card-header bg-primary text-white">Abstract Interfaces</h4>
+      </a>
+      <div id="absints-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/diva_core.html#interface-diva_func">diva_func</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/diva_core.html#type-diva_class">diva_class</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/diva_core.html#proc-last_message~2">last_message</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-fatal_error~2">fatal_error</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/diva_core.html#proc-diva">DIVA</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divaa">DIVAA</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divabu">divabu</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divaco">divaco</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divacr">divacr</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divahc">divahc</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divain">divain</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divaop">divaop</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divapr">divapr</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divadb">divadb</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-divag">divag</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-optchk">OPTCHK</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-set_message_options~2">set_message_options</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-saved_state">saved_state</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-restore_state">restore_state</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-solution_layout">solution_layout</a>
+            <a class="list-group-item" href="../module/diva_core.html#proc-report">report</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Modernized version of the DIVA Variable Order Adams Method
+  Ordinary Differential Equation Solver From the MATH77 library.</p>
+<p>When converting between precisions, don't forget to change the value
+  of KDIM set in parameter statements in a variety of routines, and to
+  adjust comments for the data statements associated with EIBND in
+  <a href="../proc/divacr.html">divacr</a>, and B in <a href="../proc/divahc.html">divahc</a>.</p>
+<h3>Entries</h3>
+<ul>
+<li><a href="../proc/diva.html">DIVA</a>    Main entry for starting the package.</li>
+<li><a href="../proc/divaa.html">DIVAA</a>   Main program inside the package, calls the other routines,
+                and does checks for output, and noise.  Called by the user
+                if reverse communication is used.</li>
+<li><a href="../proc/divabu.html">divabu</a>  Back ups the solution to the current base time, if a step
+                that has been started must be taken over for some reason.</li>
+<li><a href="../proc/divaco.html">divaco</a>  Called by user to get certain information from the common
+                blocks.</li>
+<li><a href="../proc/divacr.html">divacr</a>  Corrects the solution, estimates errors, and selects order.</li>
+<li><a href="../proc/divadb.html">divadb</a>  Subroutine to assist in debugging codes.  Called by user to
+                get a formatted list of all the variables used in the
+                integration.  Not required in usual case.</li>
+<li>DIVADE      Needed only for delay differential equations.  This is called
+                by the user from the derivative subprogram.  (Not part of
+                these sources.)</li>
+<li><a href="../proc/divag.html">divag</a>   Required only if the user has G-Stops, i.e. places to call
+                his output subroutine where certain functions have zeroes.</li>
+<li><a href="../proc/divahc.html">divahc</a>  Compute coefficients that depend on the step size history.</li>
+<li><a href="../proc/divain.html">divain</a>  Used to interpolate to arbitrary points.</li>
+<li><a href="../proc/divaop.html">divaop</a>  Used to process user option requests.</li>
+<li><a href="../proc/divapr.html">divapr</a>  Used to update the differences and to predict the solution
+                at the end of the current step.</li>
+<li>DERIVS (formal) Name of subroutine to be called for computing</li>
+<li><a href="../proc/optchk.html">OPTCHK</a>  Used in checking storage allocation.</li>
+<li><a href="../proc/dzero.html">DZERO</a>   Called only if <a href="../proc/divag.html">divag</a> is used.  Iterates to find zeros of
+                arbitrary (continuous) functions.</li>
+</ul>
+<h3>Original Copyright</h3>
+<p>Copyright (c) 1996 California Institute of Technology, Pasadena, CA.
+  ALL RIGHTS RESERVED.
+  Based on Government Sponsored Research NAS7-03001.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_fortran_env'>iso_fortran_env</a></li>
+                  <li class="list-inline-item"><a href='diva_text.html'>diva_text</a></li>
+                  <li class="list-inline-item"><a href='dzero_module.html'>dzero_module</a></li>
+                  <li class="list-inline-item"><a href='diva_constants.html'>diva_constants</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~diva_core~~UsesGraph Pages: 1 -->
+<svg id="modulediva_coreUsesGraph" width="543pt" height="92pt"
+ viewBox="0.00 0.00 543.00 92.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~diva_core~~UsesGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 87.58)">
+<title>module~~diva_core~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-87.58 539.35,-87.58 539.35,4 -4,4"/>
+<!-- module~diva_core -->
+<g id="module~~diva_core~~UsesGraph_node1" class="node">
+<title>module~diva_core</title>
+<polygon fill="none" stroke="black" points="535.35,-73.59 472.83,-73.59 472.83,-49.32 535.35,-49.32 535.35,-73.59"/>
+<text xml:space="preserve" text-anchor="middle" x="504.09" y="-57.86" font-family="Helvetica,sans-Serif" font-size="10.50">diva_core</text>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~diva_core~~UsesGraph_node2" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~diva_core~~UsesGraph_node2"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-53.59 0,-53.59 0,-29.32 93.27,-29.32 93.27,-53.59"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-37.86" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;iso_fortran_env -->
+<g id="module~~diva_core~~UsesGraph_edge1" class="edge">
+<title>module~diva_core&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-81.46C214.95,-75.27 197.31,-75.33 129.27,-62.46 120.87,-60.87 112.06,-58.91 103.45,-56.84"/>
+<polygon fill="#000000" stroke="#000000" points="104.33,-53.45 93.78,-54.43 102.64,-60.24 104.33,-53.45"/>
+</g>
+<!-- module~diva_constants -->
+<g id="module~~diva_core~~UsesGraph_node3" class="node">
+<title>module~diva_constants</title>
+<g id="a_module~~diva_core~~UsesGraph_node3"><a xlink:href="../module/diva_constants.html" xlink:title="diva_constants">
+<polygon fill="#337ab7" stroke="#337ab7" points="219.54,-53.59 129.27,-53.59 129.27,-29.32 219.54,-29.32 219.54,-53.59"/>
+<text xml:space="preserve" text-anchor="middle" x="174.41" y="-37.86" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_constants</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;module~diva_constants -->
+<g id="module~~diva_core~~UsesGraph_edge2" class="edge">
+<title>module~diva_core&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M392.57,-81.46C345.17,-81.39 333.13,-85.7 285.93,-81.46"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-81.46C257.53,-79.09 229.5,-68.53 208.55,-58.86"/>
+<polygon fill="#000000" stroke="#000000" points="210.17,-55.75 199.64,-54.58 207.14,-62.06 210.17,-55.75"/>
+</g>
+<!-- module~diva_text -->
+<g id="module~~diva_core~~UsesGraph_node4" class="node">
+<title>module~diva_text</title>
+<g id="a_module~~diva_core~~UsesGraph_node4"><a xlink:href="../module/diva_text.html" xlink:title="diva_text">
+<polygon fill="#337ab7" stroke="#337ab7" points="314.31,-53.59 255.54,-53.59 255.54,-29.32 314.31,-29.32 314.31,-53.59"/>
+<text xml:space="preserve" text-anchor="middle" x="284.93" y="-37.86" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_text</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;module~diva_text -->
+<g id="module~~diva_core~~UsesGraph_edge3" class="edge">
+<title>module~diva_core&#45;&gt;module~diva_text</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M472.49,-70.2C450.9,-75.6 421.2,-81.5 394.57,-81.46"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M392.57,-81.46C365.46,-81.42 336.8,-69.95 316.03,-59.3"/>
+<polygon fill="#000000" stroke="#000000" points="317.73,-56.25 307.26,-54.59 314.41,-62.41 317.73,-56.25"/>
+</g>
+<!-- module~dzero_module -->
+<g id="module~~diva_core~~UsesGraph_node5" class="node">
+<title>module~dzero_module</title>
+<g id="a_module~~diva_core~~UsesGraph_node5"><a xlink:href="../module/dzero_module.html" xlink:title="dzero_module">
+<polygon fill="#337ab7" stroke="#337ab7" points="436.83,-53.59 350.31,-53.59 350.31,-29.32 436.83,-29.32 436.83,-53.59"/>
+<text xml:space="preserve" text-anchor="middle" x="393.57" y="-37.86" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dzero_module</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;module~dzero_module -->
+<g id="module~~diva_core~~UsesGraph_edge4" class="edge">
+<title>module~diva_core&#45;&gt;module~dzero_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M472.57,-55.83C464.99,-54.44 456.63,-52.9 448.29,-51.36"/>
+<polygon fill="#000000" stroke="#000000" points="448.96,-47.92 438.49,-49.55 447.69,-54.81 448.96,-47.92"/>
+</g>
+<!-- module~diva_constants&#45;&gt;iso_fortran_env -->
+<g id="module~~diva_core~~UsesGraph_edge5" class="edge">
+<title>module~diva_constants&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.06,-41.46C121.28,-41.46 113.07,-41.46 104.99,-41.46"/>
+<polygon fill="#000000" stroke="#000000" points="105.22,-37.96 95.22,-41.46 105.22,-44.96 105.22,-37.96"/>
+</g>
+<!-- module~diva_text&#45;&gt;module~diva_constants -->
+<g id="module~~diva_core~~UsesGraph_edge6" class="edge">
+<title>module~diva_text&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M255.13,-41.46C247.7,-41.46 239.46,-41.46 231.16,-41.46"/>
+<polygon fill="#000000" stroke="#000000" points="231.41,-37.96 221.41,-41.46 231.41,-44.96 231.41,-37.96"/>
+</g>
+<!-- module~dzero_module&#45;&gt;iso_fortran_env -->
+<g id="module~~diva_core~~UsesGraph_edge7" class="edge">
+<title>module~dzero_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M370.13,-28.94C349.11,-18.22 316.46,-4.12 285.93,-1.46"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-1.46C218.69,4.22 144.36,-12.2 96.77,-25.7"/>
+<polygon fill="#000000" stroke="#000000" points="95.94,-22.29 87.31,-28.45 97.89,-29.01 95.94,-22.29"/>
+</g>
+<!-- module~dzero_module&#45;&gt;module~diva_constants -->
+<g id="module~~diva_core~~UsesGraph_edge8" class="edge">
+<title>module~dzero_module&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-1.46C269.6,-0.21 237.32,-12.89 211.67,-24.29"/>
+<polygon fill="#000000" stroke="#000000" points="210.55,-20.96 202.89,-28.27 213.44,-27.33 210.55,-20.96"/>
+</g>
+<!-- module~dzero_module&#45;&gt;module~diva_text -->
+<g id="module~~diva_core~~UsesGraph_edge9" class="edge">
+<title>module~dzero_module&#45;&gt;module~diva_text</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M350.11,-41.46C342.25,-41.46 334.05,-41.46 326.24,-41.46"/>
+<polygon fill="#000000" stroke="#000000" points="326.31,-37.96 316.31,-41.46 326.31,-44.96 326.31,-37.96"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+          <div class="card">
+      <h3 class="card-header card-title bg-light">Used by</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~diva_core~~UsedByGraph Pages: 1 -->
+<svg id="modulediva_coreUsedByGraph" width="161pt" height="32pt"
+ viewBox="0.00 0.00 161.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~diva_core~~UsedByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>module~~diva_core~~UsedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 156.52,-28.27 156.52,4 -4,4"/>
+<!-- module~diva_core -->
+<g id="module~~diva_core~~UsedByGraph_node1" class="node">
+<title>module~diva_core</title>
+<polygon fill="none" stroke="black" points="62.52,-24.27 0,-24.27 0,0 62.52,0 62.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="31.26" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">diva_core</text>
+</g>
+<!-- module~divalib -->
+<g id="module~~diva_core~~UsedByGraph_node2" class="node">
+<title>module~divalib</title>
+<g id="a_module~~diva_core~~UsedByGraph_node2"><a xlink:href="../module/divalib.html" xlink:title="divalib">
+<polygon fill="#337ab7" stroke="#337ab7" points="152.52,-24.27 98.52,-24.27 98.52,0 152.52,0 152.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="125.52" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">divalib</text>
+</a>
+</g>
+</g>
+<!-- module~divalib&#45;&gt;module~diva_core -->
+<g id="module~~diva_core~~UsedByGraph_edge1" class="edge">
+<title>module~divalib&#45;&gt;module~diva_core</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M98.33,-12.13C90.8,-12.13 82.39,-12.13 74.16,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="74.27,-8.64 64.27,-12.14 74.27,-15.64 74.27,-8.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      <br>
+
+
+
+
+
+        <section>
+          <h2>Abstract Interfaces</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="interface-diva_func"></span><h3>abstract interface
+        
+    </h3></div>
+    <ul class="list-group">
+      <li class="list-group-item">
+            <h3>
+    public  subroutine diva_func(me, tspecs, y, f, kord)  
+
+    </h3>
+  <p>User-supplied derivative (DIVAF) or output (DIVAO) subroutine.
+See the DIVA documentation for the meaning of each argument.
+<code>tspecs(1)</code> is the independent variable <code>t</code>, and <code>kord(1)</code>
+indicates what action is required.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~5"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+                <p>the solver calling this routine</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tspecs"></span>
+              real(kind=wp)
+            </td>
+<td></td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tspecs</strong>(*)</td>
+            <td>
+                <p><code>tspecs(1)</code> the independent variable, <code>(2)</code> the step size,
+<code>(3)</code> the increment between the output points with
+<code>kord(1) = 2</code>, <code>(4)</code> the final output point</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y"></span>
+              real(kind=wp)
+            </td>
+<td></td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+                <p>the solution: for each equation, the dependent variable and
+its derivatives up to one less than the order of the
+equation; then the same at the beginning of the step
+(the base values)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f"></span>
+              real(kind=wp)
+            </td>
+<td></td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+                <p>the derivatives (computed by DIVAF), then the error
+tolerances, the data of some options, and the difference
+tables</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord"></span>
+              integer
+            </td>
+<td></td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+                <p><code>kord(1)</code> a flag for the user, <code>kord(2)</code> the routine it is
+for, <code>kord(3)</code> extra information in some cases;
+<code>kord(4:nte+3)</code> the integration orders, the rest the data
+of the options</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+      </li>
+    </ul>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-diva_class"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/diva_class.html'>diva_class</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>The DIVA integrator.  All of the state of an integration is in
+an instance of this type, so several integrations can be
+active at the same time.</p><a href="../type/diva_class.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tn"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tn</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>The value of TSPECS(1) at the conclusion of the last step.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xi"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xi</strong>(kdim)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>XI(K) = TSPECS(1) - value of TSPECS(1) K steps previous.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iopst"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>iopst</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Intended for possible use in stiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kordi"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kordi</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Order of differential equation being integrated.  If
+all orders are the same, this set once at the beginning.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmaxd"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmaxd</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Maximum integration order used for stiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmaxi"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmaxi</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Maximum integration order used for nonstiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ldt"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ldt</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used to keep track of state of difference table.</p><a href="../type/diva_class.html#variable-ldt" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-maxdif"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>maxdif</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Maximum differentiations required for stiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-maxint"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>maxint</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Maximum integrations required.  (= max. order of
+differential equations if equations are not stiff.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nkdko"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nkdko</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>If this is nonzero (option 17), it gives the location
+in KORD() where a vector defining the order of each equation is
+specified.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nte"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nte</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Total number of equations being integrated = NEQ.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nyny"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nyny</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Location in Y() where the base value for Y() is saved.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ndtf"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ndtf</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Location in F() where difference table starts.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-numdt"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>numdt</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Maximum allowed number of differences available for doing an integration.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iop"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>iop</strong>(3:23)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Values set by options 3 to 22 (the original IOP3 to IOP22),
+see <a href="../type/diva_class.html#boundprocedure-divaop">divaop</a> and the DIVA documentation.  Special cases:</p><a href="../type/diva_class.html#variable-iop" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-icf"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>icf</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Final index for current loop in DIVACR.  Required by
+option 18.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ics"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ics</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Starting index for current loop in DIVACR.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-idat"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>idat</strong>(6)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used to store integer for error messages.  (Also used
+in DIVAA for temporary storage of KORD(2).  (Local array in DIVAIN.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-igflg"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>igflg</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used primarily in DIVAg, but also used in DIVA to keep
+track of the state of GSTOP calculations:</p><a href="../type/diva_class.html#variable-igflg" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-igstop"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>igstop</strong>(2)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>IGSTOP(k) is set in DIVAg to the index of the last G
+with a 0, where k is one for an interpolatory G-Stop, and k is two
+for an extrapolatory G-Stop.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-igtype"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>igtype</strong>(2)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Array with two elements as for IGSTOP, but this saves
+a flag giving the nature of convergence to the stop:</p><a href="../type/diva_class.html#variable-igtype" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ilgrep"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ilgrep</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used when correction to keep track of equations that
+are to use a certain error tolerance.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ings"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ings</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Current index for G-stop being examined in DIVAG.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-itolep"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>itolep</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used for temporary storage, and for the index of a
+tolerance relative to the start of tolerances.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iy"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>iy</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used for the current index to the Y() array.  (Local
+variable in DIVAIN used in computing IYI.)  Equivalenced to
+IZFLAG in DIVAG.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kemax"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kemax</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Index associated with equation giving the largest
+value for (estimated error) / (requested error).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kis"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kis</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used to check if it is time to dump the solution.
+The check involves incrementing KIS at the end of the step, and
+dumping the solution if KIS is 0.</p><a href="../type/diva_class.html#variable-kis" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kmark"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kmark</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Identifies the type of output associated with the next
+output point specified by TSPECS.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord1i"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord1i</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Helps in defining the state of the integrator.
+Frequently has the same value as KORD(1).  Meaning depends on the
+value of KORD(2), or the value about to be assigned to KORD(2).</p><a href="../type/diva_class.html#variable-kord1i" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-usrret"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>usrret</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>Set when a return is made to the user because
+KORD(1) was set &lt; 0 in DIVAF or DIVAO. On the next
+call, KORD(1) is restored so the integration continues.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord2i"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord2i</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Helps in defining the state of the integrator.
+Frequently has the same value as KORD(2).</p><a href="../type/diva_class.html#variable-kord2i" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kpred"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kpred</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Value assigned to KORD1I when getting a predicted
+derivative.  (1 used now, 5 planned for use with stiff equations.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqdcon"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqdcon</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Number of coefficients computed with constant step
+size for stiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqicon"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqicon</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Number of coefficients computed with constant step
+size for nonstiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmaxs"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmaxs</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Maximum integration order for equations that have
+some limit on the error that can be committed.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmxds"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmxds</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used to save KQMAXD in case step is repeated and the
+solution must be dumped.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmxil"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmxil</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Value of KQMAXI the last time integration coefficients
+were computed.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmxip"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmxip</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>= KQMAXI + MAXINT, for computing integration coeffs.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmxis"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmxis</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used to save KQMAXI in case step is repeated and the
+solution must be dumped.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ksc"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ksc</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Number of steps that have been taken with a constant
+step size.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ksout"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ksout</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>When KSTEP reaches this value, the output routine is
+called with KORD(1) = 4.  The default value is a very large number.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ksstrt"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ksstrt</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Set when ending one derivative per step to KSTEP + 2.
+Checked later in DIVAHC to decide whether to set the step changing
+factors to their nominal values.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kstep"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kstep</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Number of steps taken since the start of integration.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lex"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lex</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Indicates how to get values at next output point:</p><a href="../type/diva_class.html#variable-lex" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-linc"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>linc</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used to indicate state of step size selection.</p><a href="../type/diva_class.html#variable-linc" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lincd"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lincd</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Value of smallest k for which HINCC**k &gt;= 2.
+(=-2 if user is specifying all step size changes.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lincq"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lincq</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Value of smallest k for which HINCC**k &gt;= 4.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lsc"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lsc</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Indicates if starting or if noise may be present.</p><a href="../type/diva_class.html#variable-lsc" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-maxkqd"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>maxkqd</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Largest integration order allowed for stiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-maxkqi"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>maxkqi</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Largest integ. order allowed for nonstiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-method"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>method</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Defines kind of methods being used.
+ * -1  Only stiff equations are being integrated.
+ *  0  Only nonstiff equations are being integrated.
+ *  1  Both kinds of methods are required.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ne"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ne</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Number of equations in the first group.  (=NTE if
+option 18 is not used.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-neptol"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>neptol</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used for temporary storage and to save the value of
+ITOLEP for error messages.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ng"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ng</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used in DIVAg for the number of g's in the current context.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ngtot"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ngtot</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>NGTOT(1) gives the number of interpolating G-Stops,
+and NGTOT(2) gives the number of extrapolating G-Stops.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-noiseq"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>noiseq</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>max(2, order of equation for which (error estimate)/
+(error requested) is a maximum).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-noutko"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>noutko</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>If nonzero, gives the index in KORD where information
+on what equations are to be included in the diagnostic output is
+given.   See option 10.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ntolf"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ntolf</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>First location in F() where tolerance specifying
+accuracy desired is stored.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ny"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ny</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Total order of the system.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-alpha"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>alpha</strong>(kdim)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array with I-th entry = (current step size) / XI(I).
+Used in computing integration coefficients.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-beta"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>beta</strong>(kdim+1)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array with I-th entry = product (K=1,I-1) of
+(current (XI(K)) / XI(K) from previous step), BETA(1)=1. Used in
+updating the difference tables.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-d"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>d</strong>(maxstf+maxord,maxord)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array to be used later to store coefficients for
+integrating stiff equations.
+derivatives.  Not used if option 13 is set.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dnoise"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dnoise</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Used in determining if noise is limiting the
+precision.  It is usually |highest difference used in correcting|
+of the equation with the largest error estimate.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ds"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ds</strong>(maxstf+maxord,maxord)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array to be used later to store coefficients for
+estimating errors when integrating stiff equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eave"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eave</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>This is a weighted average of past values of EIMAX.
+It is adjusted to account for expected changes due to step changes.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eimax"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eimax</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Estimate of (error estimate / error requested) if the
+step size should be increased.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eimin"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eimin</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>An error estimate is small enough to allow a step
+increase if the estimate of ((error with the step size increased) /
+(error requested)) is less than EIMIN.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-emax"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>emax</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Largest value computed for (error estimate) / (error
+requested).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-erep"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>erep</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>If EMAX &gt; EREP, a step is repeated.  Ordinarily
+this has the value .3.  This is set &lt; 0 if the error tolerance is
+specified improperly, and is set to a large value if the user
+requests complete control over the step size.  EREP is also set
+&lt; 0 after a user specified discontinuity.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fdat"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fdat</strong>(11)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Used to store data for error messages.  (Local array in
+DIVAIN.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-g"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>g</strong>(kdim,maxord)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Integration coefficients used for predicting solution.
+G(I, J) gives the I-th coefficient for integrating a J-th order
+differential equation.  G(1, 1) is equal to the step size.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-gs"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>gs</strong>(kdim)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Integration coefficients used in estimating errors.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hc"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hc</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Ratio of (new step size) / (old step size)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hdec"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hdec</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Default value to use for HC when reducing the step
+size.  (Values closer to 1 may be used some of the time.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hinc"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hinc</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Default value to use for HC when increasing the step
+size.  (Values closer to 1 may be used some of the time.)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hincc"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hincc</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Actual value used for default value of HC when
+increasing the step size.  Set to HINC after start is considered
+complete.  During the start HINCC is set to 1.125.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hmax"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hmax</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Largest value allowed for abs(step size).  Default
+value is a very large number.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hmaxp9"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hmaxp9</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>.9 * HMAX.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hmin"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hmin</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Smallest value allowed for abs(step size).  Default
+value is 0.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rbq"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rbq</strong>(kdim)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array containing data for the preliminary noise test.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-robnd"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>robnd</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Used to influence the selection of integration order.
+The larger ROBND, the harder it is to increase the order and the
+easier it is to decrease it.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sigma"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sigma</strong>(kdim)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>The k-th entry of this array contains a factor that
+gives the amount the k-th difference is expected to increase if the
+step size in increased.  These numbers get bigger it there is a past
+history of increasing the step size.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-snoise"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>snoise</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Value used in comparison with RBQ() on equation with
+largest value for (error estimate) / (error requested).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tg"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tg</strong>(2)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>TG(1) gives the last value of TSPECS(1) for which an
+interpolatory G-Stop has been computed.  TG(2) is defined similarly
+for extrapolatory G-Stops.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tgstop"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tgstop</strong>(2)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>TGSTOP(1) gives the value of TSPECS(1) where the last
+0 for an interpolatory G-Stop was found.  TGSTOP(2) is defined
+similarly for extrapolatory G-Stops.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tmarka"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tmarka</strong>(2)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>TMARKA(1) = TMARK, location of the next output point.  TMARKA(2) =
+TMARKX, location of the next output point to be found using
+integration or extrapolation.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tolg"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tolg</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Tolerance to pass to dzero when locating G-Stops.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tout"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tout</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Location of next output point defined by value of
+TSPECS(3).  Such output is given with KORD(1) = 2.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-v"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>v</strong>(kdim+maxord)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array used in computing integration coefficients.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sigmas"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sigmas</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Saved value of SIGMA(k) from the last step, where k =
+integration order on last step.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-aa_tp"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>aa_tp</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>temporary storage in DIVAA</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-aa_tp1"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>aa_tp1</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>temporary storage in DIVAA</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-aa_tp2"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>aa_tp2</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>temporary storage in DIVAA</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-aa_tp3"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>aa_tp3</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>temporary storage in DIVAA</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-aa_tps1"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>aa_tps1</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>temporary storage in DIVAA</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-aa_tps2"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>aa_tps2</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>temporary storage in DIVAA</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-disadj"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>disadj</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Value of stepsize when discontinuity is indicated.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ldis"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ldis</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Count of steps since user flagged a discontinuity.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-koutko"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>koutko</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Used in DIVACR to track where output is wanted.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lkqmax"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lkqmax</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Max integration order on last step (DIVACR).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr_eps"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr_eps</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>(DIVACR) absolute error tolerance for the current group of
+equations.  Kept between calls: with option 18 a tolerance
+group can continue into the next group of equations.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr_ilgror"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr_ilgror</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>last equation in the current order group</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr_itolor"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr_itolor</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>next location in KORD for the order groups</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr_jlgror"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr_jlgror</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>type of the current order group</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr_iord"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr_iord</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>first equation in the current order group</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr_kqlord"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr_kqlord</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>integration order of the first equation in the group</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr_tempao"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>cr_tempao</strong>(4)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>accumulated values for the order selection</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hc_gg"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hc_gg</strong>(maxord-1+1/maxord)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array of length = max. differential
+equation order, used in DIVAHC.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hc_w"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hc_w</strong>(kdim+maxord)</td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Array used in computing integration coefficients.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iopts"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>iopts</strong>(23)</td>
+<td> =</td>
+                <td>[0, 0, 0, 500000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]</td>
+            <td>
+<p>Current
+default values of the options.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-liopt"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>liopt</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>Value of the last index in IOPT on the last call.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-gold"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>gold</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Previous value for element of G whose zero search is active.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-told"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>told</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Value of TSPECS(1) on one side of a zero.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tsave"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tsave</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>Value of TSPECS(1) before starting the search for a 0.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-zs"></span>
+              type(<a href='../type/dzero_state.html'>dzero_state</a>),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>zs</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>state of the <a href="../proc/dzero.html">DZERO</a> zero finder used for G-Stops.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-print_messages"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>print_messages</strong></td>
+<td> =</td>
+                <td>.true.</td>
+            <td>
+<p>print error messages and warnings</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stop_on_fatal~3"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stop_on_fatal</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>stop the program after a fatal error (as MATH77 did)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-message_unit"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>message_unit</strong></td>
+<td> =</td>
+                <td>output_unit</td>
+            <td>
+<p>unit for messages and diagnostic output</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fatal~3"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fatal</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>a fatal error has occurred</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last_msg~2"></span>
+              character(len=:),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>last_msg</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the last error message or warning</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-diva'>diva</a></strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/diva.html'>DIVA</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-divaa'>divaa</a></strong> => <a href='/home/runner/work/divalib/divalib/doc/proc/divaa.html'>DIVAA</a></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-divaco'>divaco</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-divadb'>divadb</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-divag'>divag</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-divain'>divain</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-divaop'>divaop</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-set_message_options~2'>set_message_options</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-last_message~2'>last_message</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-fatal_error~3'>fatal_error</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-saved_state'>saved_state</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-restore_state'>restore_state</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/diva_class.html#boundprocedure-solution_layout'>solution_layout</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/diva_class.html#boundprocedure-report'>report</a></strong></td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-last_message~2"></span> <h3>private  function <a href='../proc/last_message~2.html'>last_message</a>(me) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The text of the last error message (or warning).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~19"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-fatal_error~2"></span> <h3>private  function <a href='../proc/fatal_error~2.html'>fatal_error</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>True if a fatal error has occurred.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~23"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-diva"></span> <h3>private recursive subroutine <a href='../proc/diva.html'>DIVA</a>(me, TSPECS, Y, F, KORD, NEQ, DIVAF, DIVAO, IDIMT, IDIMY, IDIMF, IDIMK, IOPT)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Main routine.</p><a href="../proc/diva.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~6"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tspecs"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>TSPECS</strong>(*)</td>
+            <td>
+<p>TSPECS(1): t, (2): step size h, (3): output
+interval, (4): final point; then extra output
+points (option 5)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>Y</strong>(*)</td>
+            <td>
+<p>the solution, and (from Y(NY+1)) its values at
+the base point of the step</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>F</strong>(*)</td>
+            <td>
+<p>F(1:NEQ): derivatives; then option data
+(tolerances, ...) and the difference tables</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>KORD</strong>(*)</td>
+            <td>
+<p>KORD(1:3): flags for communication with the
+user; KORD(4:NEQ+3): integration orders; then
+option data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-neq"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>NEQ</strong></td>
+            <td>
+<p>the number of differential equations</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-divaf"></span>
+              procedure(<a href='../interface/diva_func.html'>diva_func</a>),
+            </td>
+<td></td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>DIVAF</strong></td>
+            <td>
+<p>the user's derivative routine (not needed
+with reverse communication, option 13)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-divao"></span>
+              procedure(<a href='../interface/diva_func.html'>diva_func</a>),
+            </td>
+<td></td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>DIVAO</strong></td>
+            <td>
+<p>the user's output routine (not needed
+with reverse communication, option 14)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-idimt"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>IDIMT</strong></td>
+            <td>
+<p>dimension of TSPECS</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-idimy"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>IDIMY</strong></td>
+            <td>
+<p>dimension of Y</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-idimf"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>IDIMF</strong></td>
+            <td>
+<p>dimension of F</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-idimk"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>IDIMK</strong></td>
+            <td>
+<p>dimension of KORD</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iopt"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>IOPT</strong>(*)</td>
+            <td>
+<p>the options (see the DIVA documentation)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divaa"></span> <h3>private recursive subroutine <a href='../proc/divaa.html'>DIVAA</a>(me, TSPECS, Y, F, KORD, DIVAF, DIVAO)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Main subroutine for variable order integration of ordinary
+  differential equations</p><a href="../proc/divaa.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~7"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tspecs~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>TSPECS</strong>(*)</td>
+            <td>
+<p>as for <a href="../proc/diva.html">DIVA</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>Y</strong>(*)</td>
+            <td>
+<p>as for <a href="../proc/diva.html">DIVA</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>F</strong>(*)</td>
+            <td>
+<p>as for <a href="../proc/diva.html">DIVA</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~2"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>KORD</strong>(*)</td>
+            <td>
+<p>as for <a href="../proc/diva.html">DIVA</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-divaf~2"></span>
+              procedure(<a href='../interface/diva_func.html'>diva_func</a>),
+            </td>
+<td></td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>DIVAF</strong></td>
+            <td>
+<p>the user's derivative routine (not needed
+with reverse communication, option 13)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-divao~2"></span>
+              procedure(<a href='../interface/diva_func.html'>diva_func</a>),
+            </td>
+<td></td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>DIVAO</strong></td>
+            <td>
+<p>the user's output routine (not needed
+with reverse communication, option 14)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divabu"></span> <h3>private recursive subroutine <a href='../proc/divabu.html'>divabu</a>(me, f, kord)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>This subroutine restores the difference table to its state
+  at the beginning of the current step.  if the integration order
+  was increased, it is reduced. the common array xi is also
+  restored to its state at the beginning of the step. if the
+  stepsize is not being changed, the array v used to compute
+  integration coefficients is restored.</p><a href="../proc/divabu.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~8"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+<p>the DIVA <code>f</code> array (difference tables)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~2"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+<p>the DIVA <code>kord</code> array (integration orders)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divaco"></span> <h3>private recursive subroutine <a href='../proc/divaco.html'>divaco</a>(me, id, rd)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>THIS SUBROUTINE RETURNS THE FOLLOWING DATA FROM COMMON</p><a href="../proc/divaco.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~9"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-id"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>id</strong>(5)</td>
+            <td>
+<p><code>[kemax, kstep, numdt, 0, 0]</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rd"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rd</strong>(3)</td>
+            <td>
+<p><code>[emax, 0, 0]</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divacr"></span> <h3>private recursive subroutine <a href='../proc/divacr.html'>divacr</a>(me, y, f, kord, tol, lgroup)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>This subroutine:</p><a href="../proc/divacr.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~10"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+<p>vector of predicted values on entry, and of corrected
+values when the return is made.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+<p>derivatives and difference tables</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~3"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+<p><code>kord(4:nte+3)</code> are the integration orders</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tol"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tol</strong>(*)</td>
+            <td>
+<p>vector containing error tolerances (and possibly
+relative error factors, which are updated).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lgroup"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lgroup</strong>(*)</td>
+            <td>
+<p>vector indicating how error tolerances are to be grouped
+(and possibly how integration orders are to be grouped).</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divahc"></span> <h3>private recursive subroutine <a href='../proc/divahc.html'>divahc</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>SUBROUTINE TO COMPUTE COEFFICIENTS REQUIRED FOR INTEGRATING
+ ORDINARY DIFFERENTIAL EQUATIONS</p><a href="../proc/divahc.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~11"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divain"></span> <h3>private recursive subroutine <a href='../proc/divain.html'>divain</a>(me, t, y, f, kord)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>SUBROUTINE TO DO INTERPOLATION FOR VARIABLE ORDER INTEG. ROUTINE</p><a href="../proc/divain.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~12"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-t"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>t</strong>(*)</td>
+            <td>
+<p><code>t(1)</code> is the value of the independent variable
+at which values are wanted, <code>t(2)</code> is the largest
+distance from <code>tn</code> allowed for extrapolation.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+<p>interpolated values are returned here, in the
+same order as the solution in DIVA.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+<p>the DIVA work array; interpolated derivatives
+are returned in <code>f(1:nte)</code>.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+<p>the DIVA <code>kord</code> array.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divaop"></span> <h3>private recursive subroutine <a href='../proc/divaop.html'>divaop</a>(me, iopt, fopt)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>SUBROUTINE TO SET UP OPTIONS FOR DIFFERENTIAL EQUATION PACKAGE DIVA</p><a href="../proc/divaop.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~13"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iopt"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>iopt</strong>(*)</td>
+            <td>
+<p>the options (see DIVA). When <code>iopt(1) = 1111</code>,
+<code>iopt(2)</code> is set to the last index used in
+<code>iopt</code> on the previous call.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fopt"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fopt</strong>(*)</td>
+            <td>
+<p>floating point data for the options</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divapr"></span> <h3>private recursive subroutine <a href='../proc/divapr.html'>divapr</a>(me, y, yn, f, kord)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>This subroutine:</p><a href="../proc/divapr.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~14"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~4"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+<p>Vector of predicted values computed by this subroutine.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-yn"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>yn</strong>(*)</td>
+            <td>
+<p>Vector of values of y computed on the last step.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+<p>Vector of derivative values, and the difference tables.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~5"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+<p><code>kord(4:nte+3)</code> are the integration orders.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divadb"></span> <h3>private recursive subroutine <a href='../proc/divadb.html'>divadb</a>(me, lprint, tspecs, y, f, kord, text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Debug print of the state of the integrator.</p><a href="../proc/divadb.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~15"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lprint"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lprint</strong></td>
+            <td>
+<p>what to print: <code>10*n1 + n2</code>, with the digits</p><a href="../proc/divadb.html#variable-lprint" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tspecs~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tspecs</strong>(*)</td>
+            <td>
+<p>the DIVA <code>tspecs</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~5"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+<p>the DIVA <code>y</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+<p>the DIVA <code>f</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~6"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+<p>the DIVA <code>kord</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~4"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>heading for the output</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-divag"></span> <h3>private recursive subroutine <a href='../proc/divag.html'>divag</a>(me, tspecs, y, f, kord, iflag, nstop, gnew, gt)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>SUBROUTINE TO LOCATE OUTPUT POINTS AT ZEROS OF ARBITRARY
+  FUNCTIONS  <strong><em>* GSTOPS </em></strong>* FOR DIFFERENTIAL EQUATION
+  INTEGRATOR DODE (OR DIVA).</p><a href="../proc/divag.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~16"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tspecs~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tspecs</strong>(*)</td>
+            <td>
+<p>the DIVA <code>tspecs</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-y~6"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>y</strong>(*)</td>
+            <td>
+<p>the DIVA <code>y</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f~7"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>f</strong>(*)</td>
+            <td>
+<p>the DIVA <code>f</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kord~7"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kord</strong>(*)</td>
+            <td>
+<p>the DIVA <code>kord</code> array</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iflag"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>iflag</strong></td>
+            <td>
+<p>What to do next:</p><a href="../proc/divag.html#variable-iflag" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nstop"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nstop</strong></td>
+            <td>
+<p>index of the G-Stop found (negative for an
+extrapolating G-Stop), or 0.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-gnew"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>gnew</strong>(*)</td>
+            <td>
+<p>the current values of the G functions</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-gt"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>gt</strong>(*)</td>
+            <td>
+<p>values of the G functions saved by DIVAG</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-optchk"></span> <h3>private recursive subroutine <a href='../proc/optchk.html'>OPTCHK</a>(me, INTCHK, IOPT, ETEXT)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Check the storage used by the options in an array (TSPECS, KORD, Y or
+ F), and find space for requests whose location is not given.  The
+ requests and the results are in INTCHK.</p><a href="../proc/optchk.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~17"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>for the messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-intchk~2"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>INTCHK</strong>(0:*)</td>
+            <td>
+<p>the requests for space, and the results:</p><a href="../proc/optchk.html#variable-intchk~2" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-iopt~2"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>IOPT</strong>(*)</td>
+            <td>
+<p>the user's options; space found for
+a request is stored here when asked for</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-etext"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ETEXT</strong></td>
+            <td>
+<p>name of the argument being checked</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-set_message_options~2"></span> <h3>private  subroutine <a href='../proc/set_message_options~2.html'>set_message_options</a>(me, print, stop_on_fatal, unit)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Options for the messages: whether error messages and warnings are
+printed, whether the program is stopped after a fatal error (as MATH77
+did; the default is to return an error code), and the unit for the
+messages and the diagnostic output.  The text of the last message is
+available from <a href="../proc/last_message~2.html">last_message</a> either way.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~18"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-print~3"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>print</strong></td>
+            <td>
+<p>print error messages and warnings?</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stop_on_fatal~4"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stop_on_fatal</strong></td>
+            <td>
+<p>stop the program after a fatal error?</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unit~3"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>unit</strong></td>
+            <td>
+<p>unit for messages and diagnostic output</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-saved_state"></span> <h3>private  subroutine <a href='../proc/saved_state.html'>saved_state</a>(me, tn, xi, kqmaxi)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The data for interpolating a saved solution (option 9).
+The part of the state that changes between the points where the
+solution is saved (option 9, when DIVAO is called with
+<code>KORD(1) = 9</code>).  With these values, the base values of Y, the
+difference tables in F and the orders in KORD at such a point, a
+copy of the engine from any of the points gives the solution near
+that point with <a href="../proc/divain.html">divain</a> (see <a href="../proc/restore_state.html">restore_state</a>).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~20"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tn~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tn</strong></td>
+            <td>
+<p>the base value of t</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xi~2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xi</strong>(kdim)</td>
+            <td>
+<p><code>xi(k)</code> = tn - (t k steps back)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmaxi~2"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmaxi</strong></td>
+            <td>
+<p>the largest integration order</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-restore_state"></span> <h3>private  subroutine <a href='../proc/restore_state.html'>restore_state</a>(me, tn, xi, kqmaxi)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Restore the values from <a href="../proc/saved_state.html">saved_state</a>, to interpolate the solution
+saved at that point with <a href="../proc/divain.html">divain</a>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~21"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tn~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tn</strong></td>
+            <td>
+<p>the base value of t</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xi~3"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xi</strong>(kdim)</td>
+            <td>
+<p><code>xi(k)</code> = tn - (t k steps back)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kqmaxi~3"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kqmaxi</strong></td>
+            <td>
+<p>the largest integration order</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-solution_layout"></span> <h3>private  subroutine <a href='../proc/solution_layout.html'>solution_layout</a>(me, nyny, ndtf, ndt)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Where the data for interpolating the solution are: the base values
+of Y are in <code>Y(nyny:)</code> (one for each component of the solution), and
+the difference tables in <code>F(ndtf:ndtf+ndt-1)</code>.  (The integration
+orders are in <code>KORD(4:neq+3)</code>.)</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~22"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nyny~2"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nyny</strong></td>
+            <td>
+<p>location of the base values in Y</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ndtf~2"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ndtf</strong></td>
+            <td>
+<p>location of the difference tables in F</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ndt"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ndt</strong></td>
+            <td>
+<p>size of the difference tables</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-report"></span> <h3>private  subroutine <a href='../proc/report.html'>report</a>(me, who, text, fatal)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Report an error or warning: keep the text, print it if wanted, and
+stop if it is fatal and that was asked for.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~24"></span>
+              class(<a href='../type/diva_class.html'>diva_class</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-who"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>who</strong></td>
+            <td>
+<p>the routine</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~6"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the message</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fatal~4"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fatal</strong></td>
+            <td>
+<p>a fatal error (the integration can not go on)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

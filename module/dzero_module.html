@@ -1,0 +1,1296 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Modern Fortran Edition of DIVA">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>dzero_module &ndash; diva</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">diva </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>dzero_module
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 8.8% of total for modules and submodules.">448 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/dzero_module.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/dzero_module.f90.html'>dzero_module.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">dzero_module</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/dzero_module.html#type-dzero_state">dzero_state</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/dzero_module.html#proc-fatal_error">fatal_error</a>
+            <a class="list-group-item" href="../module/dzero_module.html#proc-last_message">last_message</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/dzero_module.html#proc-dzero">DZERO</a>
+            <a class="list-group-item" href="../module/dzero_module.html#proc-set_message_options">set_message_options</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>DZERO: find a zero of a function by reverse communication
+  (from MATH77, by Fred T. Krogh, JPL).</p>
+<p>The state of a search is held in a <a href="../type/dzero_state.html">dzero_state</a> variable, so any
+  number of searches can be in progress at the same time.</p>
+<h3>Original Copyright</h3>
+<p>Copyright (c) 1996 California Institute of Technology, Pasadena, CA.
+  ALL RIGHTS RESERVED.
+  Based on Government Sponsored Research NAS7-03001.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_fortran_env'>iso_fortran_env</a></li>
+                  <li class="list-inline-item"><a href='diva_text.html'>diva_text</a></li>
+                  <li class="list-inline-item"><a href='diva_constants.html'>diva_constants</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~dzero_module~~UsesGraph Pages: 1 -->
+<svg id="moduledzero_moduleUsesGraph" width="445pt" height="60pt"
+ viewBox="0.00 0.00 445.00 60.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~dzero_module~~UsesGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 56.18)">
+<title>module~~dzero_module~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-56.18 440.83,-56.18 440.83,4 -4,4"/>
+<!-- module~dzero_module -->
+<g id="module~~dzero_module~~UsesGraph_node1" class="node">
+<title>module~dzero_module</title>
+<polygon fill="none" stroke="black" points="436.83,-44.27 350.31,-44.27 350.31,-20 436.83,-20 436.83,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="393.57" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50">dzero_module</text>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~dzero_module~~UsesGraph_node2" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~dzero_module~~UsesGraph_node2"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-44.27 0,-44.27 0,-20 93.27,-20 93.27,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~dzero_module&#45;&gt;iso_fortran_env -->
+<g id="module~~dzero_module~~UsesGraph_edge1" class="edge">
+<title>module~dzero_module&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-52.13C222.69,-52.23 152.85,-45.46 105.07,-39.77"/>
+<polygon fill="#000000" stroke="#000000" points="105.57,-36.31 95.22,-38.58 104.73,-43.26 105.57,-36.31"/>
+</g>
+<!-- module~diva_constants -->
+<g id="module~~dzero_module~~UsesGraph_node3" class="node">
+<title>module~diva_constants</title>
+<g id="a_module~~dzero_module~~UsesGraph_node3"><a xlink:href="../module/diva_constants.html" xlink:title="diva_constants">
+<polygon fill="#337ab7" stroke="#337ab7" points="219.54,-24.27 129.27,-24.27 129.27,0 219.54,0 219.54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="174.41" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_constants</text>
+</a>
+</g>
+</g>
+<!-- module~dzero_module&#45;&gt;module~diva_constants -->
+<g id="module~~dzero_module~~UsesGraph_edge2" class="edge">
+<title>module~dzero_module&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M349.84,-43.85C330.48,-48.2 307.21,-52.1 285.93,-52.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M283.93,-52.13C256.27,-52.18 226.96,-40.6 205.78,-29.89"/>
+<polygon fill="#000000" stroke="#000000" points="207.6,-26.89 197.13,-25.3 204.33,-33.08 207.6,-26.89"/>
+</g>
+<!-- module~diva_text -->
+<g id="module~~dzero_module~~UsesGraph_node4" class="node">
+<title>module~diva_text</title>
+<g id="a_module~~dzero_module~~UsesGraph_node4"><a xlink:href="../module/diva_text.html" xlink:title="diva_text">
+<polygon fill="#337ab7" stroke="#337ab7" points="314.31,-24.27 255.54,-24.27 255.54,0 314.31,0 314.31,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="284.93" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_text</text>
+</a>
+</g>
+</g>
+<!-- module~dzero_module&#45;&gt;module~diva_text -->
+<g id="module~~dzero_module~~UsesGraph_edge3" class="edge">
+<title>module~dzero_module&#45;&gt;module~diva_text</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M350.11,-24.17C342.15,-22.68 333.85,-21.12 325.97,-19.64"/>
+<polygon fill="#000000" stroke="#000000" points="326.76,-16.23 316.29,-17.83 325.47,-23.11 326.76,-16.23"/>
+</g>
+<!-- module~diva_constants&#45;&gt;iso_fortran_env -->
+<g id="module~~dzero_module~~UsesGraph_edge4" class="edge">
+<title>module~diva_constants&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.06,-19.19C121.28,-20.42 113.07,-21.73 104.99,-23.01"/>
+<polygon fill="#000000" stroke="#000000" points="104.53,-19.54 95.2,-24.57 105.62,-26.46 104.53,-19.54"/>
+</g>
+<!-- module~diva_text&#45;&gt;module~diva_constants -->
+<g id="module~~dzero_module~~UsesGraph_edge5" class="edge">
+<title>module~diva_text&#45;&gt;module~diva_constants</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M255.13,-12.13C247.7,-12.13 239.46,-12.13 231.16,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="231.41,-8.64 221.41,-12.14 231.41,-15.64 231.41,-8.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+          <div class="card">
+      <h3 class="card-header card-title bg-light">Used by</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~dzero_module~~UsedByGraph Pages: 1 -->
+<svg id="moduledzero_moduleUsedByGraph" width="283pt" height="32pt"
+ viewBox="0.00 0.00 283.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~dzero_module~~UsedByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>module~~dzero_module~~UsedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 279.04,-28.27 279.04,4 -4,4"/>
+<!-- module~dzero_module -->
+<g id="module~~dzero_module~~UsedByGraph_node1" class="node">
+<title>module~dzero_module</title>
+<polygon fill="none" stroke="black" points="86.52,-24.27 0,-24.27 0,0 86.52,0 86.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="43.26" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">dzero_module</text>
+</g>
+<!-- module~diva_core -->
+<g id="module~~dzero_module~~UsedByGraph_node2" class="node">
+<title>module~diva_core</title>
+<g id="a_module~~dzero_module~~UsedByGraph_node2"><a xlink:href="../module/diva_core.html" xlink:title="diva_core">
+<polygon fill="#337ab7" stroke="#337ab7" points="185.04,-24.27 122.52,-24.27 122.52,0 185.04,0 185.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="153.78" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">diva_core</text>
+</a>
+</g>
+</g>
+<!-- module~diva_core&#45;&gt;module~dzero_module -->
+<g id="module~~dzero_module~~UsedByGraph_edge1" class="edge">
+<title>module~diva_core&#45;&gt;module~dzero_module</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M122.26,-12.13C114.68,-12.13 106.32,-12.13 97.98,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="98.21,-8.64 88.21,-12.14 98.21,-15.64 98.21,-8.64"/>
+</g>
+<!-- module~divalib -->
+<g id="module~~dzero_module~~UsedByGraph_node3" class="node">
+<title>module~divalib</title>
+<g id="a_module~~dzero_module~~UsedByGraph_node3"><a xlink:href="../module/divalib.html" xlink:title="divalib">
+<polygon fill="#337ab7" stroke="#337ab7" points="275.04,-24.27 221.04,-24.27 221.04,0 275.04,0 275.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="248.04" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">divalib</text>
+</a>
+</g>
+</g>
+<!-- module~divalib&#45;&gt;module~diva_core -->
+<g id="module~~dzero_module~~UsedByGraph_edge2" class="edge">
+<title>module~divalib&#45;&gt;module~diva_core</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M220.85,-12.13C213.32,-12.13 204.91,-12.13 196.68,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="196.79,-8.64 186.79,-12.14 196.79,-15.64 196.79,-8.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      <br>
+
+
+
+
+
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-dzero_state"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/dzero_state.html'>dzero_state</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>Variables saved between the reverse communication calls of <a href="../proc/dzero.html">DZERO</a>.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-div"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>div</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>if the interval is subdivided artificially, sets how much (<code>-xxmxo*div/(1+div)</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fl"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fl</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p><code>f</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flmfb"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flmfb</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p><code>ff - fl</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fo"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fo</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p><code>f(xo)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-knkp"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>knkp</strong>(2)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>for each sign of <code>f</code> (1: <code>f &lt;= 0</code>, 2: <code>f &gt; 0</code>): decreased by 3 when the
+convergence is good, counted up when it is slow</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ks"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ks</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>-1 at first, 0 when <code>f</code> changes sign, else the number of times its sign has stayed the same</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ktyp"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ktyp</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>1 if the last iterate came from interpolation, 0 if from an artificial subdivision</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lmode"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lmode</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+<p>the value of <code>mode</code> the last time in <a href="../proc/dzero.html">DZERO</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lnlp"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>lnlp</strong>(2)</td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>for each sign of <code>f</code>: the state (0 to 5) of the classification of the
+convergence, see <code>lchg</code>; 5: noise limits the accuracy</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rmode"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rmode</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>the MODE to be returned (2: converged, 3 to 6: see dzero)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-np"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>np</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>if &gt; 0, the number of iterations until the diagnostic print stops</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rnd"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rnd</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>the largest relative difference between successive floating point numbers</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-small"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>small</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p><code>0.5 / (rnd * huge(1.0_wp))</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xl"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xl</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p><code>xx</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xlmxb"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xlmxb</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p><code>xx - xl</code> of the previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xo"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xo</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>the <code>x</code> on the other side of the zero from <code>xx</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xx"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xx</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p>the current <code>x</code>: the last <code>x1</code> where <code>f</code> was computed</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-xxmxol"></span>
+              real(kind=wp),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>xxmxol</strong></td>
+<td> =</td>
+                <td>0.0_wp</td>
+            <td>
+<p><code>xx - xo</code> (the length of the interval with the zero) of a previous iteration</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-print"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>print</strong></td>
+<td> =</td>
+                <td>.true.</td>
+            <td>
+<p>print the messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stop_on_fatal"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stop_on_fatal</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>stop the program after a fatal error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unit"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>unit</strong></td>
+<td> =</td>
+                <td>output_unit</td>
+            <td>
+<p>unit for the messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fatal"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fatal</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>a fatal error has occurred</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last_msg"></span>
+              character(len=:),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>last_msg</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the last message</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/dzero_state.html#boundprocedure-set_message_options'>set_message_options</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/dzero_state.html#boundprocedure-fatal_error'>fatal_error</a></strong></td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/dzero_state.html#boundprocedure-last_message'>last_message</a></strong></td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-fatal_error"></span> <h3>private  function <a href='../proc/fatal_error.html'>fatal_error</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>true if a fatal error has occurred</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~3"></span>
+              class(<a href='../type/dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-last_message"></span> <h3>private  function <a href='../proc/last_message.html'>last_message</a>(me) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>the last message</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~4"></span>
+              class(<a href='../type/dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-dzero"></span> <h3>public recursive subroutine <a href='../proc/dzero.html'>DZERO</a>(me, X1, F1, X2, F2, MODE, TOL)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Subroutine to find a bounded zero</p><a href="../proc/dzero.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me"></span>
+              type(<a href='../type/dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x1"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>X1</strong></td>
+            <td>
+<p>independent variable: where F is to be computed, and
+the zero after convergence</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f1"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>F1</strong></td>
+            <td>
+<p>dependent variable --  initially   F1=F(X1).
+When MODE=1 (or 5) the user is to compute F(X1) given X1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>X2</strong></td>
+            <td>
+<p>second value of independent variable.  After convergence,
+the closest x found where F has the opposite sign of F(X1).</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f2"></span>
+              real(kind=wp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>F2</strong></td>
+            <td>
+<p>F(X2) on the initial entry.  When MODE = 2-4, F2=F(X2) and
+F1*F2 &lt;= 0.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mode"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>MODE</strong></td>
+            <td>
+<p>is a parameter used for communication between this
+subroutine and the user. (The user should set MODE
+only to initialize it to 0 before the first call)</p><a href="../proc/dzero.html#variable-mode" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tol"></span>
+              real(kind=wp),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>TOL</strong></td>
+            <td>
+<p>is the error tolerance:</p><a href="../proc/dzero.html#variable-tol" class="pull-right"><emph>Read more&hellip;</emph></a>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-set_message_options"></span> <h3>private  subroutine <a href='../proc/set_message_options.html'>set_message_options</a>(me, print, stop_on_fatal, unit)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Options for the messages: whether they are printed, whether the program
+is stopped after a fatal error, and the unit.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~2"></span>
+              class(<a href='../type/dzero_state.html'>dzero_state</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-print~2"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>print</strong></td>
+            <td>
+<p>print the messages?</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stop_on_fatal~2"></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stop_on_fatal</strong></td>
+            <td>
+<p>stop the program after a fatal error?</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unit~2"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>unit</strong></td>
+            <td>
+<p>unit for the messages</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              diva
+ was developed by Jacob Williams<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
