@@ -70,6 +70,35 @@
         f(2) = -y(2)
     end subroutine growth
 
+    subroutine chirp(me, t, y, f)
+        !! y' = cos(t**2): the step size must keep shrinking as t grows
+        class(diva_solver), intent(inout) :: me !! the solver
+        real(wp), intent(in) :: t               !! the independent variable
+        real(wp), intent(in) :: y(:)            !! the state
+        real(wp), intent(out) :: f(:)           !! the derivatives
+        f(1) = cos(t**2)
+    end subroutine chirp
+
+    subroutine switch_on(me, t, y, f)
+        !! y' = 0 until t = 2, then y' = -100 (y - 1): an abrupt change that
+        !! DIVA is not told about
+        class(diva_solver), intent(inout) :: me !! the solver
+        real(wp), intent(in) :: t               !! the independent variable
+        real(wp), intent(in) :: y(:)            !! the state
+        real(wp), intent(out) :: f(:)           !! the derivatives
+        f(1) = 0.0_wp
+        if (t >= 2.0_wp) f(1) = -100.0_wp * (y(1) - 1.0_wp)
+    end subroutine switch_on
+
+    subroutine g_half(me, t, y, g)
+        !! zero at y1 = 0.5 (t = pi/3 for the oscillator)
+        class(diva_solver), intent(inout) :: me !! the solver
+        real(wp), intent(in) :: t               !! the independent variable
+        real(wp), intent(in) :: y(:)            !! the state
+        real(wp), intent(out) :: g(:)           !! the event functions
+        g(1) = y(1) - 0.5_wp
+    end subroutine g_half
+
     subroutine g_cross(me, t, y, g)
         !! zero at y1 = 0 (t = pi/2)
         class(diva_solver), intent(inout) :: me !! the solver
@@ -437,6 +466,92 @@
         call check(exact(s%y(), 1.0_wp, 1.0e-6_wp), 'the solution is right')
     end subroutine test_fixed_step_change
 
+    subroutine test_hmin_during_integration()
+        !! HMIN reached after the start: the step held at HMIN, and the error
+        !! when the error estimates need a smaller step
+        type(diva_solver) :: s
+        real(wp) :: y(1), yref(1)
+        integer :: istat
+        write (*, '(A)') 'the step size limit HMIN during the integration:'
+        ! the chirp needs h of about 0.1 after the start, and 0.015 by t = 30
+        call s%initialize(neq=1, derivs=chirp)
+        call s%set_tolerance(1.0e-4_wp)
+        call s%set_step(h0=0.1_wp)
+        call s%start(0.0_wp, [0.0_wp])
+        call s%integrate(30.0_wp, yref, istat)
+        call s%initialize(neq=1, derivs=chirp)
+        call s%set_tolerance(1.0e-4_wp)
+        call s%set_messages(print=.false.)
+        call s%set_step(h0=0.1_wp, hmin=0.03_wp)
+        call s%start(0.0_wp, [0.0_wp])
+        call s%integrate(30.0_wp, y, istat)
+        call check(istat == DIVA_ERROR .and. index(s%message(), 'require a step size < HMIN') > 0, &
+                   'hmin = 0.03: the error estimates require h < HMIN')
+        call check(s%t() > 5.0_wp .and. s%t() < 30.0_wp, '  after the start, before the end')
+        call s%initialize(neq=1, derivs=chirp)
+        call s%set_tolerance(1.0e-4_wp)
+        call s%set_step(h0=0.1_wp, hmin=0.014_wp)
+        call s%start(0.0_wp, [0.0_wp])
+        call s%integrate(30.0_wp, y, istat)
+        call check(istat == 0 .and. abs(y(1) - yref(1)) < 1.0e-6_wp, 'hmin = 0.014: the integration goes through')
+    end subroutine test_hmin_during_integration
+
+    subroutine test_events_extrapolated_final()
+        !! event functions together with a final point reached by extrapolation
+        type(diva_solver) :: s
+        real(wp) :: y(2)
+        integer :: event, kind
+        logical :: found
+        character(len=*), parameter :: what(2) = ['interpolating', 'extrapolating']
+        write (*, '(A)') 'events with the final point extrapolated:'
+        do kind = 1, 2
+            call s%initialize(neq=2, derivs=oscillator)
+            call s%set_tolerance(1.0e-10_wp)
+            if (kind == 1) call s%set_events(g_half, n_interpolating=1)
+            if (kind == 2) call s%set_events(g_half, n_extrapolating=1)
+            call s%start(0.0_wp, [1.0_wp, 0.0_wp], tf=2.0_wp, final=DIVA_EXTRAPOLATE)
+            found = .false.
+            do
+                call s%advance(event)
+                if (event == DIVA_EVENT) found = abs(s%t() - acos(0.5_wp)) < 1.0e-8_wp
+                if (event == DIVA_FINAL) y = s%y()
+                if (event == DIVA_FINISHED .or. event == DIVA_ERROR) exit
+            end do
+            call check(event == DIVA_FINISHED .and. found, trim(what(kind)) // ' event found at pi/3')
+            call check(exact(y, 2.0_wp, 1.0e-9_wp), '  and the extrapolated final point is right')
+        end do
+    end subroutine test_events_extrapolated_final
+
+    subroutine test_save_with_restart()
+        !! saving the solution while DIVA restarts after reducing the step too
+        !! fast (an abrupt change in f that it is not told about)
+        type(diva_solver) :: s
+        type(diva_solution) :: sol
+        real(wp) :: y(1)
+        integer :: event, nwarn
+        write (*, '(A)') 'the solution saved across restarts:'
+        call s%initialize(neq=1, derivs=switch_on)
+        call s%set_tolerance(1.0e-8_wp)
+        call s%set_messages(print=.false.)
+        call s%start(0.0_wp, [0.0_wp], tf=4.0_wp, save_solution=.true.)
+        nwarn = 0
+        do
+            call s%advance(event)
+            if (event == DIVA_WARNING) then
+                if (index(s%message(), 'reduced too fast') > 0) nwarn = nwarn + 1
+            end if
+            if (event == DIVA_FINISHED .or. event == DIVA_ERROR) exit
+        end do
+        call check(event == DIVA_FINISHED .and. nwarn > 0, 'restarts after reducing the step too fast')
+        sol = s%solution()
+        y = sol%y(1.0_wp)
+        call check(abs(y(1)) < 1.0e-10_wp, '  the saved solution before the change: y = 0')
+        y = sol%y(2.05_wp)
+        call check(abs(y(1) - (1.0_wp - exp(-5.0_wp))) < 1.0e-6_wp, '  after it: y = 1 - exp(-100 (t - 2))')
+        y = sol%y(4.0_wp)
+        call check(abs(y(1) - 1.0_wp) < 1.0e-8_wp, '  at the end: y = 1')
+    end subroutine test_save_with_restart
+
     end module test_features_data
 
     program test_features
@@ -451,6 +566,9 @@
     call test_groups_and_dump()
     call test_argument_errors()
     call test_fixed_step_change()
+    call test_hmin_during_integration()
+    call test_events_extrapolated_final()
+    call test_save_with_restart()
 
     if (n_failed > 0) then
         write (error_unit, '(I0,A)') n_failed, ' check(s) FAILED'

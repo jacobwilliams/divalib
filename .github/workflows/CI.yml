@@ -26,6 +26,10 @@ jobs:
     - name: Run tests
       run: pixi run fpm test --profile debug --flag -coverage
 
+    # (built in compat/build, so the fpm coverage build below is not disturbed)
+    - name: Compatibility tests (against the original MATH77 code)
+      run: COVERAGE=1 pixi run compat
+
     - name: Create coverage report
       run: |
         # fpm builds each set of flags in its own build/gfortran_<hash>
@@ -38,7 +42,11 @@ jobs:
         pixi run lcov --capture           --base-directory . --directory ${{ env.COV_DIR }} --output-file ${{ env.COV_DIR }}/coverage.capture --ignore-errors inconsistent
         pixi run lcov --add-tracefile ${{ env.COV_DIR }}/coverage.base --add-tracefile ${{ env.COV_DIR }}/coverage.capture --output-file ${{ env.COV_DIR }}/coverage.all --ignore-errors inconsistent
         # only the library: drop the tests and the dependencies
-        pixi run lcov --remove ${{ env.COV_DIR }}/coverage.all '*/test/*' '*/build/dependencies/*' --output-file ${{ env.COV_DIR }}/coverage.info --ignore-errors inconsistent,unused
+        pixi run lcov --remove ${{ env.COV_DIR }}/coverage.all '*/test/*' '*/build/dependencies/*' --output-file ${{ env.COV_DIR }}/coverage.fpm --ignore-errors inconsistent,unused
+        # add the library code run by the compatibility tests (src/ only)
+        pixi run lcov --capture --base-directory compat/build/new --directory compat/build/new --output-file ${{ env.COV_DIR }}/coverage.compat_all --ignore-errors inconsistent,source,unused
+        pixi run lcov --extract ${{ env.COV_DIR }}/coverage.compat_all '*/src/*' --output-file ${{ env.COV_DIR }}/coverage.compat --ignore-errors inconsistent,unused
+        pixi run lcov --add-tracefile ${{ env.COV_DIR }}/coverage.fpm --add-tracefile ${{ env.COV_DIR }}/coverage.compat --output-file ${{ env.COV_DIR }}/coverage.info --ignore-errors inconsistent
       env:
         COV_DIR: build/coverage
 
@@ -48,9 +56,6 @@ jobs:
         files: build/coverage/coverage.info
         token: ${{ secrets.CODECOV_TOKEN }}
         fail_ci_if_error: true
-
-    - name: Compatibility tests (against the original MATH77 code)
-      run: pixi run compat
 
     - name: Thread safety test (OpenMP)
       run: pixi run test-threads
