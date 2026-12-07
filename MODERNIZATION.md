@@ -728,9 +728,24 @@ Not planned yet; roughly in order of value for the effort.
 
 ### Medium
 
-6. **Dense output over the whole interval (option 9, "saving the
-   solution", left out of the API so far):** a solution object that gives
-   `y(t)` anywhere in the interval after the integration.
+6. **Dense output over the whole interval (option 9) -- done.**
+   `start(..., save_solution=.true.)` turns on option 9; at each
+   `KORD(1) = 9` call `advance` saves, in a `diva_solution`, what changes
+   between the points (TSPECS(1), TN, XI, KQMAXI, the orders, the base
+   values of Y and the difference tables), in arrays whose capacity
+   doubles when full; a copy of the engine keeps the rest (`diva_core`
+   has `saved_state`, `restore_state` and `solution_layout` for this).
+   `s%solution()` returns it, and `sol%y(t)` / `sol%eval(t, y, f, status)`
+   restore the piece for `t` and call DIVAIN, as the MATH77 documentation
+   describes (section B.3). The search for the piece starts from the one
+   used last (a neighbour at once, a farther one by an exponential then
+   binary search): about 70 ns per evaluation in order, 150 ns at random
+   times, with 10^4 pieces. `integrate` goes on past `DIVA_FINAL` when
+   saving, since DIVA saves the last piece after the final output.
+   `test/test_solution.f90` checks the state against the exact solution
+   at thousands of times, forward and backward, in order and at random,
+   for second order equations, a restart at an event, several calls of
+   `integrate`, and extrapolation outside the interval.
 7. **Equations of order above 2.** `MAXORD = 2` is a constant (MATH77
    sets it in its precision conversion); check that the engine handles
    higher orders before raising it.

@@ -21,6 +21,8 @@ original code (with the bugs found in it fixed).
 * Output at regular intervals or at given points, at every step or every
   n steps, by interpolation at no extra cost.
 * Events: the zeros of user functions are located during the integration.
+* The solution can be saved, and evaluated anywhere in the interval
+  afterwards, as accurately as during the integration.
 * Restarts and discontinuities, a fixed step size, variational equations.
 * Thread safe: every solver holds all of its own state, and errors are
   returned, never stopping the program.
@@ -153,6 +155,33 @@ end do
 
 where `g(me, t, y, g)` computes the event functions.
 
+### The solution anywhere, after the integration
+
+With `save_solution=.true.`, DIVA saves what it needs to interpolate the
+solution, at points it chooses, and `solution()` returns it as a
+`diva_solution`: the state at any time in the interval, without
+integrating again and without knowing the times beforehand.
+
+```fortran
+type(diva_solution) :: sol
+
+call s%start(0.0_wp, y0, save_solution=.true.)
+call s%integrate(100.0_wp, y, istat)
+sol = s%solution()                   ! the solution on [0, 100]
+
+do i = 0, 1000
+    t = 0.1_wp * i
+    print *, t, sol%y(t)             ! the state at any t in [0, 100]
+end do
+```
+
+`sol%eval(t, y, f, status)` also gives the highest derivatives, and a
+status (`DIVA_WARNING` outside the interval, where the values are
+extrapolated). The search for the piece of the solution containing `t`
+starts from the one used last, so evaluating at increasing (or nearby)
+times is fast; at random times it is a short binary search. The saved
+solution is a copy, independent of the solver.
+
 ### Settings
 
 All optional, before `start`:
@@ -170,7 +199,7 @@ All optional, before `start`:
 `start` takes the output options: an output interval, extra output points,
 output every step or every n steps or when the step size changes, and how
 the final point is reached (interpolated, integrated to exactly, or
-extrapolated).
+extrapolated); and `save_solution` (see above).
 
 ### During the integration
 

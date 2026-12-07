@@ -88,6 +88,49 @@
         integer :: worst_equation = 0    !! the equation with that ratio
     end type diva_stats
 
+    type, public :: diva_solution
+        !! The solution of an integration, saved for interpolation anywhere
+        !! in its interval afterwards (DIVA's option 9).  Get it from
+        !! [[diva_solver:solution]] after an integration started with
+        !! `save_solution=.true.`; then [[diva_solution:y]] gives the state at
+        !! any `t`.  It is an independent copy: it can be kept, and used while
+        !! (or after) the solver integrates something else.
+        !!
+        !! The solution is stored in pieces: DIVA saves the data needed for
+        !! interpolation at points it chooses (`t_j`), and the data saved at
+        !! `t_j` give the solution on `(t_(j-1), t_j]`.  The piece used last is
+        !! remembered, so evaluating at nearby (e.g. increasing) times is fast.
+        private
+        integer :: n = 0             !! number of saved points
+        integer :: neq = 0           !! number of equations
+        integer :: ny = 0            !! size of the state vector
+        integer :: nyny = 0          !! location of the base values in Y
+        integer :: ndtf = 0          !! location of the difference tables in F
+        integer :: ndt = 0           !! size of the difference tables
+        integer :: last = 1          !! the piece used last (where the search starts)
+        real(wp) :: t0 = 0.0_wp      !! the initial point
+        real(wp) :: dir = 1.0_wp     !! the direction of the integration (+1 or -1)
+        real(wp), allocatable :: ts(:)      !! `ts(j)`: the j-th saved point, `t_j`
+        real(wp), allocatable :: tn(:)      !! the base value of t at each point
+        real(wp), allocatable :: xi(:,:)    !! the step sizes back from tn at each point
+        integer, allocatable :: kqmaxi(:)   !! the largest integration order at each point
+        integer, allocatable :: orders(:,:) !! the integration orders at each point
+        real(wp), allocatable :: yb(:,:)    !! the base values of the solution at each point
+        real(wp), allocatable :: dtab(:,:)  !! the difference tables at each point
+        type(diva_class) :: engine          !! a copy of the engine, for the interpolation
+        real(wp), allocatable :: yw(:), fw(:) !! work space: DIVA's Y and F
+        integer, allocatable :: kw(:)         !! work space: DIVA's KORD
+    contains
+        procedure, public :: y => solution_y
+        procedure, public :: eval => solution_eval
+        procedure, public :: t_first => solution_t_first
+        procedure, public :: t_last => solution_t_last
+        procedure, public :: points => solution_points
+        procedure, public :: add_point
+        procedure, public :: clear => solution_clear
+        procedure :: locate
+    end type diva_solution
+
     type, public :: diva_solver
         !! The DIVA solver.  Extend this type to give the user routines
         !! access to problem data.
@@ -119,6 +162,8 @@
 
         ! output requests
         logical :: every_step = .false.     !! output at the end of every step
+        logical :: save_solution = .false.  !! save the solution (option 9), in `sol`
+        type(diva_solution) :: sol          !! the saved solution
         logical :: print_messages = .true.  !! print DIVA's error messages and warnings
 
         ! status
@@ -154,6 +199,7 @@
         procedure, public :: restart
         procedure, public :: discontinuity
         procedure, public :: interpolate
+        procedure, public :: solution
         procedure, public :: t => solver_t
         procedure, public :: y => solver_y
         procedure, public :: h => solver_h
@@ -198,6 +244,11 @@
         end subroutine diva_events
     end interface
     public :: diva_derivs, diva_events
+
+    interface resize
+        !! enlarge an array of the saved solution, keeping its values
+        module procedure resize_r1, resize_i1, resize_r2, resize_i2
+    end interface resize
 
     contains
 !*************************************************************************
@@ -362,7 +413,7 @@
 
     subroutine start(me, t0, y0, tf, output_interval, output_points, every_step, &
                      every_n_steps, report_step_changes, skip_initial, final, &
-                     status)
+                     save_solution, status)
         !! Start an integration.
         class(diva_solver), intent(inout) :: me
         real(wp), intent(in) :: t0     !! initial value of the independent variable
@@ -376,6 +427,8 @@
         logical, intent(in), optional :: skip_initial      !! no output at the initial point
         integer, intent(in), optional :: final             !! how `tf` is reached: `DIVA_INTERPOLATE`
                                                            !! (default), `DIVA_INTEGRATE` or `DIVA_EXTRAPOLATE`
+        logical, intent(in), optional :: save_solution     !! save the solution, for interpolation
+                                                           !! anywhere afterwards (see [[diva_solver:solution]])
         integer, intent(out), optional :: status           !! 0 if no error
 
         real(wp) :: dir, h0, big
@@ -418,6 +471,11 @@
         npts = 0
         if (present(output_points)) npts = size(output_points)
         me%every_step = .false.
+        me%save_solution = .false.
+        if (present(save_solution)) me%save_solution = save_solution
+        call me%sol%clear()
+        me%sol%t0 = t0
+        me%sol%dir = dir
         if (present(every_step)) me%every_step = every_step
 
         ! ---- the DIVA arrays
@@ -517,6 +575,7 @@
         if (me%fixed_step) call add([12, -1])
         if (me%k18 > 0) call add([18, me%k18])
         if (me%k19 > 0) call add([19, me%k19])
+        if (me%save_solution) call add([9, 1])
         if (me%m21 > 0) call add([21, me%m21])
         call add([0])
         me%iopt = iopt(1:ni)
@@ -621,7 +680,11 @@
                 end if
                 if (k == 6 .and. .not. me%every_step) cycle
                 if (k == 5) me%point_k = me%kord(3) - 4
-                if (k == 9) cycle                       ! solution dump (not used)
+                if (k == 9) then
+                    ! time to save the solution (option 9)
+                    call me%sol%add_point(me%core, me%tspecs, me%yv, me%f, me%kord, me%neq)
+                    cycle
+                end if
                 event = k
                 return
             case default
@@ -665,7 +728,10 @@
         do
             call me%advance(event)
             select case (event)
-            case (DIVA_FINAL, DIVA_FINISHED)
+            case (DIVA_FINAL)
+                ! DIVA saves the last piece of the solution after this output
+                if (.not. me%save_solution) exit
+            case (DIVA_FINISHED)
                 exit
             case (DIVA_WARNING)
                 warned = .true.
@@ -937,6 +1003,245 @@
         end if
         me%grp = 0
     end subroutine call_derivs
+
+
+    function solution(me) result(sol)
+        !! The solution saved so far (with `save_solution=.true.` in
+        !! [[diva_solver:start]]): a copy, which gives the state anywhere
+        !! in the interval integrated (see [[diva_solution]]).
+        class(diva_solver), intent(in) :: me
+        type(diva_solution) :: sol  !! the saved solution
+        sol = me%sol
+    end function solution
+
+    subroutine add_point(me, core, tspecs, y, f, kord, neq)
+        !! Save the data for interpolating the solution at a point where
+        !! DIVA asks for it (`KORD(1) = 9`, option 9).  This is done by
+        !! [[diva_solver:advance]]; users of `diva_core` can call it from
+        !! their output routine.
+        class(diva_solution), intent(inout) :: me
+        type(diva_class), intent(in) :: core  !! the engine
+        real(wp), intent(in) :: tspecs(:)     !! DIVA's TSPECS
+        real(wp), intent(in) :: y(:)          !! DIVA's Y
+        real(wp), intent(in) :: f(:)          !! DIVA's F
+        integer, intent(in) :: kord(:)        !! DIVA's KORD
+        integer, intent(in) :: neq            !! the number of equations
+        integer :: cap
+        if (me%n == 0) then
+            ! the first point: the layout, and a copy of the engine and of its
+            ! arrays (for the parts that do not change)
+            me%neq = neq
+            call core%solution_layout(me%nyny, me%ndtf, me%ndt)
+            me%ny = me%nyny - 1
+            me%engine = core
+            call me%engine%set_message_options(print=.false., stop_on_fatal=.false.)
+            me%yw = y
+            me%fw = f
+            me%kw = kord
+            me%last = 1
+        end if
+        ! room for one more point: double the capacity when full
+        cap = 0
+        if (allocated(me%ts)) cap = size(me%ts)
+        if (me%n == cap) then
+            cap = max(16, 2*cap)
+            call resize(me%ts, me%n, cap)
+            call resize(me%tn, me%n, cap)
+            call resize(me%kqmaxi, me%n, cap)
+            call resize(me%xi, kdim, me%n, cap)
+            call resize(me%orders, me%neq, me%n, cap)
+            call resize(me%yb, me%ny, me%n, cap)
+            call resize(me%dtab, me%ndt, me%n, cap)
+        end if
+        me%n = me%n + 1
+        me%ts(me%n) = tspecs(1)
+        call core%saved_state(me%tn(me%n), me%xi(:, me%n), me%kqmaxi(me%n))
+        me%orders(:, me%n) = kord(4:me%neq+3)
+        me%yb(:, me%n) = y(me%nyny:me%nyny+me%ny-1)
+        me%dtab(:, me%n) = f(me%ndtf:me%ndtf+me%ndt-1)
+
+    end subroutine add_point
+
+    integer function locate(me, t) result(j)
+        !! The piece of the solution for `t`: the `j` with `t` in
+        !! `(t_(j-1), t_j]` (with `t_0` the initial point; `t_0` itself is in
+        !! the first piece).  The search starts from the piece used last:
+        !! that piece or a neighbour is found at once, and a piece farther
+        !! away by a search whose cost grows with the log of the distance.
+        !! Outside the interval: the first or the last piece.
+        class(diva_solution), intent(inout) :: me
+        real(wp), intent(in) :: t  !! where the solution is wanted
+        real(wp) :: x
+        integer :: lo, hi, step, mid
+        x = me%dir * t
+        j = min(max(me%last, 1), me%n)
+        if (x <= me%dir * me%ts(j)) then
+            ! at or before t_j: is it in piece j, or before?
+            if (j == 1) then
+                me%last = j; return
+            end if
+            if (x > me%dir * me%ts(j-1)) then
+                me%last = j; return
+            end if
+            ! search back: t_lo >= t > ... find the bracket (lo, hi] with t in it
+            hi = j - 1; step = 1
+            do
+                lo = hi - step
+                if (lo < 1) then
+                    lo = 0; exit
+                end if
+                if (x > me%dir * me%ts(lo)) exit
+                hi = lo; step = 2*step
+            end do
+        else
+            ! after t_j: search forward
+            lo = j; step = 1
+            do
+                hi = lo + step
+                if (hi >= me%n) then
+                    hi = me%n
+                    if (x > me%dir * me%ts(hi)) then
+                        j = me%n; me%last = j; return   ! after the last point
+                    end if
+                    exit
+                end if
+                if (x <= me%dir * me%ts(hi)) exit
+                lo = hi; step = 2*step
+            end do
+        end if
+        ! binary search: the first j in (lo, hi] with t <= t_j
+        do while (hi - lo > 1)
+            mid = (lo + hi) / 2
+            if (x <= me%dir * me%ts(mid)) then
+                hi = mid
+            else
+                lo = mid
+            end if
+        end do
+        j = max(hi, 1)
+        me%last = j
+    end function locate
+
+    subroutine solution_eval(me, t, y, f, status)
+        !! The solution at `t`, and the highest derivatives, by interpolation
+        !! in the saved solution.
+        class(diva_solution), intent(inout) :: me
+        real(wp), intent(in) :: t                  !! where the solution is wanted
+        real(wp), intent(out) :: y(:)              !! the state at `t`
+        real(wp), intent(out), optional :: f(:)    !! the highest derivative of each equation at `t`
+        integer, intent(out), optional :: status   !! 0; `DIVA_WARNING` if `t` is outside the interval
+                                                   !! (the values are extrapolated); `DIVA_ERROR` if
+                                                   !! nothing was saved
+        integer :: j
+        real(wp) :: tprev, tsp(2)
+        if (me%n == 0) then
+            y = 0.0_wp
+            if (present(f)) f = 0.0_wp
+            if (present(status)) status = DIVA_ERROR
+            return
+        end if
+        j = me%locate(t)
+        tprev = me%t0
+        if (j > 1) tprev = me%ts(j-1)
+        ! restore the data saved at t_j, and interpolate (DIVAIN)
+        tsp(1) = t
+        tsp(2) = max(abs(me%ts(j) - tprev), abs(me%tn(j) - tprev))
+        me%kw(4:me%neq+3) = me%orders(:, j)
+        me%yw(me%nyny:me%nyny+me%ny-1) = me%yb(:, j)
+        me%fw(me%ndtf:me%ndtf+me%ndt-1) = me%dtab(:, j)
+        call me%engine%restore_state(me%tn(j), me%xi(:, j), me%kqmaxi(j))
+        call me%engine%divain(tsp, me%yw, me%fw, me%kw)
+        y = me%yw(1:me%ny)
+        if (present(f)) f = me%fw(1:me%neq)
+        if (present(status)) then
+            status = 0
+            if (me%dir * t < me%dir * me%t0 .or. me%dir * t > me%dir * me%ts(me%n)) status = DIVA_WARNING
+        end if
+    end subroutine solution_eval
+
+    function solution_y(me, t) result(y)
+        !! The state at `t`, by interpolation in the saved solution (see
+        !! [[diva_solution:eval]] for the derivatives, and for a status).
+        class(diva_solution), intent(inout) :: me
+        real(wp), intent(in) :: t  !! where the solution is wanted
+        real(wp), allocatable :: y(:)  !! the state at `t`
+        allocate (y(me%ny))
+        call me%eval(t, y)
+    end function solution_y
+
+    real(wp) function solution_t_first(me) result(t)
+        !! The start of the interval of the saved solution (the initial point).
+        class(diva_solution), intent(in) :: me
+        t = me%t0
+    end function solution_t_first
+
+    real(wp) function solution_t_last(me) result(t)
+        !! The end of the interval of the saved solution (the last saved point).
+        class(diva_solution), intent(in) :: me
+        t = me%t0
+        if (me%n > 0) t = me%ts(me%n)
+    end function solution_t_last
+
+    integer function solution_points(me) result(n)
+        !! The number of saved points (pieces of the solution).
+        class(diva_solution), intent(in) :: me
+        n = me%n
+    end function solution_points
+
+    subroutine solution_clear(me)
+        !! Discard the saved solution.
+        class(diva_solution), intent(inout) :: me
+        me%n = 0
+        me%last = 1
+        if (allocated(me%ts)) deallocate (me%ts, me%tn, me%xi, me%kqmaxi, me%orders, me%yb, me%dtab)
+    end subroutine solution_clear
+
+
+    subroutine resize_r1(a, n, cap)
+        !! Make the capacity of `a` `cap`, keeping its first `n` values.
+        real(wp), allocatable, intent(inout) :: a(:)  !! the array
+        integer, intent(in) :: n                      !! the number of values in use
+        integer, intent(in) :: cap                    !! the new capacity
+        real(wp), allocatable :: b(:)
+        allocate (b(cap))
+        if (n > 0) b(1:n) = a(1:n)
+        call move_alloc(b, a)
+    end subroutine resize_r1
+
+    subroutine resize_i1(a, n, cap)
+        !! Make the capacity of `a` `cap`, keeping its first `n` values.
+        integer, allocatable, intent(inout) :: a(:)  !! the array
+        integer, intent(in) :: n                     !! the number of values in use
+        integer, intent(in) :: cap                   !! the new capacity
+        integer, allocatable :: b(:)
+        allocate (b(cap))
+        if (n > 0) b(1:n) = a(1:n)
+        call move_alloc(b, a)
+    end subroutine resize_i1
+
+    subroutine resize_r2(a, m, n, cap)
+        !! Make the capacity of `a` `cap` columns of `m`, keeping its first `n` columns.
+        real(wp), allocatable, intent(inout) :: a(:,:)  !! the array
+        integer, intent(in) :: m                        !! the number of rows
+        integer, intent(in) :: n                        !! the number of columns in use
+        integer, intent(in) :: cap                      !! the new capacity (columns)
+        real(wp), allocatable :: b(:,:)
+        allocate (b(m, cap))
+        if (n > 0) b(:, 1:n) = a(:, 1:n)
+        call move_alloc(b, a)
+    end subroutine resize_r2
+
+    subroutine resize_i2(a, m, n, cap)
+        !! Make the capacity of `a` `cap` columns of `m`, keeping its first `n` columns.
+        integer, allocatable, intent(inout) :: a(:,:)  !! the array
+        integer, intent(in) :: m                       !! the number of rows
+        integer, intent(in) :: n                       !! the number of columns in use
+        integer, intent(in) :: cap                     !! the new capacity (columns)
+        integer, allocatable :: b(:,:)
+        allocate (b(m, cap))
+        if (n > 0) b(:, 1:n) = a(:, 1:n)
+        call move_alloc(b, a)
+    end subroutine resize_i2
 
     end module divalib
 !*************************************************************************

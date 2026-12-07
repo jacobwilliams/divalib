@@ -450,6 +450,9 @@
         procedure, public :: set_message_options
         procedure, public :: last_message
         procedure, public :: fatal_error
+        procedure, public :: saved_state
+        procedure, public :: restore_state
+        procedure, public :: solution_layout
         procedure :: report
     end type diva_class
 
@@ -5221,6 +5224,55 @@
         text = ''
         if (allocated(me%last_msg)) text = me%last_msg
     end function last_message
+!*************************************************************************
+
+!*************************************************************************
+!>
+!  The data for interpolating a saved solution (option 9).
+
+    subroutine saved_state(me, tn, xi, kqmaxi)
+        !! The part of the state that changes between the points where the
+        !! solution is saved (option 9, when DIVAO is called with
+        !! `KORD(1) = 9`).  With these values, the base values of Y, the
+        !! difference tables in F and the orders in KORD at such a point, a
+        !! copy of the engine from any of the points gives the solution near
+        !! that point with [[divain]] (see [[restore_state]]).
+        class(diva_class), intent(in) :: me
+        real(wp), intent(out) :: tn        !! the base value of t
+        real(wp), intent(out) :: xi(kdim)  !! `xi(k)` = tn - (t k steps back)
+        integer, intent(out) :: kqmaxi     !! the largest integration order
+        tn = me%tn
+        xi = me%xi
+        kqmaxi = me%kqmaxi
+    end subroutine saved_state
+
+    subroutine restore_state(me, tn, xi, kqmaxi)
+        !! Restore the values from [[saved_state]], to interpolate the solution
+        !! saved at that point with [[divain]].
+        class(diva_class), intent(inout) :: me
+        real(wp), intent(in) :: tn        !! the base value of t
+        real(wp), intent(in) :: xi(kdim)  !! `xi(k)` = tn - (t k steps back)
+        integer, intent(in) :: kqmaxi     !! the largest integration order
+        me%tn = tn
+        me%xi = xi
+        me%kqmaxi = kqmaxi
+        me%ldt = 1     ! (the difference tables are up to date at a save point)
+    end subroutine restore_state
+
+    subroutine solution_layout(me, nyny, ndtf, ndt)
+        !! Where the data for interpolating the solution are: the base values
+        !! of Y are in `Y(nyny:)` (one for each component of the solution), and
+        !! the difference tables in `F(ndtf:ndtf+ndt-1)`.  (The integration
+        !! orders are in `KORD(4:neq+3)`.)
+        class(diva_class), intent(in) :: me
+        integer, intent(out) :: nyny  !! location of the base values in Y
+        integer, intent(out) :: ndtf  !! location of the difference tables in F
+        integer, intent(out) :: ndt   !! size of the difference tables
+        nyny = me%nyny
+        ndtf = me%ndtf
+        ndt = me%nte * me%numdt
+    end subroutine solution_layout
+
 !*************************************************************************
 
 !*************************************************************************
